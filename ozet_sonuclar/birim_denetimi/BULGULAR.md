@@ -53,8 +53,30 @@ PTT 150'de kesme; HospAdmTime ≤ 0; Calcium < 2,5 → eksik; FiO2 yüzde → ke
 **Dürüstlük notu.** Kurallar, test dışı hastaların dağılımlarına bakılarak belirlendi (etiketsiz). Test kümesine bakılmadı. Ancak
 projenin önceki aşamalarında test sonuçları görülmüştü; bu durum raporda ayrıca belirtilir.
 
-## 4. Sıradaki ölçüm
+## 4. Düzeltmenin etkisi (aynı 8.000 hasta, aynı tohum; `../birim_denetimi_uyumlu/`)
 
-`python scripts/10_birim_denetimi.py --max-hasta 4000 --uyum` (aynı hastalar, aynı tohum) → `birim_denetimi_uyumlu/`.
-Beklenti: çözünürlük kaynaklı tek değişken ayrımları (Age, Temp, Creatinine, HCO3) 0,5–0,6'ya düşer; ölçüm sıklığı farkları
-kaldığı için toplam AUROC yüksek kalabilir. "Yalnızca ölçüm maskesi" satırı bu kalan kısmı ayrıca gösterir.
+| Ölçüm | Düzeltme öncesi | Sonrası |
+|---|---|---|
+| Tüm değişkenler | 0,999 | 0,999 |
+| Yalnızca statik + ikili | 0,968 | 0,782 |
+| Yalnızca ölçüm maskesi (34 "ölçüldü mü" göstergesi, değer yok) | 0,870 | 0,870 |
+
+"Yalnızca ölçülen saatlerde, yalnızca değer" ile tek değişken ayrımı (eksiklikten bağımsız; birim/çözünürlük farkını gösterir):
+
+| Değişken | Öncesi | Sonrası |
+|---|---|---|
+| Age | 0,975 | 0,551 |
+| SaO2 | 0,953 | 0,692 |
+| Creatinine | 0,935 | 0,547 |
+| BaseExcess | 0,903 | 0,618 |
+| Temp | 0,837 | 0,564 |
+| HCO3 | 0,837 | 0,548 |
+| TroponinI | 0,786 | çıkarıldı |
+| Calcium | 0,656 | 0,563 |
+
+Düzeltmeden sonra hiçbir değişkenin değer dağılımı hastaneyi 0,70'ten iyi ayırmıyor (en yüksek: HospAdmTime 0,694, SaO2 0,692).
+
+**Yorum.** Birim ve çözünürlük kaynaklı ayrım ortadan kalktı. Toplam AUROC'un 0,999 kalmasının nedeni ölçüm alışkanlığı: hangi
+değişkenin ne sıklıkla ölçüldüğü tek başına 0,870 veriyor; değerlerle birleşince (örn. HCO3 B'de neredeyse hiç ölçülmüyor:
+tek başına 0,909, ama ölçüldüğünde değeri 0,548) iki hastane neredeyse tamamen ayrılıyor. Bu bir veri hatası değil, hastaneler
+arası kaymanın kendisi; yüksek alan AUROC'u önem ağırlıklandırmanın neden başarısız olduğunu da açıklıyor (ESS %7–12).
