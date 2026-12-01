@@ -11,6 +11,7 @@ split:
 preprocess:
   use_iculos: true                # ablasyon için false
   clip: 5.0
+  birim_uyumu: false             # true: hastaneler arası birim/çözünürlük uyumlaştırması (src/sepsis/data/uyum.py; 10_birim_denetimi.py bulgularına göre)
 lr:
   c_grid: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]
   max_iter: 3000

@@ -7,6 +7,7 @@ from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sepsis.data.preprocess import transform, load_params, zscore_columns, BINARY
+from sepsis.data.uyum import uyumla
 
 STATIC = Path(__file__).parent / "static"
 MODEL_DIR = os.environ.get("MODEL_DIR", "artifacts/lr/A_B")
@@ -36,6 +37,8 @@ async def predict(dosya: UploadFile = File(...)):
         raise HTTPException(400, f"Eksik sütunlar: {sorted(missing)[:5]}")
     if len(df) < 1:
         raise HTTPException(400, "Boş kayıt.")
+    if params.get("birim_uyumu"):                       # model uyumlaştırılmış veriyle eğitildiyse girdiye de aynısı uygulanır
+        df = uyumla(df)
     risk = model.predict_proba(transform(df, params))[:, 1]
     alarm = risk >= meta["esik"]
     first = int(alarm.argmax()) + 1 if alarm.any() else None

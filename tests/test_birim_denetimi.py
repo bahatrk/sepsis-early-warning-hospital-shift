@@ -20,3 +20,7 @@ def test_birim_denetimi_calisir_ve_test_hastasi_kullanmaz(raw_dir, tmp_path):
     j = json.load(open(out / "alan_siniflayici.json"))
     assert 0.0 <= j["alan"]["tum_degiskenler"] <= 1.0 and "Calcium" in j["tek"]
     assert "test kümesinde değil" in r.stdout
+    assert "yalniz_olcum_maskesi_34" in j["alan"] and "tek_gozlenen" in j
+    run("scripts/10_birim_denetimi.py", "--uyum")
+    ju = json.load(open(tmp_path / "res" / "birim_denetimi_uyumlu" / "alan_siniflayici.json"))
+    assert ju["uyum"] is True and 0.0 <= ju["alan"]["tum_degiskenler"] <= 1.0

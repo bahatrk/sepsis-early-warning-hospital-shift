@@ -11,7 +11,9 @@ Sepsis etiketi okunmaz (SepsisLabel sütunu yüklenmez).
   istatistik.csv           aynı tablo, makine okunur
   histogramlar_*.png       iki hastanenin dağılımları üst üste
   alan_siniflayici.md      hastane ayrımı: tüm değişkenler, değişken grupları, tek değişken, bir-değişken-çıkar
-Kullanım:  python scripts/10_birim_denetimi.py [--max-hasta 4000]
+Kullanım:  python scripts/10_birim_denetimi.py [--max-hasta 4000] [--uyum]
+  --uyum : ham kayıtlara önce sepsis.data.uyum.uyumla uygulanır; çıktılar results/birim_denetimi_uyumlu/ altına yazılır
+           (düzeltmeden sonra alan ayrımının ne kadar düştüğünü görmek için; aynı hastalar, aynı tohum).
 """
 import argparse, os, json
 import numpy as np, pandas as pd
@@ -29,9 +31,10 @@ CARPANLAR = [("mg/dL <-> mmol/L (Ca)", 4.008), ("yüzde <-> kesir", 100.0), ("mg
              ("mg/dL <-> g/L (fibrinojen)", 100.0), ("ng/mL <-> ng/L", 1000.0), ("°C <-> °F", None)]
 
 ap = argparse.ArgumentParser(); ap.add_argument("--max-hasta", type=int, default=4000); ap.add_argument("--tohum", type=int, default=0)
+ap.add_argument("--uyum", action="store_true")
 args = ap.parse_args()
 cfg = load_config(); files = find_patient_files(cfg["paths"]["raw_dir"])
-out = os.path.join(cfg["paths"]["results_dir"], "birim_denetimi"); os.makedirs(out, exist_ok=True)
+out = os.path.join(cfg["paths"]["results_dir"], "birim_denetimi_uyumlu" if args.uyum else "birim_denetimi"); os.makedirs(out, exist_ok=True)
 
 # ---- test kilidi: hiçbir yönde test kümesinde olmayan hastalar ----
 sp = pd.read_csv(cfg["paths"]["split_csv"])
@@ -50,7 +53,7 @@ cols = MEASURED + STATIK + BINARY
 def oku(ids, hastane):
     fr = []
     for i in ids:
-        d = read_patient(files[i], columns=cols); d["hasta"] = i; d["hastane"] = hastane; d["saat"] = np.arange(len(d)); fr.append(d)
+        d = read_patient(files[i], columns=cols, uyum=args.uyum); d["hasta"] = i; d["hastane"] = hastane; d["saat"] = np.arange(len(d)); fr.append(d)
     return pd.concat(fr, ignore_index=True)
 D = pd.concat([oku(secA, "A"), oku(secB, "B")], ignore_index=True)
 
@@ -97,7 +100,7 @@ T = pd.DataFrame(satir); T["supheler"] = T["supheler"].map(lambda s: "; ".join(s
 T.to_csv(os.path.join(out, "istatistik.csv"), index=False)
 
 f3 = lambda v: "—" if pd.isna(v) else (f"{v:.3g}")
-md = ["# Birim / ölçek denetimi", "", f"Hastalar: A {len(secA)}, B {len(secB)} — hiçbiri herhangi bir yönde test kümesinde değil; etiket okunmadı.", "",
+md = ["# Birim / ölçek denetimi" + (" (uyumlaştırılmış veri)" if args.uyum else ""), "", f"Hastalar: A {len(secA)}, B {len(secB)} — hiçbiri herhangi bir yönde test kümesinde değil; etiket okunmadı.", "",
       "## Şüpheli değişkenler", ""]
 sup = T[T.supheler != ""]
 md += [f"- **{r.degisken}**: {r.supheler}" for r in sup.itertuples()] or ["- (yok)"]
@@ -134,8 +137,14 @@ X_all = pd.concat([deger, D[STATIK + BINARY]], axis=1)
 y = (D.hastane == "B").astype(int).to_numpy(); g = D.hasta.to_numpy()
 sub = rng.choice(len(D), size=min(400_000, len(D)), replace=False)   # hız için saat alt örneği (hasta grupları korunur)
 
-def alan_auc(kolonlar):
-    X = X_all[kolonlar].to_numpy(dtype=np.float32)[sub]; yy, gg = y[sub], g[sub]
+MASKE = D[MEASURED].notna().astype(np.float32).add_suffix("_gozlendi")    # yalnızca "bu saatte ölçüldü mü" (değer yok)
+X_all = pd.concat([X_all, MASKE], axis=1)
+
+def alan_auc(kolonlar, satirlar=None):
+    """satirlar: yalnızca bu satırlarda (örn. değişkenin o saatte ölçüldüğü satırlar) değerlendir."""
+    s_ = sub if satirlar is None else np.intersect1d(sub, satirlar)
+    if len(np.unique(y[s_])) < 2 or len(np.unique(g[s_])) < 6: return float("nan")
+    X = X_all[kolonlar].to_numpy(dtype=np.float32)[s_]; yy, gg = y[s_], g[s_]
     p = np.zeros(len(yy))
     for tr, te in GroupKFold(n_splits=3).split(X, yy, gg):
         m = lgb.train(dict(objective="binary", learning_rate=0.1, num_leaves=15, min_child_samples=500, verbose=-1, seed=0,
@@ -144,19 +153,28 @@ def alan_auc(kolonlar):
     return float(roc_auc_score(yy, p))
 
 hepsi = MEASURED + STATIK + BINARY
-sonuc = {"tum_degiskenler": alan_auc(hepsi), "yalniz_olculen_34": alan_auc(MEASURED), "yalniz_statik_ve_ikili": alan_auc(STATIK + BINARY)}
+sonuc = {"tum_degiskenler": alan_auc(hepsi), "yalniz_olculen_34": alan_auc(MEASURED), "yalniz_statik_ve_ikili": alan_auc(STATIK + BINARY),
+         "yalniz_olcum_maskesi_34": alan_auc(list(MASKE.columns)),
+         "statik_ve_ikili_haric_Age": alan_auc([c for c in STATIK + BINARY if c != "Age"])}
 tek = {c: alan_auc([c]) for c in hepsi}
+# değer dağılımı farkı (eksiklikten bağımsız): yalnızca değişkenin O SAATTE ölçüldüğü satırlar, girdi yalnızca değer
+olc = {c: np.flatnonzero(D[c].notna().to_numpy()) for c in MEASURED}
+tek_gozlenen = {c: alan_auc([c], olc[c]) for c in MEASURED}
+tek_gozlenen.update({c: tek[c] for c in STATIK + BINARY})
 cikar = {c: alan_auc([x for x in hepsi if x != c]) for c in hepsi}
 md2 = ["# Alan sınıflayıcısı: A ile B'yi ayıran değişkenler", "",
        "Girdi: her saatte son gözlenen ham değerler (eksik = NaN, LightGBM eksikliği kendisi ele alır) + Age, HospAdmTime, ICULOS, Gender, Unit1, Unit2. "
        "3 katlı, hasta gruplu çapraz doğrulama; AUROC 0,5 = ayırt edemiyor, 1,0 = tamamen ayırıyor.", "",
        "| Değişken kümesi | Alan AUROC |", "|---|---|"] + [f"| {k} | {v:.3f} |" for k, v in sonuc.items()] + [
        "", "## Tek başına ayırt edicilik (en yüksekten) ve çıkarıldığında kalan ayırt edicilik", "",
-       "| Değişken | Tek başına AUROC | Bu değişken çıkarılınca (tüm diğerleri) |", "|---|---|---|"]
+       "Son sütun eksiklikten bağımsızdır: yalnızca değişkenin o saatte ÖLÇÜLDÜĞÜ satırlarda, yalnızca değerine bakarak ayrım "
+       "(birim/çözünürlük farkını gösterir; ölçüm sıklığı farkını göstermez).", "",
+       "| Değişken | Tek başına AUROC | Bu değişken çıkarılınca (tüm diğerleri) | Yalnızca ölçülen saatlerde, yalnızca değer |", "|---|---|---|---|"]
+fmt = lambda v: "—" if not np.isfinite(v) else f"{v:.3f}"
 for c in sorted(hepsi, key=lambda c: -tek[c]):
-    md2.append(f"| {c} | {tek[c]:.3f} | {cikar[c]:.3f} |")
+    md2.append(f"| {c} | {fmt(tek[c])} | {fmt(cikar[c])} | {fmt(tek_gozlenen[c])} |")
 open(os.path.join(out, "rapor.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
 open(os.path.join(out, "alan_siniflayici.md"), "w", encoding="utf-8").write("\n".join(md2) + "\n")
-json.dump({"alan": sonuc, "tek": tek, "cikar": cikar}, open(os.path.join(out, "alan_siniflayici.json"), "w"), indent=1)
-print("\n".join(md[:12 + len(sup)])); print("\n".join(md2[:12]))
+json.dump({"alan": sonuc, "tek": tek, "cikar": cikar, "tek_gozlenen": tek_gozlenen, "uyum": args.uyum}, open(os.path.join(out, "alan_siniflayici.json"), "w"), indent=1)
+print("\n".join(md[:12 + len(sup)])); print("\n".join(md2[:14]))
 print(f"Çıktılar: {out}")
