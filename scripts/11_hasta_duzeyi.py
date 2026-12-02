@@ -30,6 +30,7 @@ ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
 ap.add_argument("--B", type=int, default=1000)
 ap.add_argument("--alarm", type=float, default=0.05)
 ap.add_argument("--tohum", type=int, default=0)
+ap.add_argument("--pencere", type=float, default=12.0, help="zamanında yakalama penceresi (saat, sepsis başlangıcından önce)")
 args = ap.parse_args()
 cfg = load_config(); rd = cfg["paths"]["results_dir"]; pdir = cfg["paths"]["processed_dir"]
 out = f"{rd}/hasta_duzeyi"; os.makedirs(out, exist_ok=True)
@@ -62,8 +63,10 @@ sonuc = {"ayarlar": vars(args), "yonler": {}}
 md = ["# Hasta düzeyinde sonuçlar (hedef test)", "",
       f"Tohumlar: {args.seeds}. Bootstrap: hasta gruplu, B = {args.B}, her tekrarda tohum ortalaması. Eşik: doğrulama "
       f"skorlarının %{args.alarm*100:g} alarm eşiği (`dogrulama`) ve hedefin etiketsiz adaptasyon skorlarından aynı oran (`uyarlanmis`).",
-      "Fayda: PhysioNet/CinC 2019 normalize fayda skoru (1 = en iyi, 0 = hiç alarm vermemek). Yakalandı: ilk alarm ≤ t_sepsis + 3 sa. "
-      "Erken uyarı: t_sepsis − ilk alarm (saat; yalnızca yakalanan hastalar). Özgüllük: hiç alarm almayan sepsissiz hasta oranı.", ""]
+      f"Fayda: PhysioNet/CinC 2019 normalize fayda skoru (1 = en iyi, 0 = hiç alarm vermemek). Zamanında yakalandı: septik hastada "
+      f"[t_sepsis − {args.pencere:g}, t_sepsis + 3] saat aralığında en az bir alarm. Erken uyarı: t_sepsis − bu aralıktaki ilk alarm (saat). "
+      "'Herhangi' sütunları aralık sınırı olmadan (yatışın herhangi bir saatindeki ilk alarm; sepsisle ilgisiz çok erken alarmları da sayar). "
+      "Özgüllük: hiç alarm almayan sepsissiz hasta oranı.", ""]
 
 for yon in args.yonler:
     slug = direction_slug(yon)
@@ -96,8 +99,10 @@ for yon in args.yonler:
             if not np.isfinite(v["esik"][e]): continue
             alarm = v["p"] >= v["esik"][e]
             obs, best, ina = H.hasta_faydalari(y0, alarm, pid0)
-            oz = H.hasta_ozeti(y0, alarm, pid0)
+            oz = H.hasta_ozeti(y0, alarm, pid0, pencere=args.pencere)
             r = H.hasta_metrikleri(oz); r["fayda"] = H.normalize_fayda(obs, best, ina)
+            rh = H.hasta_metrikleri(H.hasta_ozeti(y0, alarm, pid0))                  # pencere yok: yatışın herhangi bir saati
+            r.update({f"{k}_herhangi": v for k, v in rh.items() if k.startswith(("hasta_duyarlilik", "erken_uyari"))})
             tablo.setdefault((m, e), []).append(r)
             on[(m, s, e)] = dict(obs=obs, best=best, ina=ina, oz=oz)
 
@@ -116,27 +121,28 @@ for yon in args.yonler:
                     fay[b, j] = H.normalize_fayda(k["obs"], k["best"], k["ina"], W[b])
                     sp = k["oz"]["septik"]; duy[b, j] = (W[b] * k["oz"]["yakalandi"])[sp].sum() / W[b][sp].sum()
         boot[m] = {"AUROC": auroc.mean(1), "AUPRC": auprc.mean(1), "fayda (uyarlanmış eşik)": fay.mean(1),
-                   "hasta duyarlılığı (uyarlanmış eşik)": duy.mean(1)}
+                   "zamanında yakalama (uyarlanmış eşik)": duy.mean(1)}
         print(f"[bootstrap] {yon} {m} bitti", flush=True)
 
     ys_ = {}
     md += [f"## {yon}", "", "### Hasta düzeyinde metrikler (tohum ortalaması ± std)", "",
-           "| Model | Eşik | Fayda | Hasta duyarlılığı | Hasta özgüllüğü | Erken uyarı, medyan [ÇAA] (sa) | Yanlış alarm / 24 sa |",
-           "|---|---|---|---|---|---|---|"]
+           "| Model | Eşik | Fayda | Zamanında yakalama | Erken uyarı, medyan [ÇAA] (sa) | Hasta özgüllüğü | Yanlış alarm / 24 sa | Yakalama (herhangi) | Erken uyarı (herhangi) |",
+           "|---|---|---|---|---|---|---|---|---|"]
     for m in modeller:
         for e in ("dogrulama", "uyarlanmis"):
             rs = tablo.get((m, e))
             if not rs: continue
             f = lambda k: f"{np.mean([r[k] for r in rs]):.3f} ± {np.std([r[k] for r in rs]):.3f}"
             eu = f"{np.mean([r['erken_uyari_medyan'] for r in rs]):.1f} [{np.mean([r['erken_uyari_q1'] for r in rs]):.1f}–{np.mean([r['erken_uyari_q3'] for r in rs]):.1f}]"
-            md.append(f"| {m} | {e} | {f('fayda')} | {f('hasta_duyarlilik')} | {f('hasta_ozgulluk')} | {eu} | "
-                      f"{np.mean([r['yanlis_alarm_24s'] for r in rs]):.2f} |")
+            euh = f"{np.mean([r['erken_uyari_medyan_herhangi'] for r in rs]):.1f}"
+            md.append(f"| {m} | {e} | {f('fayda')} | {f('hasta_duyarlilik')} | {eu} | {f('hasta_ozgulluk')} | "
+                      f"{np.mean([r['yanlis_alarm_24s'] for r in rs]):.2f} | {f('hasta_duyarlilik_herhangi')} | {euh} |")
             ys_[f"{m}|{e}"] = rs
     md += ["", "### Bootstrap %95 güven aralıkları (hasta gruplu; tohum ortalaması)", "",
-           "| Model | AUROC | AUPRC | Fayda (uyarlanmış eşik) | Hasta duyarlılığı (uyarlanmış eşik) |", "|---|---|---|---|---|"]
+           "| Model | AUROC | AUPRC | Fayda (uyarlanmış eşik) | Zamanında yakalama (uyarlanmış eşik) |", "|---|---|---|---|---|"]
     ga = lambda a: f"{np.nanmean(a):.3f} [{np.nanpercentile(a, 2.5):.3f}, {np.nanpercentile(a, 97.5):.3f}]"
     for m in modeller:
-        b = boot[m]; md.append(f"| {m} | {ga(b['AUROC'])} | {ga(b['AUPRC'])} | {ga(b['fayda (uyarlanmış eşik)'])} | {ga(b['hasta duyarlılığı (uyarlanmış eşik)'])} |")
+        b = boot[m]; md.append(f"| {m} | {ga(b['AUROC'])} | {ga(b['AUPRC'])} | {ga(b['fayda (uyarlanmış eşik)'])} | {ga(b['zamanında yakalama (uyarlanmış eşik)'])} |")
 
     karsi = []
     if args.karsilastir:

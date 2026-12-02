@@ -66,9 +66,11 @@ def normalize_fayda(obs, best, ina, w=None) -> float:
     return float((w * (obs - ina)).sum() / pay) if pay > 0 else float("nan")
 
 
-def hasta_ozeti(y: np.ndarray, alarm: np.ndarray, pid: np.ndarray):
+def hasta_ozeti(y: np.ndarray, alarm: np.ndarray, pid: np.ndarray, pencere: float | None = None):
     """Hasta düzeyinde tablo: septik mi, t_sepsis, ilk alarm saati, alarm sayısı, saat sayısı.
-    Yakalandı: ilk alarm ≤ t_sepsis + 3 (yarışmanın 'geç' sınırı). Erken uyarı süresi = t_sepsis − ilk alarm (saat, pozitif = önce)."""
+    Yakalandı: ilk alarm ≤ t_sepsis + 3 (yarışmanın 'geç' sınırı). Erken uyarı süresi = t_sepsis − ilk alarm (saat, pozitif = önce).
+    pencere=None: yatışın herhangi bir saatindeki alarm sayılır (çok erken, sepsisle ilgisiz alarmlar da 'erken uyarı' olur).
+    pencere=W: septik hastada yalnızca [t_sepsis − W, t_sepsis + 3] aralığındaki alarmlar sayılır (W=12: yarışmanın fayda penceresi)."""
     s = sinirlar(pid); k = len(s) - 1
     septik = np.zeros(k, bool); t_s = np.full(k, np.nan); ilk = np.full(k, np.nan); n_al = np.zeros(k, int); n_h = np.diff(s)
     for i in range(k):
@@ -76,6 +78,8 @@ def hasta_ozeti(y: np.ndarray, alarm: np.ndarray, pid: np.ndarray):
         n_al[i] = len(a)
         if lab.any():
             septik[i] = True; t_s[i] = int(np.argmax(lab)) - DT_OPTIMAL
+            if pencere is not None:
+                a = a[(a >= t_s[i] - pencere) & (a <= t_s[i] + DT_LATE)]
         if len(a): ilk[i] = a[0]
     yakalandi = septik & np.isfinite(ilk) & (ilk <= t_s + DT_LATE)
     erken = np.where(yakalandi, t_s - ilk, np.nan)
