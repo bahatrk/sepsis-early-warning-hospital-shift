@@ -144,7 +144,8 @@ if cal is not None:
     open(f"{out}/rapor_kalibrasyon.md", "w", encoding="utf-8").write(C.calibration_markdown(cal))
 # ham skorlar (sonradan bootstrap güven aralığı / eşleştirilmiş test için); sıkıştırılmış
 np.savez_compressed(f"{out}/skorlar.npz", **{f"{k}_y": preds[k][0].astype(np.int8) for k in KUMELER}, **{f"{k}_p": preds[k][1].astype(np.float32) for k in KUMELER},
-                    **({"adaptasyon_p": pa.astype(np.float32)} if pa is not None else {}))
+                    **({"adaptasyon_p": pa.astype(np.float32)} if pa is not None else {}),
+                    **{f"{k}_pid": np.load(f"{D}/{k}.npz")["pid"].astype(np.int32) for k in ("kaynak_ici_test", "hedef_test")})   # hasta düzeyi metrikler için (11_hasta_duzeyi.py)
 json.dump(res, open(f"{out}/sonuc.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 open(f"{out}/tablo.md", "w", encoding="utf-8").write(
     f"## {args.model} | {args.direction} | seed {args.seed}\n\nEn iyi epoch: {model.best_epoch} (seçim: doğrulama AUPRC). "
