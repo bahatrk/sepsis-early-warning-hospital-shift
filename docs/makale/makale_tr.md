@@ -634,6 +634,18 @@ CORAL'da önceden belirlenen kural, kaynak doğrulama AUPRC'si en yüksek λ'yı
 
 
 
+## 4.7 Web Uygulaması
+
+Kendi model v2 ve karşılaştırma modelleri (gbm, GRU-D, GRU, lojistik regresyon) bir web uygulamasıyla kullanılabilir hâle getirilmiştir (FastAPI; yerel çalıştırma talimatı depodaki README'dedir). Kullanıcı yönü (A→B veya B→A) ve bir ya da birkaç modeli seçer, bir hasta kaydı (.psv) yükler; uygulama seçili modellerin saatlik risk eğrilerini aynı grafikte (ham risk veya risk / eşik), her modelin ilk alarm saatini, alarm sayısını ve dosyada etiket varsa sepsisten kaç saat önce uyardığını gösterir. Aynı sayfada seçili modellerin hedef test başarımı (Tablo 9 ve 12 ile aynı kaynak) yan yana verilir. Her model için tohum yalnızca doğrulama AUPRC'sine göre seçilmiştir; gösterimdeki örnek hastalar hedef hastanenin etiketsiz adaptasyon kümesindendir, test kümesinden değildir. Uygulama bir araştırma prototipidir; klinik karar aracı değildir.
+
+![](img/web_AB_sepsisli.png){width="5.6in"}
+
+**Şekil 5.** Web uygulaması, A→B yönü, sepsisli örnek hasta (sepsis başlangıcı 107 saatlik kaydın 104. saati), risk / eşik görünümü. Beş model de hastayı zamanında yakalamaktadır; ilk alarmı v2 vermektedir (55. saat, başlangıçtan 49 saat önce).
+
+![](img/web_BA_sepsissiz.png){width="5.6in"}
+
+**Şekil 6.** Web uygulaması, B→A yönü, sepsissiz örnek hasta, risk / eşik görünümü. Yalnızca lojistik regresyon yanlış alarm vermektedir (37 saatin 6'sında); bu, Tablo 12'deki düşük hasta özgüllüğüyle tutarlıdır.
+
 # 5 Tartışma
 
 ## 5.1 Hipotezlerin Durumu

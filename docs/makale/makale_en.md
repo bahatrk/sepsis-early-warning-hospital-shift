@@ -405,6 +405,18 @@ In CORAL the pre-specified rule was to select the λ with the highest source val
 
 
 
+## 4.7 Web Application
+
+Our model v2 and the comparison models (gbm, GRU-D, GRU, logistic regression) were made available through a web application (FastAPI; local run instructions are in the repository README). The user selects the direction (A→B or B→A) and one or more models and uploads a patient record (.psv); the application shows the hourly risk curves of the selected models in one plot (raw risk or risk / threshold), the first alarm hour and number of alarms of each model and, if the file contains labels, how many hours before sepsis onset it warned. The target-test performance of the selected models (same source as Tables 9 and 12) is shown side by side on the same page. For each model the seed was selected by validation AUPRC only; the example patients shown come from the unlabeled adaptation set of the target hospital, not from the test set. The application is a research prototype, not a clinical decision tool.
+
+![](img/web_AB_sepsisli.png){width="5.6in"}
+
+**Figure 5.** Web application, A→B direction, septic example patient (sepsis onset at hour 104 of a 107-hour record), risk / threshold view. All five models detect the patient in time; v2 raises the first alarm (hour 55, 49 hours before onset). (Interface in Turkish.)
+
+![](img/web_BA_sepsissiz.png){width="5.6in"}
+
+**Figure 6.** Web application, B→A direction, non-septic example patient, risk / threshold view. Only logistic regression raises false alarms (6 of 37 hours), consistent with its low patient specificity in Table 12. (Interface in Turkish.)
+
 # 5 Discussion
 
 ## 5.1 Status of the Hypotheses
