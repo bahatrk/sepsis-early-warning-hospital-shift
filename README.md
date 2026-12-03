@@ -32,9 +32,40 @@ make train                    # 3) LR baseline: eğitim/doğrulama/test + öğre
 make train-gru                # 4) GRU baseline (nedensel, tek yönlü): eğitim/doğrulama/test + epoch öğrenme eğrisi
 make train-model              # 6) tek model/yön/tohum + tüm raporlar:  make train-model MODEL=grud YON="A->B" SEED=0
 make train-model-seeds        # 7) çoklu tohum + ortalama ± std özeti (results/modeller/ozet.md)
-make api                      # web uygulaması: http://127.0.0.1:8000
+make api                      # web uygulaması (artifacts_web): http://127.0.0.1:8000
 make test                     # birim testleri (gerçek veri gerekmez)
 ```
+
+## Web uygulaması (yerel çalıştırma)
+
+Kendi model v2 ve karşılaştırma modelleriyle (gbm, GRU-D, GRU, lojistik regresyon) çalışan FastAPI uygulaması. Kullanıcı yönü
+(A→B / B→A) ve bir veya birkaç modeli seçer, bir hasta kaydı (.psv) yükler ya da örnek hastalardan birine tıklar; uygulama seçili
+modellerin saatlik risk eğrilerini aynı grafikte (ham risk veya risk / eşik), her modelin ilk alarm saatini ve alarm sayısını, dosyada
+etiket varsa sepsisten kaç saat önce uyardığını ve seçili modellerin hedef test başarımını (AUROC, AUPRC, fayda, zamanında yakalama,
+özgüllük; 5 tohum) yan yana gösterir. **Araştırma prototipidir; klinik karar aracı değildir.**
+
+**1. Model paketi.** `artifacts_web/` klasörü (depoda) iki yön için modelleri, ön işleme parametrelerini ve hedef hastanenin etiketsiz
+adaptasyon kümesinden alınmış örnek hastaları içerir. Yeniden üretmek için Colab'de Bölüm 28 (`scripts/13_web_modeli.py`). Her model
+için tohum yalnızca doğrulama AUPRC'sine göre seçilir; v2'nin eşiği hedefin etiketsiz verisinden uyarlanır, diğerlerinin eşiği kaynak
+doğrulamasından seçilir.
+
+**2. Kurulum ve çalıştırma (Windows, Git Bash):**
+
+```bash
+cd /d/bitirme_projesi/sepsis-early-warning-hospital-shift
+python -m venv venv
+source venv/Scripts/activate          # macOS / Linux: source venv/bin/activate
+pip install -e .
+WEB_DIR=artifacts_web uvicorn sepsis.api.main:app      # veya: make api
+```
+
+Tarayıcıda **http://127.0.0.1:8000** adresini açın. İnternet bağlantısı gerekmez (grafik kütüphanesi Chart.js 4.4.1, MIT lisansı,
+`src/sepsis/api/static/` içinde yerel kopyadır). Uygulamayı durdurmak için terminalde Ctrl+C.
+
+**3. Uçlar:** `GET /modeller` (yönlere göre modeller ve metrikleri), `POST /tahmin` (form: `dosya`, `yon`, `modeller`),
+`GET /ornek/{yon}/{dosya}`, `GET /saglik`. Örnek: `curl -F dosya=@ornek.psv -F yon=A_B -F modeller=v2,gbm http://127.0.0.1:8000/tahmin`
+
+Örnek hasta dosyaları PhysioNet/CinC 2019 verisindendir (Open Data Commons Attribution License v1.0; Reyna vd., 2020).
 
 ## Modeller ve ablasyon (`scripts/06_train_model.py`)
 
