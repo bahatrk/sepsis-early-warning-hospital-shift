@@ -671,6 +671,8 @@ Bulgu, Lipton vd. (2016)'nin eksiklik desenlerinin aynı veri içinde güçlü b
 
 -   **0,05 ölçütü bir seçim kuralıdır.** Birçok koşuda fark 0,049 civarındadır; model ezberleme sınırına gelince durdurulmaktadır.
 
+-   **Çoklu karşılaştırma düzeltmesi yapılmamıştır.** Çok sayıda model, metrik ve yön karşılaştırıldığından güven aralıkları ve p değerleri tek tek karşılaştırmalar için geçerlidir; sınırda kalan farklar (ör. B→A fayda +0,009, p = 0,03) temkinli okunmalıdır.
+
 -   **Dolaylı eksiklik bilgisi.** Eksik değerler kaynak ortalamasıyla ve ileri doldurmayla tamamlandığından davranışsız modelde de eksiklik bilgisi dolaylı olarak kalabilir.
 
 # 6 Sonuç ve Gelecek Çalışmalar

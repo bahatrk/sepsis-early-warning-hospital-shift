@@ -3,21 +3,35 @@
 Hastaneler arası dağılım kayması altında yoğun bakımda sepsis erken uyarısı (PhysioNet/CinC 2019, eğitim setleri A ve B).
 Atatürk Üniversitesi, İngilizce Bilgisayar Mühendisliği — bitirme projesi. **Araştırma prototipidir; klinik karar aracı değildir.**
 
+## Özet
+
+PhysioNet/CinC 2019'un iki hastanesinde (A ve B) model bir hastanede eğitilip öteki hastanede sınanır (A→B, B→A). Hasta düzeyinde
+dondurulmuş, sızıntısız bölme; 13 model/kol × 5 tohum; eğitim − doğrulama AUPRC ≤ 0,05 seçim kuralı; seçimler yalnızca doğrulamada.
+
+- **Birim/ölçek denetimi:** iki hastaneyi ayıran farklar değişken düzeyinde denetlendi (Calcium'da birim karışıklığı; yaş, sıcaklık,
+  HCO3 vb. kayıt çözünürlüğü; kesme sınırları) ve kurallarla düzeltildi. Kalan ayrım ölçüm alışkanlığından geliyor.
+- **Kendi model v2:** LightGBM + ölçüm davranışı sütunları çıkarılmış + birim uyumu + etiketsiz eşik uyarlaması. En güçlü temel
+  yönteme göre A→B'de hedef AUPRC +0,019 [+0,009, +0,032], fayda skoru +0,121 [+0,102, +0,139]; B→A'da AUPRC farkı anlamlı değil,
+  fayda −0,070 (temel yöntem hedefte bütçenin iki katı alarm verdiği için). Ayrıntı: [ablasyon/YORUM.md](ozet_sonuclar/ablasyon/YORUM.md).
+- **Test kilidi:** test kümesi hiçbir seçimde kullanılmadı, ancak geliştirme sırasında görüldü; bkz. [docs/test_kilidi.md](docs/test_kilidi.md).
+- **Makale (TR/EN):** `docs/makale/` (kaynak metin, şekiller); Word sürümleri teslim klasöründe.
+
 ## Yapı
 
 ```
-├── configs/default.yaml     # tüm yollar ve parametreler (tek yapılandırma kaynağı)
-├── src/sepsis/              # kurulabilir paket
-│   ├── data/                #   loader, hasta düzeyinde bölme, ön işleme (tek kaynak)
-│   ├── models/              #   lr.py, gru.py (baseline'lar); özgün model eklenecek
-│   ├── evaluation/          #   metrikler
-│   └── api/                 #   FastAPI uygulaması + basit arayüz
-├── scripts/                 # ince komutlar: 01_make_split, 02_preprocess, 03_train_lr, 04_train_gru
-├── tests/                   # pytest: kesişim yok, nedensellik, API
-├── splits/bolme.csv         # dondurulmuş hasta bölmesi (depoda)
-├── results/                 # küçük çıktılar: JSON, grafikler (depoda)
-├── data/, artifacts/        # ön işlenmiş veri, eğitilmiş modeller (depoda DEĞİL)
-└── docs/
+├── configs/                 # default.yaml (tek yapılandırma kaynağı), colab*.yaml
+├── src/sepsis/
+│   ├── data/                #   loader, bölme, ön işleme, uyum.py (birim uyumu)
+│   ├── models/              #   lr, gru, grud, gbm (LightGBM), sk_baselines
+│   ├── evaluation/          #   metrikler, raporlar, kalibrasyon, hasta.py (fayda skoru, erken uyarı, bootstrap)
+│   └── api/                 #   FastAPI web uygulaması (çoklu model karşılaştırma)
+├── scripts/                 # 00–13: bölme, ön işleme, eğitim, tohumlar, taramalar, denetim, hasta düzeyi, ablasyon, web paketi
+├── notebooks/               # Sepsis_Colab_v2.ipynb (bölümler 1–28)
+├── tests/                   # pytest (62 test; gerçek veri gerekmez)
+├── splits/bolme.csv         # dondurulmuş hasta bölmesi
+├── ozet_sonuclar/           # özet tablolar: ana sonuçlar, birim denetimi, ablasyon, hasta düzeyi
+├── artifacts_web/           # web uygulaması için paketlenmiş modeller (A_B, B_A)
+└── docs/                    # test kilidi, makale kaynakları
 ```
 
 ## Çalıştırma
@@ -65,7 +79,7 @@ Tarayıcıda **http://127.0.0.1:8000** adresini açın. İnternet bağlantısı 
 **3. Uçlar:** `GET /modeller` (yönlere göre modeller ve metrikleri), `POST /tahmin` (form: `dosya`, `yon`, `modeller`),
 `GET /ornek/{yon}/{dosya}`, `GET /saglik`. Örnek: `curl -F dosya=@ornek.psv -F yon=A_B -F modeller=v2,gbm http://127.0.0.1:8000/tahmin`
 
-Örnek hasta dosyaları PhysioNet/CinC 2019 verisindendir (Open Data Commons Attribution License v1.0; Reyna vd., 2020).
+Örnek hasta dosyaları PhysioNet/CinC 2019 verisindendir (CC BY 4.0; Reyna vd., 2020).
 
 ## Modeller ve ablasyon (`scripts/06_train_model.py`)
 
@@ -74,13 +88,14 @@ Tarayıcıda **http://127.0.0.1:8000** adresini açın. İnternet bağlantısı 
 | `gru` | nedensel GRU, 108 özniteliğin hepsi (baz) |
 | `gru_ozelliksiz` | aynı GRU, "gözlendi" ve "son ölçüm süresi" sütunları çıkarılmış (40 öznitelik) |
 | `gru_maskdrop` | baz GRU + eğitimde eksiklik göstergelerini hasta bazında %50 olasılıkla sıfırlama (deneysel; yalnızca eğitimde) |
-| `grud` | **önerilen model**: GRU-D tarzı eksiklik farkındalıklı kodlayıcı (girdi + gizli durum çürümesi) |
+| `grud` | kendi model v1: GRU-D tarzı eksiklik farkındalıklı kodlayıcı (girdi + gizli durum çürümesi); hedefte GRU'dan ayırt edilemedi |
 | `grud_decaysiz` | `grud`'un çürüme mekanizmaları kapalı hali |
 | `gru_coral` | baz GRU + Deep CORAL: hedefin etiketsiz adaptasyon verisiyle gizli temsil hizalama (λ = `gru.coral`) |
 | `gbm` | LightGBM + 6 saatlik nedensel pencere öznitelikleri (278; eksiklik ve ölçüm sıklığı dahil) |
 | `gbm_davranissiz` | LightGBM, ölçüm davranışı sütunları çıkarılmış (176 öznitelik); hedef hastanede en iyi sonuç |
 | `gbm_davranissiz_iw` | `gbm_davranissiz` + önem ağırlıklandırma (alan sınıflayıcısı, hedefin etiketsiz verisi) |
 | `lr`, `rf`, `et`, `mlp` | sklearn baseline'ları, `gbm` ile aynı öznitelikler; küçük düzenlileştirme ızgarası, 0,05 ölçütü |
+| **v2** | **kendi model v2**: `gbm_davranissiz` + birim uyumu + etiketsiz eşik uyarlaması (`scripts/12_ablasyon.py`) |
 
 Baz GRU eksiklik göstergelerini düz öznitelik olarak zaten görür; `grud`'un farkı eksikliğin modelin içinde kullanılma biçimidir.
 Her çalıştırma `results/modeller/<model>_<yon>_seed<s>/` içine eğitim/doğrulama eğrilerini (kayıp, accuracy, AUROC, AUPRC; aynı grafikte),
@@ -95,7 +110,12 @@ Diğer araçlar:
 - `scripts/02_preprocess.py <yön> --hedef-norm adaptasyon`: hedef hastaneyi kendi etiketsiz adaptasyon istatistikleriyle standartlaştıran deney kolu (ayrı `processed_dir` ile) ve `kayma_tanisi.md`.
 - Her koşu `rapor_kalibrasyon.md` (Platt + EM öncül düzeltmesi; ECE, Brier), `rapor_hedef_test_uyarlanmis_esik.md` (etiketsiz eşik uyarlaması) ve `skorlar.npz` (bootstrap/eşleştirilmiş testler için ham skorlar) yazar.
 - `scripts/07_model_seeds.py --models ... --seeds 0 1 2 3 4`: çok tohumlu koşu ve `ozet.md` (ortalama ± std, aşırı öğrenme ihlal sayısı).
-- Colab: `Sepsis_Colab_v2.ipynb` (bölümler 1–23; GPU yalnızca GRU ailesi için gerekir).
+- `scripts/10_birim_denetimi.py [--uyum]`: birim/ölçek denetimi ve alan sınıflayıcısı (yalnızca test dışı hastalar, etiket okunmaz).
+- `preprocess.birim_uyumu: true` (config): `src/sepsis/data/uyum.py` kurallarıyla ön işleme.
+- `scripts/11_hasta_duzeyi.py`: fayda skoru, zamanında yakalama, erken uyarı süresi, hasta gruplu bootstrap %95 GA, McNemar (kayıtlı skorlardan).
+- `scripts/12_ablasyon.py`: v2 ve bileşenlerinin tek tek kapatıldığı kollar, en güçlü temel yöntemle eşleştirilmiş karşılaştırma.
+- `scripts/13_web_modeli.py`: web uygulaması için model paketi (tohum yalnızca doğrulama AUPRC'sine göre).
+- Colab: `Sepsis_Colab_v2.ipynb` (bölümler 1–28; GPU yalnızca GRU ailesi için gerekir).
 
 ## Sızıntı ve aşırı öğrenme kontrolleri
 
@@ -109,9 +129,25 @@ Diğer araçlar:
 | Eğitim, doğrulama ve test birlikte raporlanır | `results/lr_*.json`, `results/modeller/*/tablo.md` |
 | Kesişim kontrolü her eğitimden önce çalışır | `scripts/06_train_model.py`, `evaluation/report.py::intersection_report` |
 
-## Sonuçlar (LR baseline, saat düzeyi)
+## Sonuçlar (birim uyumlu veri, hedef test, 5 tohum ortalaması ± std)
 
-`results/lr_A_B.json` ve `results/lr_B_A.json`. AUPRC'yi pozitif oranıyla birlikte okuyun (rastgele modelin AUPRC'si pozitif orana eşittir).
+| Model | Yön | AUROC | AUPRC | Fayda | Zamanında yakalama | Hasta özgüllüğü |
+|---|---|---|---|---|---|---|
+| **v2** | A→B | 0,809 ± 0,001 | **0,091 ± 0,002** | **0,248 ± 0,002** | 0,383 ± 0,003 | 0,969 ± 0,001 |
+| gbm (en güçlü temel) | A→B | 0,815 ± 0,001 | 0,072 ± 0,003 | 0,127 ± 0,014 | 0,247 ± 0,020 | 0,990 ± 0,001 |
+| grud (v1) | A→B | 0,771 ± 0,011 | 0,072 ± 0,004 | 0,142 ± 0,008 | 0,241 ± 0,011 | 0,993 ± 0,001 |
+| gru | A→B | 0,773 ± 0,012 | 0,075 ± 0,007 | 0,133 ± 0,017 | 0,231 ± 0,023 | 0,992 ± 0,003 |
+| lr | A→B | 0,764 ± 0,000 | 0,077 ± 0,000 | 0,091 ± 0,000 | 0,228 ± 0,000 | 0,983 ± 0,000 |
+| **v2** | B→A | 0,761 ± 0,003 | 0,085 ± 0,003 | 0,205 ± 0,008 | 0,471 ± 0,006 | 0,852 ± 0,008 |
+| gbm (en güçlü temel) | B→A | 0,763 ± 0,004 | 0,083 ± 0,003 | 0,275 ± 0,014 | 0,617 ± 0,050 | 0,746 ± 0,037 |
+| grud (v1) | B→A | 0,747 ± 0,004 | 0,076 ± 0,004 | 0,253 ± 0,009 | 0,560 ± 0,024 | 0,749 ± 0,025 |
+| gru | B→A | 0,742 ± 0,007 | 0,078 ± 0,002 | 0,195 ± 0,011 | 0,466 ± 0,022 | 0,839 ± 0,014 |
+| lr | B→A | 0,731 ± 0,000 | 0,067 ± 0,000 | 0,263 ± 0,000 | 0,761 ± 0,000 | 0,509 ± 0,000 |
+
+v2 uyarlanmış eşikte, diğerleri doğrulama eşiğinde (%5 alarm bütçesi). Saatlik sepsis oranı hedef B'de %1,41, hedef A'da %2,17
+(rastgele modelin AUPRC'si). Eğitim/doğrulama/kaynak içi test değerleri, eşleştirilmiş farklar ve güven aralıkları:
+[ozet_uyum_tam.md](ozet_sonuclar/ozet_uyum_tam.md), [ablasyon/ozet.md](ozet_sonuclar/ablasyon/ozet.md),
+[hasta_duzeyi/ozet.md](ozet_sonuclar/hasta_duzeyi/ozet.md), [birim_denetimi/BULGULAR.md](ozet_sonuclar/birim_denetimi/BULGULAR.md).
 
 ## Veri
 

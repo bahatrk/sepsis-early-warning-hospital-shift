@@ -442,6 +442,8 @@ The finding is consistent with the observation of Lipton et al. (2016) that miss
 
 -   **The 0.05 criterion is a selection rule.** In many runs the gap is around 0.049; the model is stopped when it reaches the memorization limit.
 
+-   **No correction for multiple comparisons.** Because many models, metrics and directions were compared, the confidence intervals and p values hold for individual comparisons; borderline differences (e.g. B→A utility +0.009, p = 0.03) should be read with caution.
+
 -   **Indirect missingness information.** Because missing values are filled with the source mean and forward filling, missingness information may remain indirectly in the behavior-free model.
 
 # 6 Conclusions and Future Work
