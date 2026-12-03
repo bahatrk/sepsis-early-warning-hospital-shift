@@ -55,7 +55,7 @@ doğrulamasından seçilir.
 cd /d/bitirme_projesi/sepsis-early-warning-hospital-shift
 python -m venv venv
 source venv/Scripts/activate          # macOS / Linux: source venv/bin/activate
-pip install -e .
+pip install -e .                      # scikit-learn 1.6.1 kurulur: LR modeli bu sürümle kaydedildi
 WEB_DIR=artifacts_web uvicorn sepsis.api.main:app      # veya: make api
 ```
 
