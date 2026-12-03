@@ -194,7 +194,7 @@ AUROC and AUPRC were computed at the hour level; since AUPRC depends on the posi
 
 Four patient-level measures were used. The **utility score** is the normalized utility score of the challenge (Reyna et al., 2020): SepsisLabel becomes 1 six hours before sepsis onset (t~sepsis~); the reward of a correct alarm rises from 0 to 1 between t~sepsis~ − 12 and t~sepsis~ − 6 and falls to 0 at t~sepsis~ + 3, each missed hour after t~sepsis~ − 6 is penalized down to −2, and each false alarm in a non-septic patient costs −0.05; the total is normalized so that "never alarm" is 0 and "best" is 1. **Timely detection** is the fraction of septic patients with at least one alarm in the interval [t~sepsis~ − 12, t~sepsis~ + 3] hours; the **early-warning time** is how many hours before t~sepsis~ the first alarm in this interval occurs. **Patient specificity** is the fraction of non-septic patients who never receive an alarm; the number of false alarms per 24 hours in non-septic patients is also given.
 
-All results are the mean ± standard deviation over 5 seeds. For uncertainty, 95% confidence intervals (CI) were computed with a patient-level bootstrap (B = 1000; patients are resampled with replacement and the 5 seeds are averaged in each replicate). Two models were compared in a paired manner by taking differences on the same bootstrap samples; the two-sided p value was computed from the share of differences on either side of zero. In addition, an exact binomial McNemar test was applied in each seed on patient-level correct classification (septic and detected in time; non-septic and never alarmed).
+All results are the mean ± standard deviation over 5 seeds. For uncertainty, 95% confidence intervals (CI) were computed with a patient-level bootstrap (Efron & Tibshirani, 1994; B = 1000; patients are resampled with replacement and the 5 seeds are averaged in each replicate). Two models were compared in a paired manner by taking differences on the same bootstrap samples; the two-sided p value was computed from the share of differences on either side of zero. In addition, an exact binomial McNemar test (McNemar, 1947) was applied in each seed on patient-level correct classification (septic and detected in time; non-septic and never alarmed).
 
 ## 3.9 Test Lock
 
@@ -499,6 +499,8 @@ for detecting and mitigating dataset shift in machine learning for
 health predictions: A systematic review. *Journal of Biomedical
 Informatics, 170*, 104902.
 
+Efron, B., & Tibshirani, R. J. (1994). *An introduction to the bootstrap*. Chapman and Hall/CRC.
+
 Firoozabadi, R., & Babaeizadeh, S. (2019, September). An ensemble of
 bagged decision trees for early prediction of sepsis. In *2019 Computing
 in Cardiology (CinC)*. IEEE.
@@ -541,6 +543,8 @@ PMLR.
 
 Loshchilov, I., & Hutter, F. (2017). Decoupled weight decay
 regularization. *arXiv preprint arXiv:1711.05101*.
+
+McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika, 12*(2), 153--157.
 
 Moor, M., Bennett, N., Plečko, D., Horn, M., Rieck, B., Meinshausen, N.,
 \... & Borgwardt, K. (2023). Predicting sepsis using deep learning

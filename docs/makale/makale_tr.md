@@ -423,7 +423,7 @@ AUROC ve AUPRC saat düzeyinde hesaplanmıştır; AUPRC pozitif oranına bağlı
 
 Hasta düzeyinde dört ölçü kullanılmıştır. **Fayda skoru**, yarışmanın normalize fayda skorudur (Reyna vd., 2020): SepsisLabel sepsis başlangıcından (t~sepsis~) 6 saat önce 1 olur; doğru alarmın faydası t~sepsis~ − 12'den t~sepsis~ − 6'ya kadar 0'dan 1'e çıkar ve t~sepsis~ + 3'te 0'a iner, t~sepsis~ − 6'dan sonra kaçırılan her saat −2'ye kadar cezalandırılır, sepsis olmayan hastada her yanlış alarm −0,05'tir; toplam "hiç alarm vermemek" 0, "en iyi" 1 olacak şekilde normalize edilir. **Zamanında yakalama**, septik hastalardan [t~sepsis~ − 12, t~sepsis~ + 3] saat aralığında en az bir alarm alanların oranıdır; **erken uyarı süresi** bu aralıktaki ilk alarmın t~sepsis~'ten kaç saat önce olduğudur. **Hasta özgüllüğü**, hiç alarm almayan sepsissiz hastaların oranıdır; ayrıca sepsissiz hastalarda 24 saat başına yanlış alarm sayısı verilmiştir.
 
-Bütün sonuçlar 5 tohumun ortalaması ± standart sapmasıdır. Belirsizlik için hasta gruplu bootstrap (B = 1000; hastalar yerine koyularak örneklenir, her tekrarda 5 tohumun ortalaması alınır) ile %95 güven aralıkları (GA) hesaplanmıştır. İki model, aynı bootstrap örnekleri üzerinde farkları alınarak eşleştirilmiş biçimde karşılaştırılmış; iki yönlü p değeri farkın sıfırın iki yanında kalan payından hesaplanmıştır. Ek olarak hasta düzeyinde doğru sınıflandırma (septik ve zamanında yakalandı; sepsissiz ve hiç alarm yok) üzerinden her tohumda kesin binom McNemar testi uygulanmıştır.
+Bütün sonuçlar 5 tohumun ortalaması ± standart sapmasıdır. Belirsizlik için hasta gruplu bootstrap (Efron ve Tibshirani, 1994; B = 1000; hastalar yerine koyularak örneklenir, her tekrarda 5 tohumun ortalaması alınır) ile %95 güven aralıkları (GA) hesaplanmıştır. İki model, aynı bootstrap örnekleri üzerinde farkları alınarak eşleştirilmiş biçimde karşılaştırılmış; iki yönlü p değeri farkın sıfırın iki yanında kalan payından hesaplanmıştır. Ek olarak hasta düzeyinde doğru sınıflandırma (septik ve zamanında yakalandı; sepsissiz ve hiç alarm yok) üzerinden her tohumda kesin binom McNemar testi (McNemar, 1947) uygulanmıştır.
 
 ## 3.9 Test Kilidi
 
@@ -728,6 +728,8 @@ for detecting and mitigating dataset shift in machine learning for
 health predictions: A systematic review. *Journal of Biomedical
 Informatics, 170*, 104902.
 
+Efron, B., & Tibshirani, R. J. (1994). *An introduction to the bootstrap*. Chapman and Hall/CRC.
+
 Firoozabadi, R., & Babaeizadeh, S. (2019, September). An ensemble of
 bagged decision trees for early prediction of sepsis. In *2019 Computing
 in Cardiology (CinC)*. IEEE.
@@ -770,6 +772,8 @@ PMLR.
 
 Loshchilov, I., & Hutter, F. (2017). Decoupled weight decay
 regularization. *arXiv preprint arXiv:1711.05101*.
+
+McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika, 12*(2), 153--157.
 
 Moor, M., Bennett, N., Plečko, D., Horn, M., Rieck, B., Meinshausen, N.,
 \... & Borgwardt, K. (2023). Predicting sepsis using deep learning
