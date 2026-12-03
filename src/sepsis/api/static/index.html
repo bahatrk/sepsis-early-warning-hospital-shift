@@ -37,7 +37,7 @@ td.n,th.n{text-align:right} .kucuk{font-size:.82rem;color:#555} .renk{display:in
   <canvas id="grafik" height="115"></canvas>
   <p class="kucuk">"Risk / eşik" görünümünde her modelin riski kendi alarm eşiğine bölünür; 1'in üstü alarm demektir. Modellerin ham
   olasılık ölçekleri farklı olduğundan (ör. GRU ağırlıklı kayıpla eğitildiği için yüksek değerler üretir) karşılaştırma için bu görünüm önerilir.
-  Yeşil bant: dosyadaki SepsisLabel (yalnızca gösterim; modele girmez; sepsis başlangıcından 6 saat önce 1 olur).</p>
+  Zamanında yakalama, yarışmanın fayda penceresine göredir: sepsisten en fazla 12 saat önce ile 3 saat sonrası arasındaki alarmlar sayılır; daha erken alarmlar son sütunda görünür. Yeşil bant: dosyadaki SepsisLabel (yalnızca gösterim; modele girmez; sepsis başlangıcından 6 saat önce 1 olur).</p>
   <table id="tablo"></table>
 </div>
 
@@ -99,9 +99,9 @@ function sonucTablo(){
   let t=`Dosya: ${d.dosya} · ${d.saat.length} saat · yön ${d.yon.replace('_','→')}`;
   t+= etk? (d.sepsis_baslangic_saati? ` · Etikete göre sepsis başlangıcı: ${d.sepsis_baslangic_saati}. saat`:' · Etikete göre sepsis yok'):' · Dosyada etiket yok';
   $('ozet').textContent=t;
-  $('tablo').innerHTML='<tr><th>Model</th><th class="n">Alarm eşiği</th><th class="n">İlk alarm (saat)</th><th class="n">Alarm veren saat</th>'+(etk&&d.sepsis_baslangic_saati?'<th>Zamanında yakaladı mı?</th><th class="n">Sepsisten kaç saat önce</th>':'')+'</tr>'+
+  $('tablo').innerHTML='<tr><th>Model</th><th class="n">Alarm eşiği</th><th class="n">İlk alarm (saat)</th><th class="n">Alarm veren saat</th>'+(etk&&d.sepsis_baslangic_saati?'<th>Zamanında yakaladı mı?</th><th class="n">Pencere içi erken uyarı (sa, en çok 12)</th><th class="n">İlk alarm sepsisten kaç sa önce</th>':'')+'</tr>'+
    d.sonuclar.map(s=>`<tr><td><span class="renk" style="background:${RENK[s.model]}"></span>${s.baslik}</td><td class="n">${s.esik.toFixed(4)}</td><td class="n">${s.ilk_alarm_saati??'alarm yok'}</td><td class="n">${s.alarm_saat_sayisi} / ${d.saat.length}</td>`+
-     (etk&&d.sepsis_baslangic_saati?`<td>${s.zamaninda_yakaladi?'evet':'hayır'}</td><td class="n">${s.erken_uyari_saat??'—'}</td>`:'')+'</tr>').join('');
+     (etk&&d.sepsis_baslangic_saati?`<td>${s.zamaninda_yakaladi?'evet':'hayır'}</td><td class="n">${s.erken_uyari_saat??'—'}</td><td class="n">${s.ilk_alarm_sepsisten_once==null?'—':(s.ilk_alarm_sepsisten_once>=0?s.ilk_alarm_sepsisten_once:(-s.ilk_alarm_sepsisten_once)+' sa sonra')}</td>`:'')+'</tr>').join('');
 }
 yukle();
 </script></body></html>

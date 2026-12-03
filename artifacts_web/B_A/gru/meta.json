@@ -1,0 +1,46 @@
+{
+ "ad": "gru",
+ "kayitli_model": "gru",
+ "tur": "gru",
+ "davranis": null,
+ "baslik": "GRU (temel)",
+ "aciklama": "Nedensel GRU, 108 öznitelik; eşik kaynak doğrulamasından. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 4 (doğrulama AUPRC'sine göre).",
+ "yon": "B->A",
+ "tohum": 4,
+ "esik": 0.8260700702667236,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.8260700702667236,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.1272,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7424,
+   0.0066
+  ],
+  "hedef_AUPRC": [
+   0.0776,
+   0.002
+  ],
+  "kaynak_ici_AUROC": [
+   0.8295,
+   0.0031
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1949,
+   0.0111
+  ],
+  "zamaninda_yakalama": [
+   0.4664,
+   0.022
+  ],
+  "hasta_ozgullugu": [
+   0.8392,
+   0.014
+  ],
+  "yanlis_alarm_24s": [
+   0.6293,
+   0.0666
+  ]
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "ad": "lr",
+ "kayitli_model": "lr",
+ "tur": "sk",
+ "davranis": true,
+ "baslik": "Lojistik regresyon (temel)",
+ "aciklama": "Lojistik regresyon, 278 öznitelik; eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 0 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 0,
+ "esik": 0.0885393652209945,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.0885393652209945,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.0913,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7644,
+   0.0
+  ],
+  "hedef_AUPRC": [
+   0.0766,
+   0.0
+  ],
+  "kaynak_ici_AUROC": [
+   0.7908,
+   0.0
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.0913,
+   0.0
+  ],
+  "zamaninda_yakalama": [
+   0.2278,
+   0.0
+  ],
+  "hasta_ozgullugu": [
+   0.9833,
+   0.0
+  ],
+  "yanlis_alarm_24s": [
+   0.118,
+   0.0
+  ]
+ }
+}

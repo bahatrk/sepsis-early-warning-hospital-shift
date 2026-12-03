@@ -1,0 +1,46 @@
+{
+ "ad": "v2",
+ "kayitli_model": "gbm_davranissiz",
+ "tur": "lgbm",
+ "davranis": false,
+ "baslik": "v2 (kendi model)",
+ "aciklama": "LightGBM, ölçüm davranışı sütunları çıkarılmış, birim uyumlu; alarm eşiği hedef hastanenin etiketsiz verisinden uyarlanır. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 0 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 0,
+ "esik": 0.07662784230548382,
+ "esik_turu": "uyarlanmis",
+ "esik_dogrulama": 0.11227200152355984,
+ "en_iyi_tur": 160,
+ "dogrulama_AUPRC": 0.0964,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.8088,
+   0.0009
+  ],
+  "hedef_AUPRC": [
+   0.0909,
+   0.0017
+  ],
+  "kaynak_ici_AUROC": [
+   0.8099,
+   0.0013
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.2476,
+   0.0022
+  ],
+  "zamaninda_yakalama": [
+   0.3832,
+   0.0034
+  ],
+  "hasta_ozgullugu": [
+   0.9694,
+   0.0012
+  ],
+  "yanlis_alarm_24s": [
+   0.4574,
+   0.0028
+  ]
+ }
+}

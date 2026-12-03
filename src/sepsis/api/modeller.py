@@ -97,7 +97,8 @@ class Katalog:
             if t_sepsis is not None:
                 pen = [i for i in np.flatnonzero(alarm) if t_sepsis - 12 <= i <= t_sepsis + 3]   # yarışmanın fayda penceresi
                 s["zamaninda_yakaladi"] = bool(pen)
-                s["erken_uyari_saat"] = (t_sepsis - int(pen[0])) if pen else None
+                s["erken_uyari_saat"] = (t_sepsis - int(pen[0])) if pen else None          # pencere içi, en çok 12
+                s["ilk_alarm_sepsisten_once"] = (t_sepsis - ilk) if ilk is not None else None  # pencere sınırı yok
             sonuc.append(s)
         return {"saat": list(range(1, len(df) + 1)), "etiket": etiket,
                 "sepsis_baslangic_saati": (t_sepsis + 1) if t_sepsis is not None else None, "sonuclar": sonuc}

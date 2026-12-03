@@ -1,0 +1,46 @@
+{
+ "ad": "grud",
+ "kayitli_model": "grud",
+ "tur": "grud",
+ "davranis": null,
+ "baslik": "GRU-D (kendi model v1)",
+ "aciklama": "Eksiklik farkındalıklı nedensel GRU-D; eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 3 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 3,
+ "esik": 0.8762608766555786,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.8762608766555786,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.0907,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7706,
+   0.0099
+  ],
+  "hedef_AUPRC": [
+   0.0721,
+   0.0036
+  ],
+  "kaynak_ici_AUROC": [
+   0.7997,
+   0.0037
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1422,
+   0.0076
+  ],
+  "zamaninda_yakalama": [
+   0.2406,
+   0.0111
+  ],
+  "hasta_ozgullugu": [
+   0.993,
+   0.0007
+  ],
+  "yanlis_alarm_24s": [
+   0.2241,
+   0.029
+  ]
+ }
+}
