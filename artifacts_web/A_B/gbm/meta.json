@@ -1,0 +1,46 @@
+{
+ "ad": "gbm",
+ "kayitli_model": "gbm",
+ "tur": "lgbm",
+ "davranis": true,
+ "baslik": "gbm (en güçlü temel yöntem)",
+ "aciklama": "LightGBM, 278 öznitelik (ölçüm davranışı dahil); eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 0 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 0,
+ "esik": 0.11711700525067617,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.11711700525067617,
+ "en_iyi_tur": 120,
+ "dogrulama_AUPRC": 0.093,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.8147,
+   0.0012
+  ],
+  "hedef_AUPRC": [
+   0.0724,
+   0.0029
+  ],
+  "kaynak_ici_AUROC": [
+   0.8151,
+   0.0011
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1271,
+   0.0135
+  ],
+  "zamaninda_yakalama": [
+   0.2468,
+   0.0201
+  ],
+  "hasta_ozgullugu": [
+   0.9896,
+   0.0006
+  ],
+  "yanlis_alarm_24s": [
+   0.287,
+   0.005
+  ]
+ }
+}

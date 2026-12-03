@@ -7,7 +7,7 @@ name = "sepsis-shift"
 version = "0.1.0"
 description = "Sepsis early warning under hospital distribution shift (PhysioNet/CinC 2019)"
 requires-python = ">=3.10"
-dependencies = ["numpy", "pandas", "scikit-learn", "matplotlib", "joblib", "pyyaml",
+dependencies = ["numpy", "pandas", "scikit-learn==1.6.1", "matplotlib", "joblib", "pyyaml",
                 "fastapi", "uvicorn", "python-multipart", "torch", "lightgbm"]
 
 [project.optional-dependencies]

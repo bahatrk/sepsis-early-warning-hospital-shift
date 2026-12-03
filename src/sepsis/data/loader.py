@@ -12,5 +12,10 @@ def find_patient_files(raw_dir: str) -> dict[str, str]:
             files[f"{h}_{os.path.basename(f)[:-4]}"] = f
     return files
 
-def read_patient(path: str, columns=None) -> pd.DataFrame:
-    return pd.read_csv(path, sep="|", usecols=columns)
+def read_patient(path: str, columns=None, uyum: bool = False) -> pd.DataFrame:
+    """uyum=True: hastaneler arası birim/çözünürlük uyumlaştırması (sepsis.data.uyum) uygulanır."""
+    df = pd.read_csv(path, sep="|", usecols=columns)
+    if uyum:
+        from sepsis.data.uyum import uyumla
+        df = uyumla(df)
+    return df

@@ -14,21 +14,23 @@ import json
 ap = argparse.ArgumentParser(); ap.add_argument("direction", choices=["A->B", "B->A"])
 ap.add_argument("--hedef-norm", choices=["kaynak", "adaptasyon"], default="kaynak"); args = ap.parse_args()
 cfg = load_config(); pp = cfg["preprocess"]
+UYUM = bool(pp.get("birim_uyumu", False))     # hastaneler arası birim/çözünürlük uyumlaştırması (sepsis.data.uyum)
 files = find_patient_files(cfg["paths"]["raw_dir"])
 split = pd.read_csv(cfg["paths"]["split_csv"]); split = split[split.yon == args.direction]
 out = f"{cfg['paths']['processed_dir']}/{direction_slug(args.direction)}"; os.makedirs(out, exist_ok=True)
 
 train_ids = split[split.kume == "egitim"].hasta_id.tolist()
-params = fit_params((read_patient(files[i]) for i in train_ids), pp["use_iculos"])
+params = fit_params((read_patient(files[i], uyum=UYUM) for i in train_ids), pp["use_iculos"])
+params["birim_uyumu"] = UYUM
 save_params(params, f"{out}/parametreler.json")
 json.dump(feature_names(pp["use_iculos"]), open(f"{out}/ozellikler.json", "w"))
-print(f"Parametreler {len(train_ids)} eğitim hastasından öğrenildi.")
+print(f"Parametreler {len(train_ids)} eğitim hastasından öğrenildi. Birim uyumu: {'açık' if UYUM else 'kapalı'}")
 
 params_hedef = None
 if args.hedef_norm == "adaptasyon":                                    # hedef hastane: yalnızca etiketsiz adaptasyon hastaları
     ad_ids = split[split.kume == "adaptasyon"].hasta_id.tolist()
-    pt = fit_params((read_patient(files[i]) for i in ad_ids), pp["use_iculos"])
-    params_hedef = {"ortalama": dict(params["ortalama"]), "std": dict(params["std"]), "use_iculos": params["use_iculos"]}
+    pt = fit_params((read_patient(files[i], uyum=UYUM) for i in ad_ids), pp["use_iculos"])
+    params_hedef = {"ortalama": dict(params["ortalama"]), "std": dict(params["std"]), "use_iculos": params["use_iculos"], "birim_uyumu": UYUM}
     for c in MEASURED:                                                 # yalnızca ölçülen 34 değişken hedef istatistiğini alır
         params_hedef["ortalama"][c] = pt["ortalama"][c]; params_hedef["std"][c] = pt["std"][c]
     save_params(params_hedef, f"{out}/parametreler_hedef.json")
@@ -44,7 +46,7 @@ for kume, g in split.groupby("kume"):
     Xs, ys, pid, hour = [], [], [], []
     ids = g.hasta_id.tolist()
     for k, hid in enumerate(ids):
-        df = read_patient(files[hid])
+        df = read_patient(files[hid], uyum=UYUM)
         Xs.append(transform(df, params_hedef if (params_hedef is not None and kume in ("adaptasyon", "hedef_test")) else params, pp["clip"])); y = df["SepsisLabel"].to_numpy().astype(np.int8)
         ys.append(y); pid.append(np.full(len(y), k, np.int32)); hour.append(np.arange(len(y), dtype=np.int16))
     np.savez_compressed(f"{out}/{kume}.npz", X=np.vstack(Xs), y=np.concatenate(ys), pid=np.concatenate(pid),

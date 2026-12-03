@@ -1,0 +1,603 @@
+::: {custom-style="Baslik"}
+Early Warning of Sepsis in the Intensive Care Unit under Cross-Hospital Distribution Shift: A Generalizable Model with Unlabeled Target-Hospital Adaptation
+:::
+
+::: {custom-style="Yazar"}
+Baha Türk¹, Mete Yağanoğlu¹
+:::
+
+::: {custom-style="Kurum"}
+¹ Department of Computer Engineering, Faculty of Engineering, Atatürk University, Erzurum, Türkiye
+:::
+
+**Abstract** Sepsis early-warning models in the intensive care unit often perform well in the hospital where they were developed but lose substantial performance in another hospital. In this study, models were compared on the two hospital systems (A and B) of the PhysioNet/CinC 2019 data in both directions (A→B and B→A) under a frozen, patient-level and leakage-free protocol. We first audited the differences that separate the two hospitals almost perfectly (domain-classifier AUROC 0.999): a genuine unit mix-up in calcium and differences in recording resolution and truncation limits in several variables were found and corrected. After correction, no single variable's value separates the hospitals better than 0.70, and the remaining separation comes from measurement frequency (0.870 from the measurement mask alone). The main results regenerated on the corrected data differ from the uncorrected ones by at most 0.010 AUROC. The improved version of our own model (v2) combines a LightGBM model without the features that encode measurement habits, unit harmonization, and alarm-threshold adaptation with the unlabeled data of the target hospital. With patient-level bootstrap (5 seeds, 95% confidence intervals), v2 improved the target AUPRC by +0.019 [+0.009, +0.032] and the challenge utility score by +0.121 [+0.102, +0.139] over the strongest baseline in the A→B direction. In the B→A direction the AUPRC difference is not significant and the utility score is 0.070 lower; our analysis shows that this gap arises because the baseline raises twice the budgeted number of alarms in the target hospital. The measurement-behavior finding is direction-dependent and was emphasized after the results were seen; it requires validation on an independent data source.
+
+**Keywords** sepsis; early warning; distribution shift; intensive care; cross-hospital generalization; missing data; unsupervised domain adaptation; PhysioNet/CinC 2019
+
+# 1 Introduction
+
+Sepsis is defined in the Third International Consensus Definitions (Sepsis-3) as life-threatening organ dysfunction caused by a dysregulated host response to infection; in clinical practice, organ dysfunction is identified by an increase of 2 points or more in the SOFA score (Singer et al., 2016). According to the Global Burden of Disease study, an estimated 48.9 million sepsis cases and 11.0 million sepsis-related deaths were recorded worldwide in 2017, corresponding to 19.7% of all deaths (Rudd et al., 2020). Delays in treatment are also associated with outcome: in a study conducted under mandated sepsis care in New York State, each hour of delay in completing the 3-hour treatment bundle was associated with 1.04-fold higher odds of in-hospital death (95% CI 1.03–1.06) (Seymour et al., 2017). Automatic warning of sepsis in intensive care unit (ICU) patients before clinical signs become apparent is therefore an important research topic.
+
+For this purpose, the PhysioNet/Computing in Cardiology (CinC) 2019 Challenge released hourly data of ICU patients. The public training data consist of 40,336 patients from sets A and B; the hidden test data (24,819 patients) come from sets A, B and C (Reyna et al., 2019, 2020). A total of 104 teams took part and the highest final utility score was 0.360; the organizers noted that algorithms that performed well in one hospital could perform poorly in another and that cross-hospital generalizability was difficult (Reyna et al., 2020). The same problem is observed in real clinical use: in the external validation of a widely implemented proprietary sepsis model at a single academic medical center, AUROC was 0.63 and sensitivity 33% over 38,455 hospitalizations, and 67% of the sepsis hospitalizations were not flagged by the model (Wong et al., 2021).
+
+Hospitals may differ in patient case mix, measurement habits and sepsis prevalence. In machine learning this situation is called distribution (dataset) shift; the failure of models developed in one health system to predict correctly in another is a result of such shifts, which are very common when moving from one system to another (Subbaswamy & Saria, 2020). Domain adaptation theory shows that the error in the target domain depends on the error in the source domain and on the distance between the two domains (Ben-David et al., 2010). Shift is also present in the A and B sets used in this study: the proportion of septic patients is 8.80% in set A (1,790 of 20,336 patients) and 5.71% in set B (1,142 of 20,000 patients); the proportion of sepsis-labelled hours is 2.17% and 1.41%, respectively.
+
+Reporting cross-hospital performance correctly raises additional difficulties. First, AUPRC depends directly on the positive-class rate; comparing AUPRC values in two hospitals with different sepsis prevalence can be misleading. The positive rate should therefore be reported alongside, and AUPRC read relative to it. Second, if data are not split at the patient level or preprocessing statistics include test data, leakage occurs; in some of the challenge studies we reviewed, it is not stated whether the split was at the patient level (Table 2). Third, the number of alarms that can be raised in clinical practice is limited; evaluation under a fixed alarm rate (Jin & Lee, 2026) and reporting of the early-warning time (Moor et al., 2023) are therefore more informative than AUROC alone.
+
+The review of related work (Section 2) shows three points. First, studies evaluating in both the A→B and B→A directions exist (Fu et al., 2019; Jin & Lee, 2026); two-directional evaluation alone is therefore not a novelty. Second, among the limited number of studies we screened, none adapts the threshold or calibration with the unlabeled data of the target hospital and reports the result under a fixed alarm budget. Third, the contribution of missingness indicators varies with the data: when A and B are merged on PhysioNet, the ablated contribution to AUROC is only 0.005 (Shahnawaj et al., 2026), whereas it is 0.037 in the MIMIC-IV stage (Jin & Lee, 2026); it has also been noted that the presence and delay of measurements should be modelled explicitly (Che et al., 2018; Jin & Lee, 2026).
+
+The aim of this study is to establish a reproducible and leakage-free evaluation protocol for sepsis early warning under cross-hospital distribution shift on the PhysioNet/CinC 2019 A and B sets, to audit the source of the shift, and to develop our own shift-robust model. The contributions can be summarized as follows:
+
+-   A patient-level, stratified and frozen data split is used, together with a check run before every training that verifies that no patient is shared between sets; preprocessing parameters are learned from training data only.
+
+-   The differences separating the two hospitals were audited at the variable level; unit, recording-resolution and truncation differences were corrected with rules that learn no parameters from data, and the remaining separation was shown to come from measurement frequency.
+
+-   Thirteen models and adaptation arms were compared in the A→B and B→A directions, each with 5 seeds and under the same overfitting criterion (training − validation AUPRC ≤ 0.05); the main models were retrained on the corrected data.
+
+-   Because the first version of our model (the missingness-aware GRU-D) could not be distinguished from the baseline GRU in the target hospital, a second version (v2) is proposed that combines LightGBM without measurement-behavior columns, unit harmonization and unlabeled threshold adaptation; an ablation turns each component off one at a time.
+
+-   In addition to hour-level metrics, the challenge utility score, patient-level timely detection and specificity, false alarms per 24 hours, patient-level bootstrap confidence intervals and McNemar tests are reported.
+
+-   It is stated explicitly that the test set was seen during development and that the measurement-behavior finding was emphasized afterwards (Section 3.9).
+
+The rest of the paper is organized as follows. Section 2 reviews related work. Section 3 presents materials and methods, Section 4 the results, Section 5 the discussion and limitations, and Section 6 the conclusions and future work.
+
+
+
+# 2 Related Work
+
+This section reviews studies that use the PhysioNet/CinC 2019 data or address cross-hospital generalization in sepsis early warning. The studies are grouped into challenge participants (2.1), cross-hospital and external validation (2.2), recent deep models (2.3), and missing data, distribution shift and domain adaptation (2.4). A summary is given in Table 1. Because the studies use different data splits and metrics, the values in the table are not directly comparable with one another.
+
+**Table 1.** Summary of sepsis early-warning studies.
+
+| Study | Method | Data and evaluation | Performance |
+|:--|:--|:--|:--|
+| Firoozabadi and Babaeizadeh (2019) | Ensemble of bagged decision trees (15 features) | PhysioNet 2019; trained on A, validated on B | Utility (A/B/C): 0.335 / 0.268 / −0.226; hidden test: 0.24 (rank 39) |
+| Fu et al. (2019) | LightGBM + XGBoost + random forest | PhysioNet 2019; A→B, B→A, mixed A+B | AUROC: 0.744 (A→B), 0.602 (B→A), 0.792 (mixed); hidden-test utility: 0.087 |
+| Pou-Prom et al. (2019) | Random forest + 2 CNNs, stacked with logistic regression | A+B merged, 80%/20% | Validation AUROC 0.809; hidden-test utility: 0.266 (31/79) |
+| Abromavičius and Serackis (2019) | Gentle AdaBoost (three models by ICU length of stay) | PhysioNet 2019; split not stated | Hidden-test utility: 0.014 (rank 66); AUROC not reported |
+| Moor et al. (2023) | Self-attention deep model (+ GRU, LightGBM, LASSO) | 5 ICU databases, about 156k ICU stays; internal and external validation | AUROC 0.847 (internal), 0.761 (external); early warning 3.71 → 1.75 h\* |
+| Jin and Lee (2026) | LSTM, Transformer; local, FedAvg, FedProx | PhysioNet 2019 A and B; patient-level split; A↔B | LSTM (6 h): trained on A: A test 0.769, B test 0.715; trained on B: B test 0.810, A test 0.712 (AUROC) |
+| Shahnawaj et al. (2026) | Temporal Transformer encoder, Platt calibration | A+B merged, patient-level 70%/15%/15% | Test AUROC 0.826, AUPRC 0.169 (BiLSTM 0.786 / 0.110; XGBoost 0.773 / 0.128) |
+| Wong et al. (2021) | Proprietary sepsis model (external validation) | Single center, 38,455 hospitalizations | AUROC 0.63; sensitivity 33%; 67% of sepsis hospitalizations not flagged |
+
+\* Values from the preprint version.
+
+## 2.1 Challenge Participants
+
+Firoozabadi and Babaeizadeh (2019) proposed an ensemble of bagged decision trees using 15 features and a 1:37 misclassification cost for the sepsis class. The model was trained on set A and validated on set B. The utility score was 0.335, 0.268 and −0.226 on sets A, B and C, respectively, and 0.24 (rank 39) on the hidden test set. The low score on set C was attributed to not taking the relationship with previous samples into account.
+
+Fu et al. (2019) used a weighted ensemble of LightGBM, XGBoost and random forest. In offline evaluation, AUROC was 0.744 in the A→B direction, 0.602 in the B→A direction and 0.792 in the mixed A+B experiment; the marked drop in B→A shows that the two directions are not symmetric. The hidden-test utility score was 0.087 (75/105), and the lower online than offline performance was attributed to overfitting.
+
+Pou-Prom et al. (2019) combined a random forest and two single-layer CNNs over 24-hour sliding windows with logistic regression. A and B were merged and split 80%/20%; whether the split was at the patient level is not stated. On the merged validation set, AUROC was 0.809 and AUPRC 0.089; on the hidden test, AUROC was 0.790, 0.807 and 0.764 for A, B and C, whereas the utility score was −0.318 on set C. This shows that AUROC can remain relatively stable across hospitals while a timing-sensitive score degrades markedly on set C.
+
+Abromavičius and Serackis (2019) used three separate Gentle AdaBoost decision-tree ensembles according to ICU length of stay. The utility score was 0.014 (rank 66) on the full official test set and −0.078 on set C. AUROC was not reported and the training-test split was not described.
+
+## 2.2 Cross-Hospital and External Validation
+
+Moor et al. (2023) developed a self-attention-based deep model with data compiled from five ICU databases (about 156,000 ICU stays) and compared it with GRU, LightGBM, LASSO logistic regression and clinical scores. Only set B (Emory) of the challenge data was used. AUROC was 0.847 in internal and 0.761 in external validation. At a fixed sensitivity of 80%, the early-warning time fell from 3.71 to 1.75 hours; that is, in external validation the early-warning time deteriorated more than precision. The numbers are taken from the preprint version.
+
+Wong et al. (2021) externally validated a widely implemented proprietary sepsis model at a single academic medical center (38,455 hospitalizations). AUROC was 0.63 and sensitivity 33%; 67% of sepsis hospitalizations were not flagged, and alerts were generated in 18% of all hospitalizations. This study is a clinical example showing that the performance reported by the developer may not be preserved in another hospital. In the external validation of a newer version of the same model in the emergency department, it was reported that in two thirds of cases the two model versions alerted the clinical team when the patient was already receiving sepsis treatment (Currey & Tarabichi, 2025).
+
+Rockenschaub et al. (2023) examined deep-learning-based early-warning models in four ICU data sources. Model performance sometimes dropped by up to 0.200 in new hospitals; training on more than one data source mitigated this drop, whereas dedicated methods aimed at improving generalizability did not improve performance markedly.
+
+Jin and Lee (2026) compared LSTM and Transformer models on the PhysioNet/CinC 2019 A and B sets under local training, FedAvg and FedProx. Data were split at the patient level within each hospital, ICULOS was removed, and the threshold was selected on the validation set and frozen. Evaluation was in the A→B and B→A directions. At a 6-hour horizon, the LSTM trained on set A had an AUROC of 0.769 on the A test and 0.715 on the B test; the LSTM trained on set B had 0.810 on the B test and 0.712 on the A test. Detection rate and early-warning time under a fixed alarm rate (5%) were reported only in the MIMIC-IV stage; AUROC and AUPRC were given in the PhysioNet stage. The authors noted that the second stage is not a true multi-center validation, that labels may be noisy, and that the presence and delay of measurements should be modelled explicitly. In the MIMIC-IV stage, adding binary missingness indicators increased AUROC by 0.037 and AUPRC by 0.014. Federated training uses the labelled data of both hospitals; it does not involve adaptation with only the unlabeled data of the target hospital.
+
+## 2.3 Recent Deep Models
+
+Shahnawaj et al. (2026) merged sets A and B, split them 70%/15%/15% at the patient level, and trained a temporal Transformer encoder with a 12-hour window and 92 features (including missingness indicators). On the test set, AUROC was 0.8264 and AUPRC 0.1686; 0.7859 / 0.1098 for BiLSTM-attention and 0.7731 / 0.1278 for XGBoost. Platt calibration reduced the expected calibration error (ECE) from 0.3154 to 0.0017; it is known that the calibration of modern neural networks needs to be addressed separately (C. Guo et al., 2017). The median warning time in true-positive septic patients was reported as 46.5 hours. In the ablation, removing missingness indicators reduced AUROC by only 0.005. Because A and B were merged, there is no cross-hospital evaluation; ICULOS is an input, and a warning threshold and the warning time under an alarm budget are not defined.
+
+## 2.4 Missing Data, Distribution Shift and Domain Adaptation
+
+In clinical time series, measurements are taken at irregular intervals and missing values are not random. Lipton et al. (2016) showed that AUC and F1 improve when RNNs model missing data directly using binary missingness indicators, and that in models trained on missingness patterns alone, which tests were ordered carries as much predictive power for some diseases as the test results themselves. Che et al. (2018) carried this idea further with the GRU-D model, proposing a mechanism that decays missing inputs between the last observed value and the population mean depending on the elapsed time. Hypothesis H1 of this study builds on these two works.
+
+Reviews of dataset shift in health care show that the problem is far from solved. L. L. Guo et al. (2021) reported in their systematic review on temporal shift that shift was mostly measured as degradation in calibration or discrimination, that calibration degradation was more common, and that mitigation strategies, although successful in preserving calibration, were not equally successful in preserving discrimination. dos Santos Silva et al. (2025), in a recent review of 32 studies, stated that none of the proposed approaches proved generally valid across use cases. L. L. Guo et al. (2022) found that domain generalization and unsupervised domain adaptation methods did not provide a meaningful improvement over standard training under temporal shift.
+
+In unsupervised domain adaptation for time series, Purushotham et al. (2017) proposed VRADA, built on a variational recurrent neural network and trained adversarially to capture temporal relationships that are invariant across domains. Sun and Saenko (2016) developed Deep CORAL, which aligns the covariances of the hidden representations of the source and target domains. For prior-probability (sepsis prevalence) shift, Saerens et al. (2002) proposed a method that estimates the class proportion from the unlabeled data of the target domain with the EM algorithm and corrects the classifier outputs. Ragab et al. (2023), in the AdaTime study comparing time-series domain adaptation methods, stressed that using target labels for hyperparameter selection violates the unsupervised adaptation assumption; in this study model selection was therefore done using only data from the source hospital.
+
+## 2.5 Assessment
+
+Table 2 summarizes the reviewed challenge and deep-model studies along the dimensions this study focuses on. It is based on the information reported in the papers; "Not stated" means that the information is not present in the paper.
+
+**Table 2.** Comparison of the studies along cross-hospital evaluation dimensions.
+
+| Study | Patient-level split | Cross-hospital (A↔B) | Unlabeled target adaptation | Early-warning time under an alarm budget |
+|:--|:--|:--|:--|:--|
+| Firoozabadi and Babaeizadeh (2019) | Not stated | Trained on A, validated on B | None | None |
+| Fu et al. (2019) | Not stated | A→B and B→A | None | None |
+| Pou-Prom et al. (2019) | Not stated | None (A+B merged) | None | None |
+| Abromavičius and Serackis (2019) | Not stated | Not stated | None | None |
+| Moor et al. (2023) | — | External validation (5 databases) | None | Time at fixed 80% sensitivity |
+| Jin and Lee (2026) | Yes | A→B and B→A | None (federated, labelled) | Only in the MIMIC-IV stage |
+| Shahnawaj et al. (2026) | Yes (random) | None (A+B merged) | None | Not defined |
+| This study | Yes (stratified, frozen) | A→B and B→A | Threshold, calibration, normalization, CORAL, importance weighting | At a 5% alarm budget, hour and patient level; utility score, early-warning time |
+
+—: could not be verified from the paper.
+
+The table shows that patient-level splitting and A↔B evaluation are present in a few studies (Fu et al., 2019; Jin & Lee, 2026); however, threshold or calibration adaptation with the unlabeled data of the target hospital and evaluation under a fixed alarm budget have not been addressed together for the PhysioNet 2019 A/B shift in the studies we screened. This study targets that gap.
+
+
+
+# 3 Materials and Methods
+
+## 3.1 Data and Split
+
+The two hospital systems of the PhysioNet/CinC 2019 data were used: A (20,336 patients) and B (20,000 patients), about 1.55 million hourly records in total (Reyna et al., 2020). In each experiment the model was trained in one hospital (source) and tested in the other (target); the two directions are A→B and B→A. The split was made at the patient level and stratified, generated once and frozen. The sets are given in Table 3. Labels are hourly; the hourly sepsis rate is 2.15% in source A, 1.41% in target B and 2.17% in target A (B→A).
+
+**Table 3.** Data sets (patient counts for the A→B direction).
+
+| Set | Hospital | Share | Patients (A→B) | Use |
+|:--|:--|:--|--:|:--|
+| Training | Source | 70% | 14,235 | Model training |
+| Validation | Source | 15% | 3,050 | Early stopping, hyperparameter selection, alarm threshold |
+| In-source test | Source | 15% | 3,051 | Same-hospital performance (reporting only) |
+| Adaptation | Target | 30% | 6,000 | Unlabeled adaptation; labels are never read |
+| Target test | Target | 70% | 14,000 | Cross-hospital performance (reporting only) |
+
+A cross-set overlap check runs at the start of every training run and stops the run if any patient is shared. The number of shared patients is 0 for every pair of sets (Table 13).
+
+## 3.2 Unit and Scale Audit
+
+Because a domain classifier trained to distinguish the source from the unlabeled target data separated the two hospitals with an AUROC of 0.999, we audited whether this separation came from a data error (a unit or scale difference). The audit used only 4,000 A and 4,000 B patients that are not in any test set in either direction, without reading labels. For each variable, the measurement rate, percentiles, number of decimal places, integer fraction and median ratio were computed in both hospitals, and variables whose median ratio was close to known clinical unit factors (e.g. 4.008 for calcium mg/dL ↔ mmol/L) were flagged. In addition, LightGBM domain classifiers were trained with patient-grouped 3-fold cross-validation: with all variables, with static variables only, with only the "measured or not" indicators of the 34 variables, and, for each variable, with its value only in the hours in which it was measured. The last measure is independent of missingness and separates unit or resolution differences from differences in measurement frequency.
+
+Based on the findings of the audit (Section 4.1), the following harmonization rules were defined; they are applied identically to both hospitals and learn no parameters from data: rounding values to a common resolution, the coarser of the two hospitals; flooring age to an integer and truncating it at 89; truncating PTT at 150; capping HospAdmTime at 0; treating calcium values below 2.5 (ionized calcium, mmol/L, which cannot be converted reliably to total calcium) as missing; converting FiO2 values entered as percentages to fractions and treating values outside 0.21–1 as missing; and removing TroponinI, which matches no known unit factor.
+
+## 3.3 Preprocessing and Features
+
+Preprocessing parameters (z-score mean and standard deviation, clipping limits, forward filling) were learned from training patients only, and the transformation is causal: at each hour, only information available up to that hour is used. For the deep models, 108 features were produced at each hour: 37 standardized values, 3 binary columns, 34 "observed" indicators and 34 "time since last measurement" columns. For the tree-based and other classical models, the mean, minimum, maximum, change and number of measurements of each variable over the last 6 hours were computed in addition (278 features). In the "behavior-free" version, the 102 columns that encode the hospital's measurement habit (observed indicator, time since last measurement, 6-hour measurement count) were removed (176 features). When unit harmonization is on, the rules are applied to the raw record before preprocessing.
+
+## 3.4 Models
+
+The compared models and arms are listed in Table 4. The first version of our model is grud, a missingness-aware model using GRU-D-style input and hidden-state decay (Che et al., 2018). LightGBM (Ke et al., 2017) was used for the tree models.
+
+**Table 4.** Compared models and adaptation arms.
+
+| Model | Description | Role |
+|:--|:--|:--|
+| gru | Causal (unidirectional) GRU, 108 features | Deep-learning baseline |
+| gru_ozelliksiz | Same GRU without missingness indicators (40 features) | Ablation |
+| gru_maskdrop | GRU; indicator columns zeroed per patient with probability 0.5 during training | Own-model candidate |
+| grud | GRU-D: input and hidden-state decay | Own model v1 |
+| grud_decaysiz | GRU-D with decay mechanisms off | Ablation |
+| gru_coral | GRU + Deep CORAL; hidden-representation alignment with unlabeled target data (λ = 10, 100, 1000) | Unlabeled adaptation |
+| gbm | LightGBM, 278 features | Tree baseline (strongest baseline) |
+| gbm_davranissiz | LightGBM without measurement-behavior columns (176 features) | Measurement-behavior test |
+| gbm_davranissiz_iw | gbm_davranissiz + importance weighting | Unlabeled adaptation |
+| lr, rf, et, mlp | Logistic regression, random forest, ExtraTrees, multilayer perceptron; 278 features | Additional baselines |
+| **v2** | gbm_davranissiz + unit harmonization + unlabeled threshold adaptation | **Own model v2** |
+
+## 3.5 Own Model v2 and Ablation
+
+v2 consists of three original components: (1) unit harmonization (Section 3.2), (2) removal of the measurement-behavior columns and (3) unlabeled threshold adaptation (Section 3.7). In the ablation each component was turned off one at a time: v2 − harmonization, v2 − behavior removal (all 278 features) and v2 − threshold adaptation (validation threshold). The strongest baseline is the gbm model, which gives the highest target-test AUROC and contains none of the components; both its harmonized and unharmonized versions are reported. All arms were trained with the same split, the same LightGBM settings (4 leaves, leaves with at least 5000 samples, L2 = 10, learning rate 0.05, at most 300 rounds), the same early-stopping rule (validation AUPRC, patience of 5 checkpoints, training − validation gap ≤ 0.05) and the same 5 seeds. The arms differ only in the component turned on or off.
+
+## 3.6 Overfitting Control and Model Selection
+
+All models were trained with the same split, the same 5 seeds (0–4) and in both directions. The following measures were applied:
+
+-   **Early stopping:** On validation AUPRC, patience of 5 epochs (5 checkpoints for tree models).
+
+-   **Dropout and weight decay:** Dropout 0.2; weight decay 0.3 with AdamW (Loshchilov & Hutter, 2017). Weight decay was scanned between 1e-4 and 2.0 on the validation set only.
+
+-   **Data augmentation in training only:** Jitter, scaling and offset (Iwana & Uchida, 2021) were applied only to training inputs; they were not included in the main model because they showed no benefit on validation.
+
+-   **Tree and classical models:** Shallow trees and strong regularization in LightGBM; a small regularization grid for the other models. Settings were selected using training and validation data only.
+
+-   **Criterion:** Among the epochs or checkpoints with a training − validation AUPRC gap ≤ 0.05, the one with the highest validation AUPRC is selected. This is a selection rule: it stops the model at the point before memorization begins.
+
+## 3.7 Alarm Threshold and Unlabeled Adaptation
+
+The alarm threshold was set so that 5% of validation hours raise an alarm (the alarm budget). In unlabeled threshold adaptation, the threshold is moved to the 95th percentile of the scores on the unlabeled adaptation set of the target hospital, so that about 5% of hours raise an alarm in the target as well. For probability calibration, Platt scaling was fitted on source validation, and a prior-probability correction was applied by estimating the sepsis rate from the unlabeled target data with EM (Saerens et al., 2002). In per-hospital normalization, the 34 measured variables were standardized with the unlabeled statistics of the target hospital. In Deep CORAL (Sun & Saenko, 2016), unlabeled target patients were sampled at every training step and the covariances of the hidden representations were aligned. In importance weighting, a domain classifier separating source from target was trained and source rows were weighted by their similarity to the target. In no method were target labels used, either to estimate parameters or to select methods (Ragab et al., 2023).
+
+## 3.8 Evaluation
+
+AUROC and AUPRC were computed at the hour level; since AUPRC depends on the positive rate, the positive rate is also given. At the alarm threshold, per-class precision, recall and F1 with macro and weighted averages, the confusion matrix, and ECE and Brier score for calibration are reported.
+
+Four patient-level measures were used. The **utility score** is the normalized utility score of the challenge (Reyna et al., 2020): SepsisLabel becomes 1 six hours before sepsis onset (t~sepsis~); the reward of a correct alarm rises from 0 to 1 between t~sepsis~ − 12 and t~sepsis~ − 6 and falls to 0 at t~sepsis~ + 3, each missed hour after t~sepsis~ − 6 is penalized down to −2, and each false alarm in a non-septic patient costs −0.05; the total is normalized so that "never alarm" is 0 and "best" is 1. **Timely detection** is the fraction of septic patients with at least one alarm in the interval [t~sepsis~ − 12, t~sepsis~ + 3] hours; the **early-warning time** is how many hours before t~sepsis~ the first alarm in this interval occurs. **Patient specificity** is the fraction of non-septic patients who never receive an alarm; the number of false alarms per 24 hours in non-septic patients is also given.
+
+All results are the mean ± standard deviation over 5 seeds. For uncertainty, 95% confidence intervals (CI) were computed with a patient-level bootstrap (B = 1000; patients are resampled with replacement and the 5 seeds are averaged in each replicate). Two models were compared in a paired manner by taking differences on the same bootstrap samples; the two-sided p value was computed from the share of differences on either side of zero. In addition, an exact binomial McNemar test was applied in each seed on patient-level correct classification (septic and detected in time; non-septic and never alarmed).
+
+## 3.9 Test Lock
+
+Model, alarm-threshold and hyperparameter selection used only the validation set of the source hospital (plus the unlabeled adaptation set of the target hospital for threshold adaptation and calibration); preprocessing parameters were learned from training patients only, and the harmonization rules were derived from the unlabeled distributions of patients outside the test sets. The in-source test and target test sets were never used as an input to any selection. However, because the training script also writes test results in every run, **the test results were seen by the authors during development**, and decisions about which experimental arms to try and which finding to emphasize were made with this knowledge. The gbm_davranissiz arm was designed together with gbm before any results were seen, but emphasizing the measurement-behavior finding as the main contribution happened after the results were seen. v2 was also assembled from components whose target-test results had been seen earlier; the comparison of v2 with the baseline is therefore not a pre-specified evaluation. Test estimates may be optimistic. As safeguards, all arms and unsupported hypotheses are reported, the configuration has been frozen, and validation of the finding on an independent data source is planned (Section 6).
+
+
+
+# 4 Results
+
+## 4.1 Unit and Scale Audit
+
+Table 5 gives the results of the domain classifier before and after correction. Before correction, age alone separates the hospitals with an AUROC of 0.975, even though the age distributions of the two hospitals are very similar (medians 65 and 63). The separation comes from the recording format: A records age with two decimals (maximum 88.99) and B as an integer (maximum 100). Similar resolution differences were found in body temperature (two decimals converted from Fahrenheit in A, one decimal in B), in HCO3, BaseExcess and SaO2 (integers in A, one decimal in B), and in creatinine and lactate. A genuine unit mix-up was seen only in calcium: part of the calcium values in B are around 1.1 (ionized calcium, mmol/L) while the rest are total calcium (mg/dL, median 8.2) (Figure 1). The median of TroponinI in B is about 1/20 of that in A and matches no known unit factor. PTT is truncated at 150 in A, and FiO2 contains invalid values in B (−50, 2).
+
+**Table 5.** Domain-classifier (A vs B) AUROC before and after unit harmonization. In the last block, a variable is used only in the hours in which it was measured and only through its value (independent of missingness).
+
+| Input | Before | After |
+|:--|--:|--:|
+| All variables | 0.999 | 0.999 |
+| Static and binary variables only | 0.968 | 0.782 |
+| Measurement mask only (34 "measured or not" indicators, no values) | 0.870 | 0.870 |
+| *Single variable, value only:* Age | 0.975 | 0.551 |
+| SaO2 | 0.953 | 0.692 |
+| Creatinine | 0.935 | 0.547 |
+| BaseExcess | 0.903 | 0.618 |
+| Temp | 0.837 | 0.564 |
+| HCO3 | 0.837 | 0.548 |
+| TroponinI | 0.786 | removed |
+| Calcium | 0.656 | 0.563 |
+
+After correction, no variable's value separates the hospitals better than 0.70 (the highest are HospAdmTime 0.694 and SaO2 0.692). The AUROC with all variables stays at 0.999 because of measurement habits: knowing only which variable was measured in which hour, without looking at any value, gives 0.870. For example, HCO3 alone separates the hospitals with 0.909 because B measures it in only 0.2% of hours (8.1% in A); in the hours in which it is measured, its value separates them with only 0.548. Blood-gas variables are measured much more often in A, and EtCO2 is present only in B. The remaining separation is not a data error but a difference in clinical practice between the two hospitals, and it is the cross-hospital shift itself. The long tail of SaO2 values between 50 and 90 in A (probably venous samples) is also reported as a definitional difference that cannot be corrected.
+
+![](img/hist1.png){width="6.3in"}
+
+**Figure 1.** Variable distributions in 4,000 A and 4,000 B patients outside the test sets (before harmonization; first 20 variables). The second peak of B around 1.1 in Calcium (ionized calcium) and the long low tail of A in SaO2 are visible.
+
+## 4.2 Training, Validation and Test Results on Corrected Data
+
+The main models were retrained with unit harmonization on, using the same split, settings and 5 seeds (Table 6). The overfitting criterion was met in 50 of 50 runs. In the cross-hospital transfer, AUROC drops from the in-source test to the target test by at most 0.027 (GRU) in the A→B direction and by 0.081–0.091 in the B→A direction. In the target hospital the best model in AUROC is gbm and in AUPRC gbm_davranissiz.
+
+**Table 6.** Training, validation and test results on harmonized data (AUROC / AUPRC; mean of 5 seeds, ± standard deviation on the target test).
+
+| Model | Dir. | Training | Validation | In-source test | Target test | Train − val. AUPRC |
+|:--|:--|:--|:--|:--|:--|--:|
+| gbm | A→B | 0.837 / 0.140 | 0.800 / 0.091 | 0.815 / 0.108 | 0.815 ± 0.001 / 0.072 ± 0.003 | 0.049 |
+| gbm_davranissiz | A→B | 0.835 / 0.144 | 0.794 / 0.095 | 0.810 / 0.114 | 0.809 ± 0.001 / 0.091 ± 0.002 | 0.049 |
+| gru | A→B | 0.852 / 0.133 | 0.790 / 0.096 | 0.799 / 0.102 | 0.773 ± 0.012 / 0.075 ± 0.007 | 0.037 |
+| grud | A→B | 0.843 / 0.131 | 0.790 / 0.090 | 0.800 / 0.101 | 0.771 ± 0.011 / 0.072 ± 0.004 | 0.042 |
+| lr | A→B | 0.815 / 0.117 | 0.771 / 0.091 | 0.791 / 0.098 | 0.764 ± 0.000 / 0.077 ± 0.000 | 0.026 |
+| gbm | B→A | 0.874 / 0.169 | 0.857 / 0.130 | 0.844 / 0.156 | 0.763 ± 0.004 / 0.083 ± 0.003 | 0.039 |
+| gbm_davranissiz | B→A | 0.865 / 0.159 | 0.844 / 0.118 | 0.831 / 0.143 | 0.761 ± 0.003 / 0.085 ± 0.003 | 0.041 |
+| gru | B→A | 0.882 / 0.157 | 0.854 / 0.125 | 0.830 / 0.156 | 0.742 ± 0.007 / 0.078 ± 0.002 | 0.032 |
+| grud | B→A | 0.876 / 0.148 | 0.854 / 0.112 | 0.827 / 0.142 | 0.747 ± 0.004 / 0.076 ± 0.005 | 0.036 |
+| lr | B→A | 0.841 / 0.143 | 0.841 / 0.103 | 0.822 / 0.147 | 0.731 ± 0.000 / 0.067 ± 0.000 | 0.041 |
+
+The hourly sepsis rate is 1.41% in target B and 2.17% in target A; the AUPRC of a random model equals this rate. Logistic regression is deterministic, so its standard deviation across seeds is zero.
+
+Unit harmonization changed the target-test results by at most ±0.010 in AUROC and ±0.006 in AUPRC (Table 7); the changes are of the same size as the variability across seeds. Harmonization was therefore rerun only for the main models, and the other arms (Table 4) are reported on the uncorrected data. The effect of removing the measurement-behavior columns on target AUPRC (gbm_davranissiz − gbm) was preserved in the A→B direction, going from +0.021 to +0.019, whereas in the B→A direction it fell from +0.010 to +0.002.
+
+**Table 7.** Target-test results before and after unit harmonization (mean of 5 seeds).
+
+| Model | Dir. | AUROC before | AUROC after | AUPRC before | AUPRC after |
+|:--|:--|--:|--:|--:|--:|
+| gbm | A→B | 0.814 | 0.815 | 0.071 | 0.072 |
+| gbm_davranissiz | A→B | 0.809 | 0.809 | 0.092 | 0.091 |
+| gru | A→B | 0.763 | 0.773 | 0.073 | 0.075 |
+| grud | A→B | 0.773 | 0.771 | 0.071 | 0.072 |
+| lr | A→B | 0.754 | 0.764 | 0.074 | 0.077 |
+| gbm | B→A | 0.759 | 0.763 | 0.077 | 0.083 |
+| gbm_davranissiz | B→A | 0.759 | 0.761 | 0.087 | 0.085 |
+| gru | B→A | 0.739 | 0.742 | 0.076 | 0.078 |
+| grud | B→A | 0.745 | 0.747 | 0.075 | 0.076 |
+| lr | B→A | 0.732 | 0.731 | 0.069 | 0.067 |
+
+## 4.3 First Version of Our Model (GRU-D) and Other Arms
+
+The missingness-aware GRU-D, the first version of our model, could not be distinguished from the baseline GRU on the target test (AUROC 0.771 vs 0.773 in A→B, 0.747 vs 0.742 in B→A). The results of the other arms on the uncorrected data are similar: maskdrop, which randomly zeroes the indicator columns, and GRU-D without decay differed from GRU within the variability across seeds. Removing the measurement indicators in GRU (gru_ozelliksiz) lowered the target AUPRC in the A→B direction (0.073 → 0.065) and raised it in the B→A direction (0.076 → 0.081). These results showed that making better use of missingness information inside the model does not bring a gain in cross-hospital transfer, and they shaped the design of the second version.
+
+The results of four additional baselines are given in Table 8 (uncorrected data). The first regularization grid of the MLP did not bring the training − validation gap below 0.05 in any run, and it was retrained with stronger regularization. In the target hospital, MLP is the weakest model and has the largest shift loss.
+
+**Table 8.** Additional baselines and importance weighting (AUROC / AUPRC, mean of 5 seeds; uncorrected data).
+
+| Model | Dir. | Validation | In-source test | Target test | Train − val. (max.) |
+|:--|:--|:--|:--|:--|--:|
+| lr | A→B | 0.771 / 0.091 | 0.790 / 0.098 | 0.754 / 0.074 | 0.026 |
+| rf | A→B | 0.781 / 0.075 | 0.801 / 0.102 | 0.811 / 0.058 | 0.035 |
+| et | A→B | 0.777 / 0.077 | 0.798 / 0.085 | 0.808 / 0.063 | 0.034 |
+| mlp | A→B | 0.742 / 0.085 | 0.752 / 0.083 | 0.731 / 0.060 | 0.022 |
+| gbm_davranissiz_iw | A→B | 0.763 / 0.087 | 0.781 / 0.091 | 0.768 / 0.069 | 0.036 |
+| lr | B→A | 0.841 / 0.104 | 0.822 / 0.149 | 0.732 / 0.069 | 0.040 |
+| rf | B→A | 0.850 / 0.096 | 0.838 / 0.104 | 0.760 / 0.089 | 0.041 |
+| et | B→A | 0.830 / 0.085 | 0.816 / 0.090 | 0.730 / 0.070 | 0.028 |
+| mlp | B→A | 0.809 / 0.095 | 0.795 / 0.123 | 0.677 / 0.049 | 0.048 |
+| gbm_davranissiz_iw | B→A | 0.832 / 0.120 | 0.814 / 0.116 | 0.745 / 0.082 | 0.017 |
+
+## 4.4 Own Model v2 and Ablation
+
+Table 9 gives v2, its arms with each component turned off one at a time, and the strongest baseline. AUROC and AUPRC do not depend on the threshold; arms that differ only in the threshold (v2 and v2 − threshold adaptation) therefore have the same AUROC/AUPRC.
+
+**Table 9.** v2 and ablation arms, target test (mean ± standard deviation over 5 seeds). Alarm: fraction of target hours with an alarm. FA/24 h: false alarms per 24 hours in non-septic patients.
+
+| Arm | Dir. | AUROC | AUPRC | Utility | Timely detection | Patient specificity | FA/24 h | Alarm |
+|:--|:--|:--|:--|:--|:--|:--|--:|--:|
+| **v2** | A→B | 0.809 ± 0.001 | 0.091 ± 0.002 | 0.248 ± 0.002 | 0.383 ± 0.003 | 0.969 ± 0.001 | 0.46 | 4.9% |
+| v2 − harmonization | A→B | 0.809 ± 0.001 | 0.092 ± 0.002 | 0.248 ± 0.001 | 0.390 ± 0.005 | 0.966 ± 0.001 | 0.46 | 4.9% |
+| v2 − behavior removal | A→B | 0.815 ± 0.001 | 0.072 ± 0.003 | 0.224 ± 0.002 | 0.364 ± 0.014 | 0.969 ± 0.008 | 0.47 | 4.8% |
+| v2 − threshold adaptation | A→B | 0.809 ± 0.001 | 0.091 ± 0.002 | 0.190 ± 0.003 | 0.311 ± 0.003 | 0.987 ± 0.001 | 0.26 | 3.0% |
+| gbm (baseline, harmonized) | A→B | 0.815 ± 0.001 | 0.072 ± 0.003 | 0.127 ± 0.014 | 0.247 ± 0.020 | 0.990 ± 0.001 | 0.29 | 2.6% |
+| gbm (baseline, unharmonized) | A→B | 0.814 ± 0.001 | 0.071 ± 0.001 | 0.121 ± 0.012 | 0.240 ± 0.017 | 0.990 ± 0.001 | 0.26 | 2.5% |
+| **v2** | B→A | 0.761 ± 0.003 | 0.085 ± 0.003 | 0.205 ± 0.008 | 0.471 ± 0.006 | 0.852 ± 0.008 | 0.52 | 5.1% |
+| v2 − harmonization | B→A | 0.759 ± 0.003 | 0.087 ± 0.002 | 0.209 ± 0.008 | 0.471 ± 0.004 | 0.853 ± 0.006 | 0.50 | 5.1% |
+| v2 − behavior removal | B→A | 0.763 ± 0.004 | 0.083 ± 0.003 | 0.196 ± 0.010 | 0.432 ± 0.007 | 0.886 ± 0.006 | 0.50 | 4.9% |
+| v2 − threshold adaptation | B→A | 0.761 ± 0.003 | 0.085 ± 0.003 | 0.258 ± 0.006 | 0.562 ± 0.011 | 0.781 ± 0.016 | 0.88 | 7.5% |
+| gbm (baseline, harmonized) | B→A | 0.763 ± 0.004 | 0.083 ± 0.003 | 0.275 ± 0.014 | 0.617 ± 0.050 | 0.746 ± 0.037 | 1.51 | 10.7% |
+| gbm (baseline, unharmonized) | B→A | 0.759 ± 0.004 | 0.077 ± 0.003 | 0.258 ± 0.016 | 0.630 ± 0.023 | 0.731 ± 0.015 | 1.66 | 10.8% |
+
+Paired differences are given in Table 10. In the A→B direction, v2 significantly improves AUPRC, utility score and timely detection over the strongest baseline, at the cost of a 0.020 decrease in patient specificity and a 0.006 decrease in AUROC. Among the components, removing the measurement-behavior columns contributes to AUPRC and threshold adaptation to the utility score; the effect of unit harmonization is not significant. In the B→A direction the AUROC and AUPRC differences of v2 are not significant; the utility score and timely detection are lower and specificity is higher. In this direction threshold adaptation lowers the utility, whereas removing the measurement-behavior columns increases utility (+0.009) and timely detection (+0.039) at the same alarm budget.
+
+**Table 10.** Paired differences, target test (A − B; patient-level bootstrap, B = 1000, 95% CI in brackets).
+
+| Comparison | Dir. | AUROC | AUPRC | Utility | Timely detection | Patient specificity |
+|:--|:--|:--|:--|:--|:--|:--|
+| v2 − gbm (baseline, harmonized) | A→B | −0.006 [−0.012, −0.000] | **+0.019 [+0.009, +0.032]** | **+0.121 [+0.102, +0.139]** | **+0.137 [+0.116, +0.158]** | −0.020 [−0.022, −0.018] |
+| v2 − gbm (baseline, unharmonized) | A→B | −0.005 [−0.011, +0.001] | +0.021 [+0.010, +0.034] | +0.128 [+0.108, +0.146] | +0.144 [+0.123, +0.166] | −0.021 [−0.023, −0.018] |
+| v2 − (v2 − harmonization) | A→B | +0.000 [−0.001, +0.001] | −0.001 [−0.003, +0.001] | −0.001 [−0.004, +0.003] | −0.007 [−0.012, −0.003] | +0.003 [+0.002, +0.004] |
+| v2 − (v2 − behavior removal) | A→B | −0.006 [−0.012, −0.000] | +0.019 [+0.009, +0.032] | +0.024 [+0.013, +0.035] | +0.019 [+0.008, +0.031] | +0.001 [−0.001, +0.002] |
+| v2 − (v2 − threshold adaptation) | A→B | 0 | 0 | +0.058 [+0.044, +0.073] | +0.073 [+0.057, +0.089] | −0.018 [−0.020, −0.016] |
+| v2 − gbm (baseline, harmonized) | B→A | −0.003 [−0.006, +0.001] | +0.002 [−0.001, +0.005] | **−0.070 [−0.082, −0.058]** | **−0.146 [−0.161, −0.131]** | **+0.106 [+0.102, +0.111]** |
+| v2 − gbm (baseline, unharmonized) | B→A | +0.002 [−0.002, +0.006] | +0.008 [+0.005, +0.012] | −0.053 [−0.066, −0.041] | −0.159 [−0.176, −0.142] | +0.122 [+0.117, +0.127] |
+| v2 − (v2 − harmonization) | B→A | +0.001 [+0.000, +0.002] | −0.002 [−0.003, −0.001] | −0.004 [−0.008, −0.001] | +0.000 [−0.006, +0.007] | −0.001 [−0.003, +0.001] |
+| v2 − (v2 − behavior removal) | B→A | −0.003 [−0.006, +0.001] | +0.002 [−0.001, +0.005] | +0.009 [+0.001, +0.017] | +0.039 [+0.026, +0.053] | −0.034 [−0.037, −0.031] |
+| v2 − (v2 − threshold adaptation) | B→A | 0 | 0 | −0.053 [−0.059, −0.047] | −0.091 [−0.102, −0.081] | +0.071 [+0.068, +0.075] |
+
+Figures 2–4 show, for the seed-0 run of v2 in the A→B direction, the training and validation curves, the ROC and PR curves, and the confusion matrix on the target test at the adapted threshold; Table 11 gives the per-class report. In this run the selected boosting round is 160, where the training − validation AUPRC gap reaches the 0.050 limit. Since sepsis hours are rare, accuracy (0.946) is not informative on its own; balanced accuracy, AUROC and AUPRC are therefore also plotted.
+
+![](img/v2_egriler.png){width="6.3in"}
+
+**Figure 2.** v2 training and validation curves (loss, accuracy, balanced accuracy, AUROC, AUPRC and training − validation gap); A→B, seed 0. The dotted vertical line marks the selected boosting round. (Axis labels in Turkish: "eğitim" training, "doğrulama" validation, "seçilen" selected, "ağaç turu" boosting round.)
+
+![](img/v2_rocpr.png){width="6.2in"}
+
+**Figure 3.** v2 ROC and PR curves (validation, in-source test, target test); A→B, seed 0.
+
+**Table 11.** v2 hour-level classification report, target test (A→B, seed 0). Adapted threshold 0.0766: chosen so that 5% of the unlabeled target adaptation hours raise an alarm; the realized alarm rate on the target test is 4.95%.
+
+| Class | Precision | Recall | F1 | Support (hours) |
+|:--|--:|--:|--:|--:|
+| no_sepsis | 0.9900 | 0.9545 | 0.9719 | 525,321 |
+| sepsis | 0.0931 | 0.3258 | 0.1448 | 7,533 |
+| Macro average | 0.5415 | 0.6401 | 0.5583 | 532,854 |
+| Weighted average | 0.9773 | 0.9456 | 0.9602 | 532,854 |
+
+The per-class ROC AUC is 0.809 (in a two-class problem both classes have the same AUC). At the validation threshold (0.1123), the realized alarm rate of the same run on the target is 2.99%, and precision, recall and F1 for the sepsis class are 0.113, 0.238 and 0.153.
+
+![](img/v2_karisiklik.png){width="3.4in"}
+
+**Figure 4.** v2 target-test confusion matrix at the adapted threshold (A→B, seed 0). Rows: true class; columns: predicted class ("sepsis yok" no sepsis, "sepsis var" sepsis).
+
+## 4.5 Patient-Level Results
+
+Table 12 gives the patient-level bootstrap confidence intervals of the five main models (at the adapted threshold). In the A→B direction gbm_davranissiz significantly outperforms all models in AUPRC (+0.019 over gbm, +0.017 over GRU, +0.020 over GRU-D, +0.015 over logistic regression; p < 0.03 in all). In the utility score the difference is significant against gbm and GRU-D and not significant against GRU and logistic regression. In the B→A direction gbm_davranissiz significantly outperforms GRU, GRU-D and logistic regression in AUROC, AUPRC and utility, and does not differ from gbm in AUROC and AUPRC.
+
+**Table 12.** Patient-level bootstrap 95% CI (B = 1000, seed average; utility and timely detection at the adapted threshold).
+
+| Model | Dir. | AUROC | AUPRC | Utility | Timely detection |
+|:--|:--|:--|:--|:--|:--|
+| gbm | A→B | 0.815 [0.802, 0.828] | 0.073 [0.063, 0.083] | 0.224 [0.194, 0.251] | 0.364 [0.330, 0.398] |
+| gbm_davranissiz (v2) | A→B | 0.809 [0.795, 0.822] | 0.092 [0.078, 0.110] | 0.248 [0.218, 0.276] | 0.384 [0.348, 0.420] |
+| gru | A→B | 0.772 [0.757, 0.787] | 0.076 [0.064, 0.088] | 0.233 [0.205, 0.259] | 0.439 [0.406, 0.470] |
+| grud | A→B | 0.771 [0.754, 0.786] | 0.073 [0.063, 0.084] | 0.232 [0.204, 0.260] | 0.386 [0.353, 0.419] |
+| lr | A→B | 0.765 [0.750, 0.780] | 0.077 [0.064, 0.091] | 0.232 [0.207, 0.258] | 0.521 [0.487, 0.556] |
+| gbm | B→A | 0.763 [0.752, 0.775] | 0.084 [0.077, 0.092] | 0.195 [0.178, 0.213] | 0.432 [0.406, 0.458] |
+| gbm_davranissiz (v2) | B→A | 0.761 [0.749, 0.772] | 0.086 [0.078, 0.094] | 0.205 [0.187, 0.223] | 0.471 [0.445, 0.496] |
+| gru | B→A | 0.742 [0.731, 0.752] | 0.078 [0.072, 0.085] | 0.186 [0.170, 0.203] | 0.447 [0.422, 0.473] |
+| grud | B→A | 0.747 [0.736, 0.757] | 0.076 [0.070, 0.083] | 0.190 [0.173, 0.208] | 0.407 [0.382, 0.434] |
+| lr | B→A | 0.730 [0.719, 0.742] | 0.067 [0.062, 0.073] | 0.158 [0.141, 0.175] | 0.465 [0.436, 0.494] |
+
+In the patient-level McNemar test (adapted threshold, exact binomial test per seed), gbm_davranissiz correctly classified significantly more patients (p < 0.05) than GRU and logistic regression in five of five seeds and than GRU-D in four seeds in the A→B direction (in one seed the result against GRU-D is reversed). Against gbm the result depends on the seed: gbm_davranissiz is significantly ahead in two seeds, gbm in one, and the difference is not significant in two. In the B→A direction gbm correctly classified more patients in five of five seeds, because gbm_davranissiz raises alarms in more non-septic patients (patient specificity 0.852 vs 0.886).
+
+The median windowed early-warning time is 12 hours in all GBM arms in the A→B direction; this is the upper limit of the window and indicates that in most timely detected patients the alarm was already on 12 hours before sepsis onset. In the B→A direction the median for v2 is 8.6 hours (interquartile range 2.0–12.0).
+
+The output of the cross-set overlap check is given in Table 13.
+
+**Table 13.** Cross-set overlap check (A→B; runs at the start of every run and stops it if there is overlap).
+
+| Set pair | Shared patients | Set pair | Shared patients |
+|:--|--:|:--|--:|
+| training ∩ validation | 0 | validation ∩ adaptation | 0 |
+| training ∩ in-source test | 0 | validation ∩ target test | 0 |
+| training ∩ adaptation | 0 | in-source test ∩ adaptation | 0 |
+| training ∩ target test | 0 | in-source test ∩ target test | 0 |
+| validation ∩ in-source test | 0 | adaptation ∩ target test | 0 |
+
+## 4.6 Unlabeled Adaptation Results
+
+The results of the methods tried with the unlabeled data of the target hospital are summarized in Table 14 (uncorrected data). Threshold adaptation does not change ranking quality; it ensures compliance with the alarm budget: the validation threshold uses half of the budget in the target in the A→B direction and twice the budget for the LightGBM models in the B→A direction, whereas the adapted threshold brings the alarm rate to 5% in both directions. The raw output of GRU cannot be read as a probability because it is trained with a weighted loss (target ECE 0.20–0.30); Platt scaling fitted on source validation reduces the target ECE to 0.002–0.006. LightGBM is trained without weighting and is already nearly calibrated. The failure of EM was repeated in all model families. This is consistent with the review reporting that calibration can be preserved while discrimination cannot (L. L. Guo et al., 2021).
+
+**Table 14.** Target-test results of the unlabeled adaptation methods (5 seeds).
+
+| Method | Where the unlabeled data are used | Result |
+|:--|:--|:--|
+| Threshold adaptation | Alarm threshold, 95th percentile of target scores | Alarm rate brought to 5% in both directions; utility increases in A→B and decreases in B→A (Table 10) |
+| EM prior correction | Estimate of the target sepsis rate | Failed: the estimate collapsed to 0 in A→B and was 10–40% in B→A (true 2.2%) |
+| Per-hospital normalization | Mean and standard deviation of 34 measured variables | Ineffective: AUROC A→B +0.004, B→A −0.003 |
+| Deep CORAL (λ = 10, 100, 1000) | Hidden-representation covariance during training | A→B: AUROC +0.024 to +0.027. B→A: harm grows with λ (λ = 1000: −0.014) |
+| Importance weighting | Source–target domain classifier | Harmful: AUROC A→B −0.040, B→A −0.014; effective sample 7–12% because the domain AUROC is 0.999 |
+
+In CORAL the pre-specified rule was to select the λ with the highest source validation AUPRC; in the B→A direction this rule selects λ = 1000, the most harmful arm. The difficulty of selecting hyperparameters without target labels in unsupervised adaptation is known (Ragab et al., 2023). The failure of importance weighting is explained by the finding in Section 4.1: because the difference in measurement habits separates the two hospitals almost completely, the weights pile up at the extremes.
+
+
+
+# 5 Discussion
+
+## 5.1 Status of the Hypotheses
+
+**Table 15.** Status of the hypotheses.
+
+| Hypothesis | Status | Evidence |
+|:--|:--|:--|
+| H1: A missingness-aware encoder improves target AUPRC over the baseline GRU | Not supported | GRU-D and maskdrop could not be distinguished from GRU on the target test (Section 4.3). |
+| H2a: Unlabeled threshold adaptation increases the share of sepsis detected at a fixed alarm budget | Supported in A→B, not in B→A | A→B: timely detection +0.073, utility +0.058. B→A: because the validation threshold alarms above the budget, adaptation lowers detection by 0.091 and raises specificity by 0.071. |
+| H2b: Unlabeled calibration reduces calibration error | Not supported | The error is reduced by Platt scaling with source labels; the unlabeled EM step degrades calibration. |
+| H3 (post hoc): Removing the measurement-behavior columns improves target performance | Supported in A→B, weak in B→A | A→B: AUPRC +0.019, utility +0.024 (CI excludes zero). B→A: AUPRC +0.002 (not significant), utility +0.009 [+0.001, +0.017]. The B→A effect shrank after unit harmonization. |
+
+## 5.2 Does Our Model v2 Outperform the Baseline?
+
+In discrimination (AUPRC), v2 significantly outperforms the strongest baseline in the A→B direction and does not in the B→A direction. The picture for the utility score is more mixed, and the reason is the alarm budget rather than the discriminative ability of the model. The threshold of the baseline selected on validation produces a different number of alarms than expected in the target hospital: 2.6% of hours in the A→B direction (half the budget) and 10.7% in the B→A direction (twice the budget). Because the utility score rewards a correct alarm by up to +1 while penalizing a false alarm by only −0.05, a threshold that raises more alarms obtains a higher utility. The baseline's advantage in the B→A direction therefore comes not from discriminative ability but from an alarm rate that drifts by itself in the target and cannot be known in advance; its cost is a drop in patient specificity to 0.746 and 1.5 false alarms per 24 hours in non-septic patients. The threshold adaptation of v2, in contrast, keeps the alarm rate at 5% in both directions. When compared at the same alarm budget (v2 vs v2 − behavior removal), removing the measurement-behavior columns increases utility and timely detection in the B→A direction as well.
+
+The contribution of this study is therefore not a new model that outperforms the baseline in both directions. The contribution consists of two findings: (1) showing that the differences separating the two hospitals are largely measurement habits rather than unit errors, and (2) showing that features encoding these habits do not transfer across hospitals, but that this effect is direction-dependent. It is also shown that a fixed threshold cannot preserve the alarm budget in the target hospital and that the utility score on its own can reward this; the utility score should therefore be reported together with patient specificity and the number of false alarms.
+
+The finding is consistent with the observation of Lipton et al. (2016) that missingness patterns carry a strong signal within the same data, and with the observation in the challenge report that algorithms learning hospital-specific data-collection habits performed poorly in another hospital (Reyna et al., 2020). In line with reviews in the literature (dos Santos Silva et al., 2025; L. L. Guo et al., 2022; Rockenschaub et al., 2023), none of the general-purpose adaptation methods tried provided a consistent gain in both directions.
+
+## 5.3 Limitations
+
+-   **The test set was seen during development.** The measurement-behavior finding and the components of v2 were emphasized after the test results had been seen (Section 3.9). Target-test estimates may be optimistic.
+
+-   **There are only two hospitals.** The finding is direction-dependent and shrank in the B→A direction after unit harmonization. Its validation requires an independent data source.
+
+-   **Unit harmonization was rerun only for the main models.** The other arms are reported on uncorrected data; since the change in the main models was at most 0.010 AUROC, their results are not expected to change.
+
+-   **Some differences could not be corrected.** Ionized calcium values cannot be converted to total calcium and were treated as missing; the low tail of SaO2 in A (probably venous samples) was left as it is.
+
+-   **The early-warning time is saturated under the windowed definition.** In the A→B direction the median reaches the upper limit of the window, 12 hours.
+
+-   **Source validation is blind to shift.** In CORAL the pre-specified selection rule chose the most harmful λ in the B→A direction.
+
+-   **The 0.05 criterion is a selection rule.** In many runs the gap is around 0.049; the model is stopped when it reaches the memorization limit.
+
+-   **No correction for multiple comparisons.** Because many models, metrics and directions were compared, the confidence intervals and p values hold for individual comparisons; borderline differences (e.g. B→A utility +0.009, p = 0.03) should be read with caution.
+
+-   **Indirect missingness information.** Because missing values are filled with the source mean and forward filling, missingness information may remain indirectly in the behavior-free model.
+
+# 6 Conclusions and Future Work
+
+In this study a leakage-free evaluation protocol for sepsis early warning under cross-hospital distribution shift was established on the PhysioNet/CinC 2019 A and B sets, the differences separating the two hospitals were audited, and 13 models and adaptation arms were compared under this protocol. A genuine unit mix-up in calcium and recording-resolution differences in several variables were found and corrected; after correction, the remaining separation was shown to come from measurement frequency. The correction did not change the main results. The first version of our model (GRU-D) did not deliver the expected gain in the target hospital. The second version (v2) increased the target AUPRC by +0.019 and the utility score by +0.121 over the strongest baseline in the A→B direction; in the B→A direction it could not be distinguished in AUPRC and fell behind in utility because the baseline raised twice the budgeted number of alarms in the target.
+
+The following work is planned:
+
+1.  **Third data source:** Testing the measurement-behavior finding on eICU-CRD and MIMIC-IV with the settings frozen in this study. The PhysioNet credentialing application and CITI training were completed on 30 November 2026; access approval is pending.
+
+2.  **Representation independent of measurement habits:** Instead of removing the measurement-behavior columns entirely, developing a representation that strips out their hospital-specific part.
+
+3.  **Alarm-budget-aware evaluation:** Reporting the utility score at different alarm budgets (e.g. 2%, 5%, 10%) and examining the patient-level early-warning time with wider windows.
+
+Code, experiment scripts and summary results: https://github.com/bahatrk/sepsis-early-warning-hospital-shift
+
+
+# References
+
+::: {custom-style="Kaynakca"}
+Abromavičius, V., & Serackis, A. (2019, September). Sepsis prediction
+model based on vital signs related features. In *2019 Computing in
+Cardiology (CinC)*. IEEE.
+
+Ben-David, S., Blitzer, J., Crammer, K., Kulesza, A., Pereira, F., &
+Vaughan, J. W. (2010). A theory of learning from different domains.
+*Machine Learning, 79*(1), 151--175.
+
+Che, Z., Purushotham, S., Cho, K., Sontag, D., & Liu, Y. (2018).
+Recurrent neural networks for multivariate time series with missing
+values. *Scientific Reports, 8*(1), 6085.
+
+Currey, D., & Tarabichi, Y. (2025). External validation of a widely
+available, localizable sepsis early detection model in the emergency
+department setting. *The American Journal of Emergency Medicine, 97*,
+147--151.
+
+dos Santos Silva, G. F., Barcellos Filho, F. N., Wichmann, R. M., da
+Silva Junior, F. C., & Chiavegatto Filho, A. D. P. (2025). Strategies
+for detecting and mitigating dataset shift in machine learning for
+health predictions: A systematic review. *Journal of Biomedical
+Informatics, 170*, 104902.
+
+Firoozabadi, R., & Babaeizadeh, S. (2019, September). An ensemble of
+bagged decision trees for early prediction of sepsis. In *2019 Computing
+in Cardiology (CinC)*. IEEE.
+
+Fu, M., Yuan, J., Lu, M., Hong, P., & Zeng, M. (2019, September). An
+ensemble machine learning model for the early detection of sepsis from
+clinical data. In *2019 Computing in Cardiology (CinC)*. IEEE.
+
+Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017, July). On
+calibration of modern neural networks. In *International Conference on
+Machine Learning* (pp. 1321--1330). PMLR.
+
+Guo, L. L., Pfohl, S. R., Fries, J., Posada, J., Fleming, S. L.,
+Aftandilian, C., \... & Sung, L. (2021). Systematic review of approaches
+to preserve machine learning performance in the presence of temporal
+dataset shift in clinical medicine. *Applied Clinical Informatics,
+12*(04), 808--815.
+
+Guo, L. L., Pfohl, S. R., Fries, J., Johnson, A. E., Posada, J.,
+Aftandilian, C., \... & Sung, L. (2022). Evaluation of domain
+generalization and adaptation on improving model robustness to temporal
+dataset shift in clinical medicine. *Scientific Reports, 12*(1), 2726.
+
+Iwana, B. K., & Uchida, S. (2021). An empirical survey of data
+augmentation for time series classification with neural networks. *PLOS
+ONE, 16*(7), e0254841.
+
+Jin, H., & Lee, H. (2026). Leakage-aware federated learning for ICU
+sepsis early warning: Fixed alert-rate evaluation on PhysioNet/CinC 2019
+and MIMIC-IV. *Applied Sciences, 16*(6), 2735.
+
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., \... & Liu, T.
+Y. (2017). LightGBM: A highly efficient gradient boosting decision tree.
+*Advances in Neural Information Processing Systems, 30*.
+
+Lipton, Z. C., Kale, D., & Wetzel, R. (2016). Directly modeling missing
+data in sequences with RNNs: Improved classification of clinical time
+series. In *Machine Learning for Healthcare Conference* (pp. 253--270).
+PMLR.
+
+Loshchilov, I., & Hutter, F. (2017). Decoupled weight decay
+regularization. *arXiv preprint arXiv:1711.05101*.
+
+Moor, M., Bennett, N., Plečko, D., Horn, M., Rieck, B., Meinshausen, N.,
+\... & Borgwardt, K. (2023). Predicting sepsis using deep learning
+across international sites: A retrospective development and validation
+study. *eClinicalMedicine, 62*, 102124.
+
+Pou-Prom, C., Yang, Z., Sidhaye, M., & Dai, D. (2019, September).
+Development of an early warning system for sepsis. In *2019 Computing in
+Cardiology (CinC)*. IEEE.
+
+Purushotham, S., Carvalho, W., Nilanon, T., & Liu, Y. (2017).
+Variational recurrent adversarial deep domain adaptation. In
+*International Conference on Learning Representations*.
+
+Ragab, M., Eldele, E., Tan, W. L., Foo, C. S., Chen, Z., Wu, M., \... &
+Li, X. (2023). ADATIME: A benchmarking suite for domain adaptation on
+time series data. *ACM Transactions on Knowledge Discovery from Data,
+17*(8), 1--18.
+
+Reyna, M., Josef, C., Jeter, R., Shashikumar, S., Moody, B., Westover,
+M. B., Sharma, A., Nemati, S., & Clifford, G. D. (2019). *Early
+prediction of sepsis from clinical data: The PhysioNet/Computing in
+Cardiology Challenge 2019* (version 1.0.0) \[Data set\]. PhysioNet.
+https://physionet.org/content/challenge-2019/1.0.0/
+
+Reyna, M. A., Josef, C. S., Jeter, R., Shashikumar, S. P., Westover, M.
+B., Nemati, S., Clifford, G. D., & Sharma, A. (2020). Early prediction
+of sepsis from clinical data: The PhysioNet/Computing in Cardiology
+Challenge 2019. *Critical Care Medicine, 48*(2), 210--217.
+
+Rockenschaub, P., Hilbert, A., Kossen, T., von Dincklage, F., Madai, V.
+I., & Frey, D. (2023). Generalisability of deep learning-based early
+warning in the intensive care unit: A retrospective empirical
+evaluation. *arXiv preprint arXiv:2303.15354*.
+
+Rudd, K. E., Johnson, S. C., Agesa, K. M., Shackelford, K. A., Tsoi, D.,
+Kievlan, D. R., \... & Naghavi, M. (2020). Global, regional, and
+national sepsis incidence and mortality, 1990--2017: Analysis for the
+Global Burden of Disease Study. *The Lancet, 395*(10219), 200--211.
+
+Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the
+outputs of a classifier to new a priori probabilities: A simple
+procedure. *Neural Computation, 14*(1), 21--41.
+
+Seymour, C. W., Gesten, F., Prescott, H. C., Friedrich, M. E., Iwashyna,
+T. J., Phillips, G. S., \... & Levy, M. M. (2017). Time to treatment and
+mortality during mandated emergency care for sepsis. *New England
+Journal of Medicine, 376*(23), 2235--2244.
+
+Shahnawaj, M., Hellol, H. I., Hasan, M. H., Uddin, R., Hossain, N. M.,
+Arif, S. B., & Akhtar, S. (2026). DeepTemporal-Sepsis: A calibrated
+transformer framework for early ICU sepsis prediction with Grad-CAM
+temporal phenotyping. *BioMedInformatics, 6*(4), 40.
+
+Singer, M., Deutschman, C. S., Seymour, C. W., Shankar-Hari, M., Annane,
+D., Bauer, M., \... & Angus, D. C. (2016). The third international
+consensus definitions for sepsis and septic shock (Sepsis-3). *JAMA,
+315*(8), 801--810.
+
+Subbaswamy, A., & Saria, S. (2020). From development to deployment:
+Dataset shift, causality, and shift-stable models in health AI.
+*Biostatistics, 21*(2), 345--352.
+
+Sun, B., & Saenko, K. (2016). Deep CORAL: Correlation alignment for deep
+domain adaptation. In *European Conference on Computer Vision* (pp.
+443--450). Springer International Publishing.
+
+Wong, A., Otles, E., Donnelly, J. P., Krumm, A., McCullough, J.,
+DeTroyer-Cooley, O., \... & Singh, K. (2021). External validation of a
+widely implemented proprietary sepsis prediction model in hospitalized
+patients. *JAMA Internal Medicine, 181*(8), 1065--1070.
+:::

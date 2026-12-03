@@ -1,44 +1,75 @@
-"""Web API: .psv yükle -> saatlik sepsis riski + alarm noktaları. Araştırma prototipidir; klinik karar aracı DEĞİLDİR.
-Çalıştırma:  make api   (veya: uvicorn sepsis.api.main:app)"""
-import io, json, os
+"""Web uygulaması: .psv yükle -> seçilen modellerle saatlik sepsis riski, alarm noktaları ve modeller arası karşılaştırma.
+Araştırma prototipidir; klinik karar aracı DEĞİLDİR.
+
+Çalıştırma:  WEB_DIR=artifacts_web uvicorn sepsis.api.main:app      (model paketi: scripts/13_web_modeli.py)
+Uçlar:
+  GET  /saglik                  durum ve yüklü yön/model sayısı
+  GET  /modeller                yönlere göre modeller (eşik, açıklama, hedef test metrikleri) ve örnek hastalar
+  POST /tahmin                  form: dosya (.psv), yon (A_B | B_A), modeller (virgülle; boşsa hepsi)
+  GET  /ornek/{yon}/{dosya}     paketle gelen örnek hasta dosyası (hedefin adaptasyon kümesinden; test değil)
+"""
+import io, os
 from pathlib import Path
-import joblib, pandas as pd
-from fastapi import FastAPI, File, UploadFile, HTTPException
+import pandas as pd
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from sepsis.data.preprocess import transform, load_params, zscore_columns, BINARY
+from sepsis.api.modeller import Katalog
 
 STATIC = Path(__file__).parent / "static"
-MODEL_DIR = os.environ.get("MODEL_DIR", "artifacts/lr/A_B")
-model = joblib.load(f"{MODEL_DIR}/lr.joblib")
-params = load_params(f"{MODEL_DIR}/parametreler.json")
-meta = json.load(open(f"{MODEL_DIR}/meta.json"))
+WEB_DIR = os.environ.get("WEB_DIR", "artifacts_web")
+katalog = Katalog(WEB_DIR)
 
 app = FastAPI(title="Sepsis Erken Uyarı Prototipi")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
 
 @app.get("/")
 def home():
     return FileResponse(STATIC / "index.html")
 
+
 @app.get("/saglik")
 def health():
-    return {"durum": "ok", "model": meta["yon"], "esik": meta["esik"]}
+    return {"durum": "ok" if katalog.yonler else "model yok", "web_dir": WEB_DIR,
+            "yonler": {y: sorted(v["modeller"]) for y, v in katalog.yonler.items()}}
+
+
+@app.get("/modeller")
+def modeller():
+    if not katalog.yonler:
+        raise HTTPException(503, f"'{WEB_DIR}' içinde paketlenmiş model yok (scripts/13_web_modeli.py).")
+    return katalog.liste()
+
+
+@app.get("/ornek/{yon}/{dosya}")
+def ornek(yon: str, dosya: str):
+    if yon not in katalog.yonler or dosya not in katalog.yonler[yon]["ornekler"]:
+        raise HTTPException(404, "Örnek bulunamadı.")
+    return FileResponse(Path(katalog.yonler[yon]["klasor"]) / dosya, media_type="text/plain", filename=dosya)
+
 
 @app.post("/tahmin")
-async def predict(dosya: UploadFile = File(...)):
+async def tahmin(dosya: UploadFile = File(...), yon: str = Form(None), modeller: str = Form("")):
+    if not katalog.yonler:
+        raise HTTPException(503, "Paketlenmiş model yok.")
+    yon = yon or next(iter(katalog.yonler))
+    if yon not in katalog.yonler:
+        raise HTTPException(400, f"Bilinmeyen yön: {yon}. Seçenekler: {sorted(katalog.yonler)}")
+    mevcut = katalog.yonler[yon]["modeller"]
+    adlar = [a for a in modeller.split(",") if a] or list(mevcut)
+    bilinmeyen = [a for a in adlar if a not in mevcut]
+    if bilinmeyen:
+        raise HTTPException(400, f"Bilinmeyen model: {bilinmeyen}. Seçenekler: {sorted(mevcut)}")
     try:
         df = pd.read_csv(io.BytesIO(await dosya.read()), sep="|")
     except Exception:
         raise HTTPException(400, "Dosya okunamadı: '|' ile ayrılmış .psv bekleniyor.")
-    missing = (set(params["ortalama"]) | set(BINARY)) - set(df.columns)
-    if missing:
-        raise HTTPException(400, f"Eksik sütunlar: {sorted(missing)[:5]}")
     if len(df) < 1:
         raise HTTPException(400, "Boş kayıt.")
-    risk = model.predict_proba(transform(df, params))[:, 1]
-    alarm = risk >= meta["esik"]
-    first = int(alarm.argmax()) + 1 if alarm.any() else None
-    return {"saat": list(range(1, len(df) + 1)), "risk": [round(float(r), 4) for r in risk],
-            "alarm": [bool(a) for a in alarm], "esik": meta["esik"], "ilk_alarm_saati": first,
-            "uyari": "Araştırma prototipi; klinik karar için kullanılamaz."}
+    try:
+        r = katalog.tahmin(df, yon, adlar)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    r["yon"] = yon; r["uyari"] = "Araştırma prototipi; klinik karar için kullanılamaz."
+    return r

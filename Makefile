@@ -19,6 +19,6 @@ train-model:    ## 6) tek model + tüm raporlar (MODEL=gru|gru_ozelliksiz|grud|g
 train-model-seeds: ## 7) çoklu tohum + özet (results/modeller/ozet.md)
 	python scripts/07_model_seeds.py --models gru grud
 api:            ## web uygulaması: http://127.0.0.1:8000
-	uvicorn sepsis.api.main:app --reload
+	WEB_DIR=artifacts_web uvicorn sepsis.api.main:app
 test:           ## birim testleri (gerçek veri gerekmez)
 	pytest -q
