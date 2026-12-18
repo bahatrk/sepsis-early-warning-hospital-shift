@@ -44,6 +44,25 @@ Kod düzeyinde hiçbir seçim testten yapılmasa da, **araştırmacı olarak tes
 tarihinde dondurulmuştur ve bundan sonra test sonucuna göre değişiklik yapılmayacaktır; (c) bulgunun bağımsız bir veri kaynağında
 (eICU-CRD / MIMIC-IV; PhysioNet erişim başvurusu 30 Kasım 2026'da yapıldı) önceden belirlenmiş ayarlarla doğrulanması planlanmıştır.
 
+## 3a. Kilit tarihleri ve depo sürümleri
+
+| Ne donduruldu | Tarih | Commit |
+|---|---|---|
+| Hasta düzeyinde bölme (`splits/bolme.csv`) | 2 Kasım 2026 | 120bf16 |
+| Birim uyumu kuralları, v2 tanımı, ablasyon kolları, değerlendirme kodu; bu belge | 2 Aralık 2026 | 58532a4 |
+| Web uygulaması model ağırlıkları (`artifacts_web/`) | 3 Aralık 2026 | 9ad83b5 |
+
+Kilitten sonra model, öznitelik, eşik kuralı ya da hiperparametre değiştirilmemiştir.
+
+**Kilitten sonra eklenen analiz (post hoc).** Eşit alarm bütçesi analizi (`scripts/14_alarm_butcesi.py`, %2 / %5 / %10) danışman
+isteğiyle 18 Aralık 2026'da eklendi (commit fcf5c25). Yeniden eğitim yoktur; Bölüm 25'in kayıtlı skorları yeniden değerlendirilir ve
+eşikler yalnızca doğrulama ya da hedefin etiketsiz adaptasyon skorlarından seçilir. Test sonuçları bilindikten sonra eklendiği için
+sonradan yapılmış bir analiz olarak raporlanır.
+
+**Kilitten sonra yapılan teknik düzeltme.** `src/sepsis/api/modeller.py` LightGBM modelini satır sonlarını LF'ye çevirerek yükler ve
+`.gitattributes` `artifacts_web/` dosyalarının satır sonu çevrimini kapatır (Windows'ta CRLF çevrimi model dosyasını okunamaz hâle
+getiriyordu). Model ağırlıkları ve tahminler değişmez.
+
 ## 4. Makaleye girecek metin
 
 **TR (Materyal ve Metot, son paragraf):** Model, alarm eşiği ve hiperparametre seçimleri yalnızca kaynak hastanenin doğrulama kümesi

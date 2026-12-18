@@ -17,13 +17,22 @@ from sepsis.data.uyum import uyumla
 SIRA = ["v2", "gbm", "grud", "gru", "lr"]          # arayüzde gösterim sırası
 
 
+def lgbm_yukle(yol: str):
+    """LightGBM metin modelini satır sonlarını LF'ye çevirerek yükler.
+
+    Model dosyası her ağacın bayt uzunluğunu (tree_sizes) içerir. Windows'ta Git satır sonlarını CRLF'ye çevirirse bu uzunluklar
+    kayar ve LightGBM 'Model format error, expect a tree here' hatası verir. Metin LF'ye çevrilince uzunluklar yeniden tutar."""
+    import lightgbm as lgb
+    metin = open(yol, "rb").read().decode("utf-8").replace("\r\n", "\n")
+    return lgb.Booster(model_str=metin)
+
+
 class WebModel:
     def __init__(self, klasor: str, names: list[str]):
         self.meta = json.load(open(f"{klasor}/meta.json", encoding="utf-8"))
         self.ad, self.tur, self.names = self.meta["ad"], self.meta["tur"], names
         if self.tur == "lgbm":
-            import lightgbm as lgb
-            self.m = lgb.Booster(model_file=f"{klasor}/model.txt")
+            self.m = lgbm_yukle(f"{klasor}/model.txt")
         elif self.tur == "sk":
             import joblib
             self.m = joblib.load(f"{klasor}/model.joblib")

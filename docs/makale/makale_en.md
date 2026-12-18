@@ -1,5 +1,5 @@
 ::: {custom-style="Baslik"}
-Early Warning of Sepsis in the Intensive Care Unit under Cross-Hospital Distribution Shift: A Generalizable Model with Unlabeled Target-Hospital Adaptation
+Early Warning of Sepsis in the Intensive Care Unit under Cross-Hospital Distribution Shift: Unlabeled Target-Hospital Adaptation and the Role of Measurement Habits
 :::
 
 ::: {custom-style="Yazar"}
@@ -10,9 +10,9 @@ Baha Türk¹, Mete Yağanoğlu¹
 ¹ Department of Computer Engineering, Faculty of Engineering, Atatürk University, Erzurum, Türkiye
 :::
 
-**Abstract** Sepsis early-warning models in the intensive care unit often perform well in the hospital where they were developed but lose substantial performance in another hospital. In this study, models were compared on the two hospital systems (A and B) of the PhysioNet/CinC 2019 data in both directions (A→B and B→A) under a frozen, patient-level and leakage-free protocol. We first audited the differences that separate the two hospitals almost perfectly (domain-classifier AUROC 0.999): a genuine unit mix-up in calcium and differences in recording resolution and truncation limits in several variables were found and corrected. After correction, no single variable's value separates the hospitals better than 0.70, and the remaining separation comes from measurement frequency (0.870 from the measurement mask alone). The main results regenerated on the corrected data differ from the uncorrected ones by at most 0.010 AUROC. The improved version of our own model (v2) combines a LightGBM model without the features that encode measurement habits, unit harmonization, and alarm-threshold adaptation with the unlabeled data of the target hospital. With patient-level bootstrap (5 seeds, 95% confidence intervals), v2 improved the target AUPRC by +0.019 [+0.009, +0.032] and the challenge utility score by +0.121 [+0.102, +0.139] over the strongest baseline in the A→B direction. In the B→A direction the AUPRC difference is not significant and the utility score is 0.070 lower; our analysis shows that this gap arises because the baseline raises twice the budgeted number of alarms in the target hospital. The measurement-behavior finding is direction-dependent and was emphasized after the results were seen; it requires validation on an independent data source.
+**Abstract** Sepsis early-warning models in the intensive care unit often perform well in the hospital where they were developed but lose substantial performance in another hospital. In this study, the source of this shift was examined on the two hospital systems (A and B) of the PhysioNet/CinC 2019 data in both directions (A→B and B→A) under a frozen, patient-level and leakage-free protocol. The differences that separate the two hospitals almost perfectly (domain-classifier AUROC 0.999) were audited at the variable level: a genuine unit mix-up in calcium and differences in recording resolution and truncation limits in several variables were found and corrected. After correction, no single variable's value separates the hospitals better than 0.70, and the remaining separation comes from measurement habits (0.870 from the measurement mask alone). As the practical counterpart of this finding, the proposed model v2 combines a LightGBM model without the features that encode measurement habits with unit harmonization and alarm-threshold adaptation using the unlabeled data of the target hospital. With patient-level bootstrap (5 seeds, 95% confidence intervals), v2 improved the target AUPRC by +0.019 [+0.009, +0.032] and the challenge utility score by +0.121 [+0.102, +0.139] over the strongest baseline in the A→B direction. In the B→A direction the initial comparison showed a 0.070 lower utility; however, the baseline's threshold selected on validation raises alarms in 10.7% of target hours. When the two models were compared at the same alarm budget in the target (2%, 5%, 10%), v2 did not fall significantly behind in utility at any budget; it increased utility by +0.009 and +0.028 at the 5% and 10% budgets in the B→A direction and by +0.061 and +0.024 at the 2% and 5% budgets in the A→B direction. Unlabeled threshold adaptation brought the target alarm rate to the budget, whereas the source validation threshold alarmed below the budget in the A→B direction and above it in the B→A direction. The findings are direction-dependent, the test results were seen during development, and they require validation on an independent data source (eICU-CRD).
 
-**Keywords** sepsis; early warning; distribution shift; intensive care; cross-hospital generalization; missing data; unsupervised domain adaptation; PhysioNet/CinC 2019
+**Keywords** sepsis; early warning; distribution shift; intensive care; cross-hospital generalization; missing data; measurement habits; alarm budget; unsupervised domain adaptation; PhysioNet/CinC 2019
 
 # 1 Introduction
 
@@ -26,19 +26,17 @@ Reporting cross-hospital performance correctly raises additional difficulties. F
 
 The review of related work (Section 2) shows three points. First, studies evaluating in both the A→B and B→A directions exist (Fu et al., 2019; Jin & Lee, 2026); two-directional evaluation alone is therefore not a novelty. Second, among the limited number of studies we screened, none adapts the threshold or calibration with the unlabeled data of the target hospital and reports the result under a fixed alarm budget. Third, the contribution of missingness indicators varies with the data: when A and B are merged on PhysioNet, the ablated contribution to AUROC is only 0.005 (Shahnawaj et al., 2026), whereas it is 0.037 in the MIMIC-IV stage (Jin & Lee, 2026); it has also been noted that the presence and delay of measurements should be modelled explicitly (Che et al., 2018; Jin & Lee, 2026).
 
-The aim of this study is to establish a reproducible and leakage-free evaluation protocol for sepsis early warning under cross-hospital distribution shift on the PhysioNet/CinC 2019 A and B sets, to audit the source of the shift, and to develop our own shift-robust model. The contributions can be summarized as follows:
+The aim of this study is to establish a reproducible and leakage-free evaluation protocol for sepsis early warning under cross-hospital distribution shift on the PhysioNet/CinC 2019 A and B sets, to audit the source of the shift, and to develop a model built on that source. The contributions can be summarized as one main finding and its practical counterpart:
 
--   A patient-level, stratified and frozen data split is used, together with a check run before every training that verifies that no patient is shared between sets; preprocessing parameters are learned from training data only.
+-   **Main finding:** The differences separating the two hospitals were audited at the variable level. A genuine unit mix-up was found only in calcium; recording-resolution and truncation differences were corrected with rules that learn no parameters from data. After correction, the remaining separation was shown to come not from the values of the variables but from measurement habits (which measurements are taken and how often), and the features encoding these habits were shown not to transfer across hospitals.
 
--   The differences separating the two hospitals were audited at the variable level; unit, recording-resolution and truncation differences were corrected with rules that learn no parameters from data, and the remaining separation was shown to come from measurement frequency.
+-   **Practical counterpart of the finding (v2):** Because the first version of our model (the missingness-aware GRU-D) could not be distinguished from the baseline GRU in the target hospital, a second version (v2) is proposed that combines LightGBM without the columns encoding measurement habits, unit harmonization and alarm-threshold adaptation with the unlabeled data of the target; an ablation turns each component off one at a time.
 
--   Thirteen models and adaptation arms were compared in the A→B and B→A directions, each with 5 seeds and under the same overfitting criterion (training − validation AUPRC ≤ 0.05); the main models were retrained on the corrected data.
+-   **Alarm-budget-aware evaluation:** A fixed threshold selected in the source hospital is shown not to preserve the alarm rate in the target, and the utility score is shown to be misleading when compared at different alarm rates; the models are additionally compared at equal alarm budgets of 2%, 5% and 10%.
 
--   Because the first version of our model (the missingness-aware GRU-D) could not be distinguished from the baseline GRU in the target hospital, a second version (v2) is proposed that combines LightGBM without measurement-behavior columns, unit harmonization and unlabeled threshold adaptation; an ablation turns each component off one at a time.
+-   **Leakage-free protocol:** A patient-level, stratified and frozen split is used, together with a check run before every training that verifies that no patient is shared between sets; preprocessing parameters are learned from training data only. Thirteen models and adaptation arms were compared in the A→B and B→A directions, each with 5 seeds and under the same overfitting criterion (training − validation AUPRC ≤ 0.05). In addition to hour-level metrics, the challenge utility score, patient-level timely detection and specificity, false alarms per 24 hours, patient-level bootstrap confidence intervals and McNemar tests are reported.
 
--   In addition to hour-level metrics, the challenge utility score, patient-level timely detection and specificity, false alarms per 24 hours, patient-level bootstrap confidence intervals and McNemar tests are reported.
-
--   It is stated explicitly that the test set was seen during development and that the measurement-behavior finding was emphasized afterwards (Section 3.9).
+-   **Transparency:** It is stated explicitly that the test set was seen during development and that the measurement-behavior finding was emphasized afterwards, and the dates and repository versions of the test lock are given (Section 3.9).
 
 The rest of the paper is organized as follows. Section 2 reviews related work. Section 3 presents materials and methods, Section 4 the results, Section 5 the discussion and limitations, and Section 6 the conclusions and future work.
 
@@ -134,7 +132,7 @@ The two hospital systems of the PhysioNet/CinC 2019 data were used: A (20,336 pa
 | Adaptation | Target | 30% | 6,000 | Unlabeled adaptation; labels are never read |
 | Target test | Target | 70% | 14,000 | Cross-hospital performance (reporting only) |
 
-A cross-set overlap check runs at the start of every training run and stops the run if any patient is shared. The number of shared patients is 0 for every pair of sets (Table 13).
+A cross-set overlap check runs at the start of every training run and stops the run if any patient is shared. The number of shared patients is 0 for every pair of sets (Table 14).
 
 ## 3.2 Unit and Scale Audit
 
@@ -188,6 +186,8 @@ All models were trained with the same split, the same 5 seeds (0–4) and in bot
 
 The alarm threshold was set so that 5% of validation hours raise an alarm (the alarm budget). In unlabeled threshold adaptation, the threshold is moved to the 95th percentile of the scores on the unlabeled adaptation set of the target hospital, so that about 5% of hours raise an alarm in the target as well. For probability calibration, Platt scaling was fitted on source validation, and a prior-probability correction was applied by estimating the sepsis rate from the unlabeled target data with EM (Saerens et al., 2002). In per-hospital normalization, the 34 measured variables were standardized with the unlabeled statistics of the target hospital. In Deep CORAL (Sun & Saenko, 2016), unlabeled target patients were sampled at every training step and the covariances of the hidden representations were aligned. In importance weighting, a domain classifier separating source from target was trained and source rows were weighted by their similarity to the target. In no method were target labels used, either to estimate parameters or to select methods (Ragab et al., 2023).
 
+**Equal alarm-budget analysis.** When the threshold is selected in the source hospital, the alarm rate realized in the target changes by itself; the utility and detection difference between two models at different alarm rates conflates the model difference with the budget difference. v2 and the strongest baseline (gbm) were therefore additionally compared at alarm budgets of 2%, 5% and 10%. For each budget b two threshold sources were used: the target threshold (the 1 − b quantile of the unlabeled target adaptation scores; both models raise alarms at approximately the same rate in the target) and the validation threshold (the 1 − b quantile of the source validation scores). The analysis involves no retraining; the scores saved for the arms of Section 3.5 were used, and target labels were used only for reporting (`scripts/14_alarm_butcesi.py`).
+
 ## 3.8 Evaluation
 
 AUROC and AUPRC were computed at the hour level; since AUPRC depends on the positive rate, the positive rate is also given. At the alarm threshold, per-class precision, recall and F1 with macro and weighted averages, the confusion matrix, and ECE and Brier score for calibration are reported.
@@ -198,7 +198,9 @@ All results are the mean ± standard deviation over 5 seeds. For uncertainty, 95
 
 ## 3.9 Test Lock
 
-Model, alarm-threshold and hyperparameter selection used only the validation set of the source hospital (plus the unlabeled adaptation set of the target hospital for threshold adaptation and calibration); preprocessing parameters were learned from training patients only, and the harmonization rules were derived from the unlabeled distributions of patients outside the test sets. The in-source test and target test sets were never used as an input to any selection. However, because the training script also writes test results in every run, **the test results were seen by the authors during development**, and decisions about which experimental arms to try and which finding to emphasize were made with this knowledge. The gbm_davranissiz arm was designed together with gbm before any results were seen, but emphasizing the measurement-behavior finding as the main contribution happened after the results were seen. v2 was also assembled from components whose target-test results had been seen earlier; the comparison of v2 with the baseline is therefore not a pre-specified evaluation. Test estimates may be optimistic. As safeguards, all arms and unsupported hypotheses are reported, the configuration has been frozen, and validation of the finding on an independent data source is planned (Section 6).
+Model, alarm-threshold and hyperparameter selection used only the validation set of the source hospital (plus the unlabeled adaptation set of the target hospital for threshold adaptation and calibration); preprocessing parameters were learned from training patients only, and the harmonization rules were derived from the unlabeled distributions of patients outside the test sets. The in-source test and target test sets were never used as an input to any selection. However, because the training script also writes test results in every run, **the test results were seen by the authors during development**, and decisions about which experimental arms to try and which finding to emphasize were made with this knowledge. The gbm_davranissiz arm was designed together with gbm before any results were seen, but emphasizing the measurement-behavior finding as the main contribution happened after the results were seen. v2 was also assembled from components whose target-test results had been seen earlier; the comparison of v2 with the baseline is therefore not a pre-specified evaluation. Test estimates may be optimistic. As safeguards, all arms and unsupported hypotheses are reported, the configuration has been frozen, and validation of the finding on an independent data source is planned (Sections 4.9 and 6).
+
+**Lock dates and repository versions.** The patient-level split was frozen on 2 November 2026 (commit 120bf16). The unit-harmonization rules, the definition of v2, the ablation arms and the evaluation code were frozen on 2 December 2026, and the test-lock document (`docs/test_kilidi.md`) was added to the repository in the same version (commit 58532a4). The results in Sections 4.2, 4.4 and 4.6 were produced with this configuration; the model weights used in the web application were packaged on 3 December 2026 (commit 9ad83b5). No model, feature, threshold rule or hyperparameter was changed after the lock. The equal alarm-budget analysis (Section 4.5) was added after the lock, at the supervisor's request, on 18 December 2026 (commit fcf5c25); because it re-evaluates saved scores, it should be read as a post hoc analysis.
 
 
 
@@ -352,11 +354,38 @@ The per-class ROC AUC is 0.809 (in a two-class problem both classes have the sam
 
 **Figure 4.** v2 target-test confusion matrix at the adapted threshold (A→B, seed 0). Rows: true class; columns: predicted class ("sepsis yok" no sepsis, "sepsis var" sepsis).
 
-## 4.5 Patient-Level Results
+## 4.5 Alarm-Budget Analysis
 
-Table 12 gives the patient-level bootstrap confidence intervals of the five main models (at the adapted threshold). In the A→B direction gbm_davranissiz significantly outperforms all models in AUPRC (+0.019 over gbm, +0.017 over GRU, +0.020 over GRU-D, +0.015 over logistic regression; p < 0.03 in all). In the utility score the difference is significant against gbm and GRU-D and not significant against GRU and logistic regression. In the B→A direction gbm_davranissiz significantly outperforms GRU, GRU-D and logistic regression in AUROC, AUPRC and utility, and does not differ from gbm in AUROC and AUPRC.
+Table 12 and Figure 5 compare v2 with the strongest baseline (gbm) at the same alarm budget in the target hospital. The values at the 5% budget are consistent with Tables 9 and 10: the target threshold of v2 is the adapted threshold of Table 9, and the validation threshold of gbm is the baseline threshold of Table 9.
 
-**Table 12.** Patient-level bootstrap 95% CI (B = 1000, seed average; utility and timely detection at the adapted threshold).
+**Table 12.** v2 − gbm differences at equal alarm budgets, target test (mean of 5 seeds; patient-level bootstrap 95% CI in brackets, B = 1000). Target threshold: the 1 − b quantile of the unlabeled target adaptation scores. The validation-threshold column gives the alarm rate realized in the target by the threshold selected on source validation with the same budget.
+
+| Direction | Budget | Target alarms, target threshold (v2 / gbm) | Target alarms, validation threshold (v2 / gbm) | Utility, target threshold (v2 / gbm) | Utility difference | Timely-detection difference | Patient-specificity difference |
+|:--|:--|:--|:--|:--|:--|:--|:--|
+| A→B | 2% | 2.3% / 2.0% | 0.6% / 0.7% | 0.164 / 0.104 | +0.061 [+0.045, +0.077] | +0.063 [+0.047, +0.081] | −0.001 [−0.002, +0.000] |
+| A→B | 5% | 4.9% / 4.8% | 3.0% / 2.6% | 0.248 / 0.224 | +0.024 [+0.013, +0.035] | +0.019 [+0.008, +0.031] | +0.001 [−0.001, +0.002] |
+| A→B | 10% | 9.7% / 9.7% | 6.8% / 6.2% | 0.324 / 0.331 | −0.007 [−0.017, +0.003] | −0.019 [−0.037, −0.002] | +0.020 [+0.017, +0.023] |
+| B→A | 2% | 2.1% / 2.0% | 2.7% / 3.5% | 0.114 / 0.114 | +0.000 [−0.007, +0.008] | +0.014 [−0.000, +0.027] | −0.014 [−0.016, −0.012] |
+| B→A | 5% | 5.1% / 4.9% | 7.5% / 10.7% | 0.205 / 0.196 | +0.009 [+0.001, +0.017] | +0.039 [+0.026, +0.052] | −0.034 [−0.037, −0.031] |
+| B→A | 10% | 10.1% / 9.9% | 16.9% / 22.9% | 0.300 / 0.272 | +0.028 [+0.018, +0.038] | +0.034 [+0.020, +0.049] | −0.055 [−0.059, −0.051] |
+
+Three results stand out. First, the threshold selected on source validation does not preserve the budget in the target: when a 5% budget is targeted, gbm raises alarms in 2.6% of hours in the A→B direction and in 10.7% in the B→A direction; at the 10% budget the B→A rate rises to 22.9%. The unlabeled target threshold, in contrast, keeps the alarm rate within 0.3 percentage points of the budget for both models and both directions.
+
+Second, the −0.070 utility difference in the B→A direction in Table 10 arises from the budget difference. When the two models raise alarms at the same rate in the target, v2 obtains the same utility as the baseline at the 2% budget (+0.000 [−0.007, +0.008]) and increases utility by +0.009 and +0.028 and timely detection by +0.039 and +0.034 at the 5% and 10% budgets. The cost is a 0.014–0.055 drop in patient specificity: although the hourly alarm rate is the same, v2 spreads its alarms over more patients.
+
+Third, the advantage in the A→B direction grows as the budget shrinks. v2 increases utility by +0.061 at the 2% budget and by +0.024 at the 5% budget, and does not differ from the baseline at the 10% budget (−0.007 [−0.017, +0.003]); at this budget timely detection is 0.019 lower and patient specificity 0.020 higher. Because low budgets are more realistic in clinical use, where the false-alarm burden must be kept limited, the concentration of the gain at low budgets matters.
+
+When the budget is not fixed, the utility score rewards the threshold that raises more alarms. In the B→A direction, v2's own validation threshold (7.5% target alarms at the 5% budget) also obtains a higher utility than the target threshold (difference −0.053 [−0.059, −0.047]); in the A→B direction, the validation threshold, which raises fewer alarms, lowers utility (+0.058 [+0.044, +0.073]). The utility score and timely detection should therefore be read together with the realized alarm rate and patient specificity.
+
+![](img/alarm_butcesi_en.png){width="6.3in"}
+
+**Figure 5.** Utility score and timely detection as a function of the alarm rate realized in the target (mean of 5 seeds; error bars are patient-level bootstrap 95% CIs). Solid line: target threshold; dotted line: validation threshold. On each line the points correspond, from left to right, to the 2%, 5% and 10% budgets.
+
+## 4.6 Patient-Level Results
+
+Table 13 gives the patient-level bootstrap confidence intervals of the five main models (at the adapted threshold). In the A→B direction gbm_davranissiz significantly outperforms all models in AUPRC (+0.019 over gbm, +0.017 over GRU, +0.020 over GRU-D, +0.015 over logistic regression; p < 0.03 in all). In the utility score the difference is significant against gbm and GRU-D and not significant against GRU and logistic regression. In the B→A direction gbm_davranissiz significantly outperforms GRU, GRU-D and logistic regression in AUROC, AUPRC and utility, and does not differ from gbm in AUROC and AUPRC.
+
+**Table 13.** Patient-level bootstrap 95% CI (B = 1000, seed average; utility and timely detection at the adapted threshold).
 
 | Model | Dir. | AUROC | AUPRC | Utility | Timely detection |
 |:--|:--|:--|:--|:--|:--|
@@ -375,9 +404,9 @@ In the patient-level McNemar test (adapted threshold, exact binomial test per se
 
 The median windowed early-warning time is 12 hours in all GBM arms in the A→B direction; this is the upper limit of the window and indicates that in most timely detected patients the alarm was already on 12 hours before sepsis onset. In the B→A direction the median for v2 is 8.6 hours (interquartile range 2.0–12.0).
 
-The output of the cross-set overlap check is given in Table 13.
+The output of the cross-set overlap check is given in Table 14.
 
-**Table 13.** Cross-set overlap check (A→B; runs at the start of every run and stops it if there is overlap).
+**Table 14.** Cross-set overlap check (A→B; runs at the start of every run and stops it if there is overlap).
 
 | Set pair | Shared patients | Set pair | Shared patients |
 |:--|--:|:--|--:|
@@ -387,11 +416,11 @@ The output of the cross-set overlap check is given in Table 13.
 | training ∩ target test | 0 | in-source test ∩ target test | 0 |
 | validation ∩ in-source test | 0 | adaptation ∩ target test | 0 |
 
-## 4.6 Unlabeled Adaptation Results
+## 4.7 Unlabeled Adaptation Results
 
-The results of the methods tried with the unlabeled data of the target hospital are summarized in Table 14 (uncorrected data). Threshold adaptation does not change ranking quality; it ensures compliance with the alarm budget: the validation threshold uses half of the budget in the target in the A→B direction and twice the budget for the LightGBM models in the B→A direction, whereas the adapted threshold brings the alarm rate to 5% in both directions. The raw output of GRU cannot be read as a probability because it is trained with a weighted loss (target ECE 0.20–0.30); Platt scaling fitted on source validation reduces the target ECE to 0.002–0.006. LightGBM is trained without weighting and is already nearly calibrated. The failure of EM was repeated in all model families. This is consistent with the review reporting that calibration can be preserved while discrimination cannot (L. L. Guo et al., 2021).
+The results of the methods tried with the unlabeled data of the target hospital are summarized in Table 15 (uncorrected data). Threshold adaptation does not change ranking quality; it ensures compliance with the alarm budget: the validation threshold uses half of the budget in the target in the A→B direction and twice the budget for the LightGBM models in the B→A direction, whereas the adapted threshold brings the alarm rate to 5% in both directions. The raw output of GRU cannot be read as a probability because it is trained with a weighted loss (target ECE 0.20–0.30); Platt scaling fitted on source validation reduces the target ECE to 0.002–0.006. LightGBM is trained without weighting and is already nearly calibrated. The failure of EM was repeated in all model families. This is consistent with the review reporting that calibration can be preserved while discrimination cannot (L. L. Guo et al., 2021).
 
-**Table 14.** Target-test results of the unlabeled adaptation methods (5 seeds).
+**Table 15.** Target-test results of the unlabeled adaptation methods (5 seeds).
 
 | Method | Where the unlabeled data are used | Result |
 |:--|:--|:--|
@@ -405,36 +434,57 @@ In CORAL the pre-specified rule was to select the λ with the highest source val
 
 
 
-## 4.7 Web Application
+## 4.8 Web Application
 
-Our model v2 and the comparison models (gbm, GRU-D, GRU, logistic regression) were made available through a web application (FastAPI; local run instructions are in the repository README). The user selects the direction (A→B or B→A) and one or more models and uploads a patient record (.psv); the application shows the hourly risk curves of the selected models in one plot (raw risk or risk / threshold), the first alarm hour and number of alarms of each model and, if the file contains labels, how many hours before sepsis onset it warned. The target-test performance of the selected models (same source as Tables 9 and 12) is shown side by side on the same page. For each model the seed was selected by validation AUPRC only; the example patients shown come from the unlabeled adaptation set of the target hospital, not from the test set. The application is a research prototype, not a clinical decision tool.
+Our model v2 and the comparison models (gbm, GRU-D, GRU, logistic regression) were made available through a web application (FastAPI; local run instructions are in the repository README). The user selects the direction (A→B or B→A) and one or more models and uploads a patient record (.psv); the application shows the hourly risk curves of the selected models in one plot (raw risk or risk / threshold), the first alarm hour and number of alarms of each model and, if the file contains labels, how many hours before sepsis onset it warned. The target-test performance of the selected models (same source as Tables 9 and 13) is shown side by side on the same page. For each model the seed was selected by validation AUPRC only; the example patients shown come from the unlabeled adaptation set of the target hospital, not from the test set. The application is a research prototype, not a clinical decision tool.
 
 ![](img/web_AB_sepsisli.png){width="5.6in"}
 
-**Figure 5.** Web application, A→B direction, septic example patient (sepsis onset at hour 104 of a 107-hour record), risk / threshold view. All five models detect the patient in time; v2 raises the first alarm (hour 55, 49 hours before onset). (Interface in Turkish.)
+**Figure 6.** Web application, A→B direction, septic example patient (sepsis onset at hour 104 of a 107-hour record), risk / threshold view. All five models detect the patient in time; v2 raises the first alarm (hour 55, 49 hours before onset). (Interface in Turkish.)
 
 ![](img/web_BA_sepsissiz.png){width="5.6in"}
 
-**Figure 6.** Web application, B→A direction, non-septic example patient, risk / threshold view. Only logistic regression raises false alarms (6 of 37 hours), consistent with its low patient specificity in Table 12. (Interface in Turkish.)
+**Figure 7.** Web application, B→A direction, non-septic example patient, risk / threshold view. Only logistic regression raises false alarms (6 of 37 hours), consistent with its low patient specificity in Table 13. (Interface in Turkish.)
+
+## 4.9 External Validation (eICU-CRD)
+
+The data set designated for external validation is the multi-center eICU Collaborative Research Database (eICU-CRD; Pollard et al., 2018). Access to these data requires PhysioNet credentialing and a data use agreement. The credentialing application was submitted on 30 November 2026, the CITI "Data or Specimens Only Research" training was completed, and the reference approval was given on 8 December 2026; as of 18 December 2026 the application is in PhysioNet's final review. This version therefore contains no external validation results.
+
+The protocol to be applied once access is granted is fixed here, before any results are seen:
+
+-   **Models:** v2 and the strongest baseline (gbm) will be run with the weights of the web application (commit 9ad83b5), without retraining. Models trained on A and on B will be reported separately.
+
+-   **Preprocessing:** The same preprocessing steps and the same normalization parameters learned from the source training set will be used.
+
+-   **Threshold:** For gbm, the threshold selected on source validation will be used. The threshold of v2 will be selected with the same rule (the 1 − b quantile) from the scores of an unlabeled subset of eICU only; this subset will be kept separate from the reported test patients. In addition, the two models will be compared at equal alarm budgets (2%, 5%, 10%).
+
+-   **Variable mapping and unit audit:** eICU variables will be mapped to the 40 variables of PhysioNet 2019 with a mapping table; variables without a counterpart will be treated as missing, and the table will be given in the paper. The unit and scale audit will be performed with the same script as in this study (`scripts/10_birim_denetimi.py`).
+
+-   **Label:** The sepsis label will be derived from suspected infection and SOFA increase, as close as possible to the Sepsis-3-based definition of PhysioNet 2019 (Reyna et al., 2020); differences in the definition will be reported.
+
+-   **Overlap check:** That eICU and PhysioNet 2019 do not contain the same patient record will be checked with digests (MD5) of the hourly records and record similarity.
+
+-   **Reporting:** Results will be reported as they are under this subheading, even if performance drops.
 
 # 5 Discussion
 
 ## 5.1 Status of the Hypotheses
 
-**Table 15.** Status of the hypotheses.
+**Table 16.** Status of the hypotheses.
 
 | Hypothesis | Status | Evidence |
 |:--|:--|:--|
 | H1: A missingness-aware encoder improves target AUPRC over the baseline GRU | Not supported | GRU-D and maskdrop could not be distinguished from GRU on the target test (Section 4.3). |
-| H2a: Unlabeled threshold adaptation increases the share of sepsis detected at a fixed alarm budget | Supported in A→B, not in B→A | A→B: timely detection +0.073, utility +0.058. B→A: because the validation threshold alarms above the budget, adaptation lowers detection by 0.091 and raises specificity by 0.071. |
+| H2a: Unlabeled threshold adaptation increases the share of sepsis detected at a fixed alarm budget | Supported in A→B, not in B→A | A→B: timely detection +0.073, utility +0.058. B→A: because the validation threshold alarms above the budget in the target (7.5%), adaptation lowers detection by 0.091 and raises specificity by 0.071; the adapted threshold brings the alarm rate to the budget (5.1%) (Section 4.5). |
 | H2b: Unlabeled calibration reduces calibration error | Not supported | The error is reduced by Platt scaling with source labels; the unlabeled EM step degrades calibration. |
 | H3 (post hoc): Removing the measurement-behavior columns improves target performance | Supported in A→B, weak in B→A | A→B: AUPRC +0.019, utility +0.024 (CI excludes zero). B→A: AUPRC +0.002 (not significant), utility +0.009 [+0.001, +0.017]. The B→A effect shrank after unit harmonization. |
+| H4 (post hoc): At an equal alarm budget, v2 obtains a higher utility than the strongest baseline | Partly supported | A→B: supported at the 2% and 5% budgets (+0.061, +0.024), no difference at 10%. B→A: supported at the 5% and 10% budgets (+0.009, +0.028), no difference at 2%. v2 is not significantly behind at any budget (Table 12). |
 
 ## 5.2 Does Our Model v2 Outperform the Baseline?
 
-In discrimination (AUPRC), v2 significantly outperforms the strongest baseline in the A→B direction and does not in the B→A direction. The picture for the utility score is more mixed, and the reason is the alarm budget rather than the discriminative ability of the model. The threshold of the baseline selected on validation produces a different number of alarms than expected in the target hospital: 2.6% of hours in the A→B direction (half the budget) and 10.7% in the B→A direction (twice the budget). Because the utility score rewards a correct alarm by up to +1 while penalizing a false alarm by only −0.05, a threshold that raises more alarms obtains a higher utility. The baseline's advantage in the B→A direction therefore comes not from discriminative ability but from an alarm rate that drifts by itself in the target and cannot be known in advance; its cost is a drop in patient specificity to 0.746 and 1.5 false alarms per 24 hours in non-septic patients. The threshold adaptation of v2, in contrast, keeps the alarm rate at 5% in both directions. When compared at the same alarm budget (v2 vs v2 − behavior removal), removing the measurement-behavior columns increases utility and timely detection in the B→A direction as well.
+In the initial comparison (Table 10), v2 significantly outperformed the strongest baseline in AUPRC, utility score and timely detection in the A→B direction; in the B→A direction it could not be distinguished in AUPRC and fell behind in utility. The equal alarm-budget analysis (Section 4.5) shows that most of this directional difference comes from the threshold rather than the model. The baseline's threshold selected on validation produces alarms in about half the budget (2.6%) in the A→B direction and twice the budget (10.7%) in the B→A direction. Because the utility score rewards a correct alarm by up to +1 while penalizing a false alarm by only −0.05, a threshold that raises more alarms obtains a higher utility. When both models raise alarms at the same rate in the target, v2 does not fall significantly behind in utility at any budget; it is significantly ahead in four of the six direction–budget comparisons and on par in the other two. The cost is a 0.014–0.055 drop in patient specificity in the B→A direction.
 
-The contribution of this study is therefore not a new model that outperforms the baseline in both directions. The contribution consists of two findings: (1) showing that the differences separating the two hospitals are largely measurement habits rather than unit errors, and (2) showing that features encoding these habits do not transfer across hospitals, but that this effect is direction-dependent. It is also shown that a fixed threshold cannot preserve the alarm budget in the target hospital and that the utility score on its own can reward this; the utility score should therefore be reported together with patient specificity and the number of false alarms.
+The contribution of this study is therefore not a new model that outperforms the baseline under every condition, but a finding and its practical counterpart. The finding is that the differences separating the two hospitals are largely measurement habits rather than unit errors, and that features encoding these habits do not transfer across hospitals. v2 turns this finding into practice in two steps: it removes the columns that encode measurement habits, and it brings the target alarm rate to the budget using target data that need no labels. The second step is related to the same problem: in a hospital with different measurement habits and patient mix, the score distribution shifts, so a fixed threshold selected in the source cannot preserve the budget in the target. It is also shown that the utility score can be misleading when compared at different alarm rates; the utility score should therefore be reported together with the realized alarm rate, patient specificity and the number of false alarms, and preferably at an equal budget.
 
 The finding is consistent with the observation of Lipton et al. (2016) that missingness patterns carry a strong signal within the same data, and with the observation in the challenge report that algorithms learning hospital-specific data-collection habits performed poorly in another hospital (Reyna et al., 2020). In line with reviews in the literature (dos Santos Silva et al., 2025; L. L. Guo et al., 2022; Rockenschaub et al., 2023), none of the general-purpose adaptation methods tried provided a consistent gain in both directions.
 
@@ -442,7 +492,9 @@ The finding is consistent with the observation of Lipton et al. (2016) that miss
 
 -   **The test set was seen during development.** The measurement-behavior finding and the components of v2 were emphasized after the test results had been seen (Section 3.9). Target-test estimates may be optimistic.
 
--   **There are only two hospitals.** The finding is direction-dependent and shrank in the B→A direction after unit harmonization. Its validation requires an independent data source.
+-   **There are only two hospitals.** The finding is direction-dependent and shrank in the B→A direction after unit harmonization. Its validation requires an independent data source; external validation on eICU-CRD is not included in this version because access approval is pending (Section 4.9).
+
+-   **The equal alarm-budget analysis was performed after the test lock.** The analysis re-evaluates saved scores without changing any model, feature or threshold rule; however, because it was added after the test results were known, it is a post hoc analysis. In addition, because v2 spreads its alarms over more patients at the same hourly budget, patient specificity is 0.014–0.055 lower in the B→A direction.
 
 -   **Unit harmonization was rerun only for the main models.** The other arms are reported on uncorrected data; since the change in the main models was at most 0.010 AUROC, their results are not expected to change.
 
@@ -460,15 +512,15 @@ The finding is consistent with the observation of Lipton et al. (2016) that miss
 
 # 6 Conclusions and Future Work
 
-In this study a leakage-free evaluation protocol for sepsis early warning under cross-hospital distribution shift was established on the PhysioNet/CinC 2019 A and B sets, the differences separating the two hospitals were audited, and 13 models and adaptation arms were compared under this protocol. A genuine unit mix-up in calcium and recording-resolution differences in several variables were found and corrected; after correction, the remaining separation was shown to come from measurement frequency. The correction did not change the main results. The first version of our model (GRU-D) did not deliver the expected gain in the target hospital. The second version (v2) increased the target AUPRC by +0.019 and the utility score by +0.121 over the strongest baseline in the A→B direction; in the B→A direction it could not be distinguished in AUPRC and fell behind in utility because the baseline raised twice the budgeted number of alarms in the target.
+In this study a leakage-free evaluation protocol for sepsis early warning under cross-hospital distribution shift was established on the PhysioNet/CinC 2019 A and B sets, and the source of the differences separating the two hospitals was audited. A genuine unit mix-up in calcium and recording-resolution differences in several variables were found and corrected; after correction, the remaining separation was shown to come from measurement habits. The correction did not change the main results. The first version of our model (GRU-D) did not deliver the expected gain in the target hospital. The second version (v2), the practical counterpart of the finding, increased the target AUPRC by +0.019 and the utility score by +0.121 over the strongest baseline in the A→B direction. The equal alarm-budget analysis showed that the negative utility difference in the B→A direction arises because the baseline raises twice the budgeted number of alarms in the target: at the same budget, v2 did not fall significantly behind under any condition and was ahead in four of six. The findings are limited to two hospitals and should be validated on an independent data source.
 
 The following work is planned:
 
-1.  **Third data source:** Testing the measurement-behavior finding on eICU-CRD and MIMIC-IV with the settings frozen in this study. The PhysioNet credentialing application and CITI training were completed on 30 November 2026; access approval is pending.
+1.  **Third data source:** Testing the measurement-behavior finding on eICU-CRD and MIMIC-IV with the settings frozen in this study. The PhysioNet credentialing application and CITI training were completed on 30 November 2026 and the reference approval was received on 8 December 2026; the application is in final review. The protocol to be applied is fixed in Section 4.9.
 
 2.  **Representation independent of measurement habits:** Instead of removing the measurement-behavior columns entirely, developing a representation that strips out their hospital-specific part.
 
-3.  **Alarm-budget-aware evaluation:** Reporting the utility score at different alarm budgets (e.g. 2%, 5%, 10%) and examining the patient-level early-warning time with wider windows.
+3.  **Patient-level alarm distribution:** Reducing the specificity loss caused by v2 spreading its alarms over more patients at the same hourly budget, e.g. with a per-patient alarm limit, and examining the early-warning time with wider windows.
 
 Code, experiment scripts and summary results: https://github.com/bahatrk/sepsis-early-warning-hospital-shift
 
@@ -550,6 +602,8 @@ Moor, M., Bennett, N., Plečko, D., Horn, M., Rieck, B., Meinshausen, N.,
 \... & Borgwardt, K. (2023). Predicting sepsis using deep learning
 across international sites: A retrospective development and validation
 study. *eClinicalMedicine, 62*, 102124.
+
+Pollard, T. J., Johnson, A. E. W., Raffa, J. D., Celi, L. A., Mark, R. G., & Badawi, O. (2018). The eICU Collaborative Research Database, a freely available multi-center database for critical care research. *Scientific Data, 5*, 180178.
 
 Pou-Prom, C., Yang, Z., Sidhaye, M., & Dai, D. (2019, September).
 Development of an early warning system for sepsis. In *2019 Computing in

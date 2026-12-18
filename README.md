@@ -25,11 +25,11 @@ dondurulmuş, sızıntısız bölme; 13 model/kol × 5 tohum; eğitim − doğru
 │   ├── models/              #   lr, gru, grud, gbm (LightGBM), sk_baselines
 │   ├── evaluation/          #   metrikler, raporlar, kalibrasyon, hasta.py (fayda skoru, erken uyarı, bootstrap)
 │   └── api/                 #   FastAPI web uygulaması (çoklu model karşılaştırma)
-├── scripts/                 # 00–13: bölme, ön işleme, eğitim, tohumlar, taramalar, denetim, hasta düzeyi, ablasyon, web paketi
-├── notebooks/               # Sepsis_Colab_v2.ipynb (bölümler 1–28)
-├── tests/                   # pytest (62 test; gerçek veri gerekmez)
+├── scripts/                 # 00–14: bölme, ön işleme, eğitim, tohumlar, taramalar, denetim, hasta düzeyi, ablasyon, web paketi, alarm bütçesi
+├── notebooks/               # Sepsis_Colab_v2.ipynb (bölümler 1–29)
+├── tests/                   # pytest (63 test; gerçek veri gerekmez)
 ├── splits/bolme.csv         # dondurulmuş hasta bölmesi
-├── ozet_sonuclar/           # özet tablolar: ana sonuçlar, birim denetimi, ablasyon, hasta düzeyi
+├── ozet_sonuclar/           # özet tablolar: ana sonuçlar, birim denetimi, ablasyon, hasta düzeyi, alarm bütçesi
 ├── artifacts_web/           # web uygulaması için paketlenmiş modeller (A_B, B_A)
 └── docs/                    # test kilidi, makale kaynakları
 ```
@@ -115,6 +115,7 @@ Diğer araçlar:
 - `scripts/11_hasta_duzeyi.py`: fayda skoru, zamanında yakalama, erken uyarı süresi, hasta gruplu bootstrap %95 GA, McNemar (kayıtlı skorlardan).
 - `scripts/12_ablasyon.py`: v2 ve bileşenlerinin tek tek kapatıldığı kollar, en güçlü temel yöntemle eşleştirilmiş karşılaştırma.
 - `scripts/13_web_modeli.py`: web uygulaması için model paketi (tohum yalnızca doğrulama AUPRC'sine göre).
+- `scripts/14_alarm_butcesi.py`: v2 ile gbm'in eşit alarm bütçesinde (%2, %5, %10) karşılaştırılması; hedef eşiği (etiketsiz adaptasyon) ve doğrulama eşiği (kayıtlı skorlardan, yeniden eğitim yok).
 - Colab: `Sepsis_Colab_v2.ipynb` (bölümler 1–28; GPU yalnızca GRU ailesi için gerekir).
 
 ## Sızıntı ve aşırı öğrenme kontrolleri
@@ -148,6 +149,21 @@ v2 uyarlanmış eşikte, diğerleri doğrulama eşiğinde (%5 alarm bütçesi). 
 (rastgele modelin AUPRC'si). Eğitim/doğrulama/kaynak içi test değerleri, eşleştirilmiş farklar ve güven aralıkları:
 [ozet_uyum_tam.md](ozet_sonuclar/ozet_uyum_tam.md), [ablasyon/ozet.md](ozet_sonuclar/ablasyon/ozet.md),
 [hasta_duzeyi/ozet.md](ozet_sonuclar/hasta_duzeyi/ozet.md), [birim_denetimi/BULGULAR.md](ozet_sonuclar/birim_denetimi/BULGULAR.md).
+
+### Eşit alarm bütçesinde v2 − gbm (hedef test; hasta gruplu bootstrap %95 GA)
+
+| Yön | Bütçe | Hedefte alarm (v2 / gbm) | Fayda farkı | Zamanında yakalama farkı | Hasta özgüllüğü farkı |
+|---|---|---|---|---|---|
+| A→B | %2 | %2,3 / %2,0 | **+0,061** [+0,045, +0,077] | +0,063 [+0,047, +0,081] | −0,001 [−0,002, +0,000] |
+| A→B | %5 | %4,9 / %4,8 | **+0,024** [+0,013, +0,035] | +0,019 [+0,008, +0,031] | +0,001 [−0,001, +0,002] |
+| A→B | %10 | %9,7 / %9,7 | −0,007 [−0,017, +0,003] | −0,019 [−0,037, −0,002] | +0,020 [+0,017, +0,023] |
+| B→A | %2 | %2,1 / %2,0 | +0,000 [−0,007, +0,008] | +0,014 [−0,000, +0,027] | −0,014 [−0,016, −0,012] |
+| B→A | %5 | %5,1 / %4,9 | **+0,009** [+0,001, +0,017] | +0,039 [+0,026, +0,052] | −0,034 [−0,037, −0,031] |
+| B→A | %10 | %10,1 / %9,9 | **+0,028** [+0,018, +0,038] | +0,034 [+0,020, +0,049] | −0,055 [−0,059, −0,051] |
+
+Yukarıdaki tabloda B→A'da gbm'in faydası yüksek görünür, çünkü doğrulama eşiği hedefte saatlerin %10,7'sinde alarm verir (v2: %5,1).
+İki model hedefte aynı oranda alarm verdiğinde v2 hiçbir bütçede anlamlı biçimde geride değildir. Kilitten sonra eklenmiş (post hoc)
+bir analizdir; ayrıntı: [alarm_butcesi/ozet.md](ozet_sonuclar/alarm_butcesi/ozet.md), `docs/test_kilidi.md`.
 
 ## Veri
 

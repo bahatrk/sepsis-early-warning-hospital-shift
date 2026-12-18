@@ -1,0 +1,3 @@
+# Model ve örnek dosyaları bayt bayt korunur: Windows'ta satır sonu çevrimi (CRLF) LightGBM model.txt dosyalarındaki
+# tree_sizes uzunluklarını bozar ("Model format error, expect a tree here").
+artifacts_web/** -text
