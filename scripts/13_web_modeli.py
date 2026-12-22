@@ -6,6 +6,7 @@ Modeller (hepsi birim uyumlu veriyle eğitilmiş koşulardan; results_uyum / art
   grud  GRU-D, doğrulama eşiği                                  (kendi model v1)
   gru   nedensel GRU, doğrulama eşiği                           (derin öğrenme temel modeli)
   lr    lojistik regresyon, doğrulama eşiği                     (klasik temel model)
+  gbm_iw, rf, et, mlp, gru_coral, gru_ozelliksiz, gru_maskdrop, grud_decaysiz   (diğer karşılaştırma modelleri, doğrulama eşiği)
 Her model için tohum YALNIZCA doğrulama AUPRC'sine göre seçilir. Karşılaştırma tablosundaki hedef test metrikleri 5 tohumun
 ortalamasıdır (sonuc.json) ve varsa hasta düzeyi özetinden (results/hasta_duzeyi/ozet.json) alınır; seçimde kullanılmaz.
 Ön işleme parametreleri 02_preprocess.py ile aynı fonksiyonla yalnızca eğitim hastalarından yeniden hesaplanır.
@@ -30,6 +31,19 @@ MODELLER = {   # ad: (kayıtlı model adı, tür, eşik, davranış öznitelikle
              "Eksiklik farkındalıklı nedensel GRU-D; eşik kaynak doğrulamasından."),
     "gru":  ("gru", "gru", "dogrulama", None, "GRU (temel)", "Nedensel GRU, 108 öznitelik; eşik kaynak doğrulamasından."),
     "lr":   ("lr", "sk", "dogrulama", True, "Lojistik regresyon (temel)", "Lojistik regresyon, 278 öznitelik; eşik kaynak doğrulamasından."),
+    "gbm_iw": ("gbm_davranissiz_iw", "lgbm", "dogrulama", False, "gbm, önem ağırlıklı",
+               "Ölçüm davranışı sütunları çıkarılmış LightGBM + önem ağırlıklandırma (hedefin etiketsiz verisiyle alan sınıflayıcısı); eşik kaynak doğrulamasından."),
+    "rf":   ("rf", "sk", "dogrulama", True, "Rastgele orman (temel)", "Random forest, 278 öznitelik; eşik kaynak doğrulamasından."),
+    "et":   ("et", "sk", "dogrulama", True, "Extra Trees (temel)", "Extremely randomized trees, 278 öznitelik; eşik kaynak doğrulamasından."),
+    "mlp":  ("mlp", "sk", "dogrulama", True, "MLP (temel)", "Çok katmanlı algılayıcı, 278 öznitelik; eşik kaynak doğrulamasından."),
+    "gru_coral": ("gru_coral", "gru", "dogrulama", None, "GRU + Deep CORAL",
+                  "Nedensel GRU + hedefin etiketsiz verisiyle gizli temsil hizalama (Deep CORAL); eşik kaynak doğrulamasından."),
+    "gru_ozelliksiz": ("gru_ozelliksiz", "gru", "dogrulama", None, "GRU, eksiklik sütunsuz",
+                       "Nedensel GRU, yalnızca 40 değer sütunu (gözlendi ve son ölçüm süresi sütunları çıkarılmış); eşik kaynak doğrulamasından."),
+    "gru_maskdrop": ("gru_maskdrop", "gru", "dogrulama", None, "GRU, maske bırakma",
+                     "Nedensel GRU, eğitimde eksiklik göstergeleri hasta bazında %50 olasılıkla sıfırlanır; eşik kaynak doğrulamasından."),
+    "grud_decaysiz": ("grud_decaysiz", "grud", "dogrulama", None, "GRU-D, çürümesiz",
+                      "GRU-D, girdi ve gizli durum çürümesi kapalı; eşik kaynak doğrulamasından."),
 }
 UZANTI = {"lgbm": ".txt", "sk": ".joblib", "gru": ".pt", "grud": ".pt"}
 
@@ -78,7 +92,7 @@ for yon in args.yonler:
                 for k, ad2 in (("fayda", "fayda"), ("hasta_duyarlilik", "zamaninda_yakalama"), ("hasta_ozgulluk", "hasta_ozgullugu"),
                                ("yanlis_alarm_24s", "yanlis_alarm_24s")):
                     met[ad2] = ort([r[k] for r in rs])
-        meta = {"ad": ad, "kayitli_model": kayit, "tur": tur, "davranis": davranis, "baslik": baslik,
+        meta = {"ad": ad, "kayitli_model": kayit, "tur": tur, "davranis": davranis, "baslik": baslik, "curume": kayit != "grud_decaysiz",
                 "aciklama": f"{aciklama} Hastane {kaynak} verisiyle eğitildi, hastane {hedef}'de sınandı. Tohum {tohum} (doğrulama AUPRC'sine göre).",
                 "yon": yon, "tohum": tohum, "esik": float(esik), "esik_turu": esik_turu, "esik_dogrulama": float(j["esik"]),
                 "en_iyi_tur": int(j["en_iyi_epoch"]) if tur == "lgbm" else None, "dogrulama_AUPRC": j["dogrulama"]["AUPRC"],

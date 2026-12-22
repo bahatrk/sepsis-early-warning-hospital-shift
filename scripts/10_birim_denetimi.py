@@ -12,6 +12,9 @@ Sepsis etiketi okunmaz (SepsisLabel sütunu yüklenmez).
   histogramlar_*.png       iki hastanenin dağılımları üst üste
   alan_siniflayici.md      hastane ayrımı: tüm değişkenler, değişken grupları, tek değişken, bir-değişken-çıkar
 Kullanım:  python scripts/10_birim_denetimi.py [--max-hasta 4000] [--uyum]
+           python scripts/10_birim_denetimi.py --uyum --dis <psv klasörü> --dis-ad eICU --kaynak A   (dış veri: kaynak hastane ile karşılaştırma)
+  --dis  : ikinci grup olarak B yerine bir dış veri setinin PhysioNet biçimindeki .psv dosyaları (örn. 15_eicu_hazirla.py çıktısı)
+           kullanılır; birinci grup --kaynak hastanenin test dışı hastalarıdır. Çıktı: results/birim_denetimi_<dis-ad>_<kaynak>/
   --uyum : ham kayıtlara önce sepsis.data.uyum.uyumla uygulanır; çıktılar results/birim_denetimi_uyumlu/ altına yazılır
            (düzeltmeden sonra alan ayrımının ne kadar düştüğünü görmek için; aynı hastalar, aynı tohum).
 """
@@ -32,9 +35,12 @@ CARPANLAR = [("mg/dL <-> mmol/L (Ca)", 4.008), ("yüzde <-> kesir", 100.0), ("mg
 
 ap = argparse.ArgumentParser(); ap.add_argument("--max-hasta", type=int, default=4000); ap.add_argument("--tohum", type=int, default=0)
 ap.add_argument("--uyum", action="store_true")
+ap.add_argument("--dis", default=None); ap.add_argument("--dis-ad", default="dis"); ap.add_argument("--kaynak", default="A", choices=["A", "B"])
 args = ap.parse_args()
 cfg = load_config(); files = find_patient_files(cfg["paths"]["raw_dir"])
-out = os.path.join(cfg["paths"]["results_dir"], "birim_denetimi_uyumlu" if args.uyum else "birim_denetimi"); os.makedirs(out, exist_ok=True)
+alt = f"birim_denetimi_{args.dis_ad}_{args.kaynak}" if args.dis else ("birim_denetimi_uyumlu" if args.uyum else "birim_denetimi")
+out = os.path.join(cfg["paths"]["results_dir"], alt); os.makedirs(out, exist_ok=True)
+AD1, AD2 = (args.kaynak, args.dis_ad) if args.dis else ("A", "B")          # rapordaki grup adları (içeride "A" / "B")
 
 # ---- test kilidi: hiçbir yönde test kümesinde olmayan hastalar ----
 sp = pd.read_csv(cfg["paths"]["split_csv"])
@@ -47,7 +53,12 @@ test_ids = set(sp[sp.kume.isin(["kaynak_ici_test", "hedef_test"])].hasta_id)
 assert not (set(secA) | set(secB)) & test_ids, "test hastası denetime girdi"
 rng = np.random.default_rng(args.tohum)
 secA = list(rng.permutation(secA)[: args.max_hasta]); secB = list(rng.permutation(secB)[: args.max_hasta])
-print(f"Denetim hastaları: A {len(secA)}, B {len(secB)} (hiçbiri test kümesinde değil)")
+if args.dis:                                                              # 1. grup: kaynak hastane; 2. grup: dış veri
+    import glob as _g
+    secA = secA if args.kaynak == "A" else secB
+    dis_dosya = sorted(_g.glob(os.path.join(args.dis, "*.psv"))); dis_dosya = list(rng.permutation(dis_dosya)[: args.max_hasta])
+    files.update({f"D_{os.path.basename(f)[:-4]}": f for f in dis_dosya}); secB = [f"D_{os.path.basename(f)[:-4]}" for f in dis_dosya]
+print(f"Denetim hastaları: {AD1} {len(secA)}, {AD2} {len(secB)} (hiçbiri test kümesinde değil)")
 
 cols = MEASURED + STATIK + BINARY
 def oku(ids, hastane):
@@ -92,20 +103,21 @@ for c in MEASURED + STATIK + BINARY:
     if r.get("p5_p95_ortusme", 1) < 0.25: r["supheler"].append(f"p5–p95 aralıkları az örtüşüyor ({r['p5_p95_ortusme']:.2f})")
     for hh in ("A", "B"):   # aynı hastane içinde iki ayrı ölçek (karışık birim) şüphesi: p99/p1 oranı çok büyük ve medyandan uzak bir küme
         if r.get(f"{hh}_p1", 0) > 0 and r.get(f"{hh}_p99", 0) / r[f"{hh}_p1"] > 50 and c not in ("TroponinI", "Bilirubin_direct", "Bilirubin_total", "AST", "Alkalinephos", "Lactate", "Creatinine", "WBC", "Platelets", "Glucose", "Fibrinogen", "HospAdmTime", "ICULOS", "EtCO2", "PTT"):
-            r["supheler"].append(f"{hh} içinde çok geniş yayılım (p99/p1 = {r[f'{hh}_p99'] / r[f'{hh}_p1']:.0f}) — karışık birim olabilir")
+            r["supheler"].append(f"{dict(A=AD1, B=AD2)[hh]} içinde çok geniş yayılım (p99/p1 = {r[f'{hh}_p99'] / r[f'{hh}_p1']:.0f}) — karışık birim olabilir")
     if abs(r.get("A_olcum_orani", 0) - r.get("B_olcum_orani", 0)) > 0.5 * max(r.get("A_olcum_orani", 0), r.get("B_olcum_orani", 0), 1e-9):
-        r["supheler"].append(f"ölçüm oranı çok farklı (A {r['A_olcum_orani']:.3f}, B {r['B_olcum_orani']:.3f})")
+        r["supheler"].append(f"ölçüm oranı çok farklı ({AD1} {r['A_olcum_orani']:.3f}, {AD2} {r['B_olcum_orani']:.3f})")
     satir.append(r)
 T = pd.DataFrame(satir); T["supheler"] = T["supheler"].map(lambda s: "; ".join(s))
 T.to_csv(os.path.join(out, "istatistik.csv"), index=False)
 
 f3 = lambda v: "—" if pd.isna(v) else (f"{v:.3g}")
-md = ["# Birim / ölçek denetimi" + (" (uyumlaştırılmış veri)" if args.uyum else ""), "", f"Hastalar: A {len(secA)}, B {len(secB)} — hiçbiri herhangi bir yönde test kümesinde değil; etiket okunmadı.", "",
+md = ["# Birim / ölçek denetimi" + (" (uyumlaştırılmış veri)" if args.uyum else "") + (f": {AD1} ile {AD2}" if args.dis else ""), "",
+      f"Hastalar: {AD1} {len(secA)}, {AD2} {len(secB)} — PhysioNet hastalarının hiçbiri herhangi bir yönde test kümesinde değil; etiket okunmadı.", "",
       "## Şüpheli değişkenler", ""]
 sup = T[T.supheler != ""]
 md += [f"- **{r.degisken}**: {r.supheler}" for r in sup.itertuples()] or ["- (yok)"]
 md += ["", "## Tüm değişkenler", "",
-       "| Değişken | A ölçüm oranı | B ölçüm oranı | A p1 / medyan / p99 | B p1 / medyan / p99 | Medyan oranı B/A | A ondalık | B ondalık | A tam sayı oranı | B tam sayı oranı |",
+       f"| Değişken | {AD1} ölçüm oranı | {AD2} ölçüm oranı | {AD1} p1 / medyan / p99 | {AD2} p1 / medyan / p99 | Medyan oranı {AD2}/{AD1} | {AD1} ondalık | {AD2} ondalık | {AD1} tam sayı oranı | {AD2} tam sayı oranı |",
        "|---|---|---|---|---|---|---|---|---|---|"]
 for r in T.itertuples():
     g = lambda a: getattr(r, a, np.nan)
@@ -122,7 +134,7 @@ for parca, grup in enumerate([degs[i:i + 20] for i in range(0, len(degs), 20)]):
         if a.empty and b.empty: ax.set_visible(False); continue
         lo, hi = np.nanpercentile(np.r_[a, b], [0.5, 99.5])
         bins = np.linspace(lo, hi if hi > lo else lo + 1, 60)
-        ax.hist(a, bins=bins, density=True, alpha=0.5, label="A"); ax.hist(b, bins=bins, density=True, alpha=0.5, label="B")
+        ax.hist(a, bins=bins, density=True, alpha=0.5, label=AD1); ax.hist(b, bins=bins, density=True, alpha=0.5, label=AD2)
         ax.set_title(c); ax.legend(fontsize=8)
     for ax in axs[len(grup):]: ax.set_visible(False)
     plt.tight_layout(); plt.savefig(os.path.join(out, f"histogramlar_{parca + 1}.png"), dpi=90); plt.close(fig)
@@ -162,7 +174,7 @@ olc = {c: np.flatnonzero(D[c].notna().to_numpy()) for c in MEASURED}
 tek_gozlenen = {c: alan_auc([c], olc[c]) for c in MEASURED}
 tek_gozlenen.update({c: tek[c] for c in STATIK + BINARY})
 cikar = {c: alan_auc([x for x in hepsi if x != c]) for c in hepsi}
-md2 = ["# Alan sınıflayıcısı: A ile B'yi ayıran değişkenler", "",
+md2 = [f"# Alan sınıflayıcısı: {AD1} ile {AD2}'yi ayıran değişkenler", "",
        "Girdi: her saatte son gözlenen ham değerler (eksik = NaN, LightGBM eksikliği kendisi ele alır) + Age, HospAdmTime, ICULOS, Gender, Unit1, Unit2. "
        "3 katlı, hasta gruplu çapraz doğrulama; AUROC 0,5 = ayırt edemiyor, 1,0 = tamamen ayırıyor.", "",
        "| Değişken kümesi | Alan AUROC |", "|---|---|"] + [f"| {k} | {v:.3f} |" for k, v in sonuc.items()] + [

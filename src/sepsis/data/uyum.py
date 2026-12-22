@@ -41,6 +41,8 @@ CIKARILAN = ["TroponinI"]
 def uyumla(df: pd.DataFrame) -> pd.DataFrame:
     """Ham hasta kaydını (saat x değişken) uyumlaştırır; yalnızca var olan sütunlara dokunur, yeni sütun eklemez."""
     d = df.copy()
+    sayisal = [c for c in d.columns if c != "SepsisLabel" and pd.api.types.is_integer_dtype(d[c])]
+    if sayisal: d[sayisal] = d[sayisal].astype(float)                                       # tümü tam sayı okunan sütunlar (değer değişmez)
     if "Calcium" in d: d.loc[d["Calcium"] < 2.5, "Calcium"] = np.nan                       # iyonize Ca (mmol/L)
     if "FiO2" in d:
         f = d["FiO2"]; d.loc[(f > 1.0) & (f <= 100.0) & (f >= 21.0), "FiO2"] = f / 100.0       # yüzde girilmiş kesir

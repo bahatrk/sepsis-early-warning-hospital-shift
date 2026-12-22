@@ -14,7 +14,7 @@ import pandas as pd
 from sepsis.data.preprocess import load_params, transform, BINARY
 from sepsis.data.uyum import uyumla
 
-SIRA = ["v2", "gbm", "grud", "gru", "lr"]          # arayüzde gösterim sırası
+SIRA = ["v2", "gbm", "gbm_iw", "rf", "et", "mlp", "lr", "grud", "grud_decaysiz", "gru", "gru_coral", "gru_ozelliksiz", "gru_maskdrop"]   # arayüzde gösterim sırası
 
 
 def lgbm_yukle(yol: str):
@@ -45,7 +45,8 @@ class WebModel:
             if self.tur == "gru":
                 self.m = CausalGRU(ck["n_features"], H["hidden"], H["layers"], H["dropout"])
             else:
-                self.m = GRUD(grud_indices(names), H["hidden"], H["dropout"])
+                dec = bool(self.meta.get("curume", True))           # grud_decaysiz: çürüme kapalı
+                self.m = GRUD(ck.get("idx") or grud_indices(names), H["hidden"], H["dropout"], decay_x=dec, decay_h=dec)
             self.m.load_state_dict(ck["state_dict"]); self.m.eval()
             self.keep = ck.get("keep") or list(range(len(names)))
         else:

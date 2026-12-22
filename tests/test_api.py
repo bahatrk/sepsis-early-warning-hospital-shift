@@ -32,6 +32,9 @@ def _paket(raw_dir, kok: Path):
     for ad, m in (("gru", CausalGRU(len(names), **H)), ("grud", GRUD(grud_indices(names), H["hidden"], H["dropout"]))):
         (d / ad).mkdir(); torch.save({"state_dict": m.state_dict(), "n_features": len(names), "keep": list(range(len(names))), "cfg": H}, d / ad / "model.pt")
         json.dump({"ad": ad, "tur": ad, "esik": 0.5}, open(d / ad / "meta.json", "w"))
+    m = GRUD(grud_indices(names), H["hidden"], H["dropout"], decay_x=False, decay_h=False); (d / "grud_decaysiz").mkdir()
+    torch.save({"state_dict": m.state_dict(), "n_features": len(names), "keep": list(range(len(names))), "cfg": H}, d / "grud_decaysiz" / "model.pt")
+    json.dump({"ad": "grud_decaysiz", "tur": "grud", "curume": False, "esik": 0.5}, open(d / "grud_decaysiz" / "meta.json", "w"))
     shutil.copy(files[0], d / "ornek_sepsissiz_test.psv")
     return files
 
@@ -49,16 +52,16 @@ def istemci(raw_dir, tmp_path, monkeypatch):
 def test_saglik_modeller_ve_ana_sayfa(istemci):
     c, _ = istemci
     assert c.get("/").status_code == 200
-    assert set(c.get("/saglik").json()["yonler"]["A_B"]) == {"v2", "gbm", "lr", "gru", "grud"}
+    assert set(c.get("/saglik").json()["yonler"]["A_B"]) == {"v2", "gbm", "lr", "gru", "grud", "grud_decaysiz"}
     ms = c.get("/modeller").json()["A_B"]
-    assert [m["ad"] for m in ms["modeller"]] == ["v2", "gbm", "grud", "gru", "lr"] and ms["ornekler"] == ["ornek_sepsissiz_test.psv"]
+    assert [m["ad"] for m in ms["modeller"]] == ["v2", "gbm", "lr", "grud", "grud_decaysiz", "gru"] and ms["ornekler"] == ["ornek_sepsissiz_test.psv"]
 
 
 def test_cok_modelli_tahmin(istemci):
     c, files = istemci
-    r = c.post("/tahmin", data={"yon": "A_B", "modeller": "v2,gbm,lr,gru,grud"}, files={"dosya": ("p.psv", open(files[0], "rb").read())}).json()
+    r = c.post("/tahmin", data={"yon": "A_B", "modeller": "v2,gbm,lr,gru,grud,grud_decaysiz"}, files={"dosya": ("p.psv", open(files[0], "rb").read())}).json()
     n = len(read_patient(files[0]))
-    assert len(r["saat"]) == n and len(r["sonuclar"]) == 5 and len(r["etiket"]) == n
+    assert len(r["saat"]) == n and len(r["sonuclar"]) == 6 and len(r["etiket"]) == n
     for s in r["sonuclar"]:
         assert len(s["risk"]) == n and all(0 <= v <= 1 for v in s["risk"]) and s["alarm_saat_sayisi"] == sum(s["alarm"])
 
