@@ -68,7 +68,7 @@ değişmedi.
 
 **Tam eICU-CRD testi (24–25 Aralık 2026).** Colab Bölüm 32, commit ef30159'daki kodla ve kod, model ya da eşik kuralı değiştirilmeden bir
 kez çalıştırıldı (sonuçlar: `ozet_sonuclar/eicu_tam/`). Eşit bütçe karşılaştırması (%2, %5, %10) bu kodda önceden tanımlıydı. Çakışma
-kontrolü 2 PhysioNet kaydı ile 2 eICU yatışının hayati bulgu dizisini birebir aynı buldu. Bu çiftlerin incelenmesi ve çakışan yatışlar
+kontrolünün bulgusu (boş hayati bulgu dizilerinin eşleşmesi ve B'deki 2 kaydın 2 eICU yatışıyla birer pencere paylaşması) ve bu çiftlerin incelenmesi ve çakışan yatışlar
 çıkarılarak nokta metriklerinin yeniden hesaplanması (`scripts/17_eicu_cakisma_incele.py`) sonuç görüldükten sonra eklendi; model,
 eşik kuralı ya da kod seçimi için kullanılmadı.
 
