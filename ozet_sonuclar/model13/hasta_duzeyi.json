@@ -1,0 +1,4293 @@
+{
+ "ayarlar": {
+  "modeller": [
+   "gbm",
+   "gbm_davranissiz",
+   "gbm_davranissiz_iw",
+   "rf",
+   "et",
+   "mlp",
+   "lr",
+   "gru",
+   "gru_ozelliksiz",
+   "gru_maskdrop",
+   "gru_coral",
+   "grud",
+   "grud_decaysiz"
+  ],
+  "karsilastir": [
+   "gbm_davranissiz:gbm"
+  ],
+  "yonler": [
+   "A->B",
+   "B->A"
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "B": 1000,
+  "alarm": 0.05,
+  "tohum": 0,
+  "pencere": 12.0
+ },
+ "yonler": {
+  "A->B": {
+   "hasta_sayisi": 14000,
+   "septik_hasta": 799,
+   "tohum_metrikleri": {
+    "gbm|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.26533166458072593,
+      "hasta_ozgulluk": 0.9893947428225135,
+      "yanlis_alarm_24s": 0.2920375865479723,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.13950309415703946,
+      "hasta_duyarlilik_herhangi": 0.2853566958698373,
+      "erken_uyari_medyan_herhangi": 35.5,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 94.5
+     },
+     {
+      "hasta_duyarlilik": 0.27033792240300375,
+      "hasta_ozgulluk": 0.9905310203772442,
+      "yanlis_alarm_24s": 0.293026706231454,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.14470268043405857,
+      "hasta_duyarlilik_herhangi": 0.2878598247809762,
+      "erken_uyari_medyan_herhangi": 33.5,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 94.5
+     },
+     {
+      "hasta_duyarlilik": 0.2503128911138924,
+      "hasta_ozgulluk": 0.9896219983334595,
+      "yanlis_alarm_24s": 0.2836795252225519,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.12590326595726034,
+      "hasta_duyarlilik_herhangi": 0.2816020025031289,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 95.0
+     },
+     {
+      "hasta_duyarlilik": 0.23028785982478098,
+      "hasta_ozgulluk": 0.9898492538444057,
+      "yanlis_alarm_24s": 0.28615232443125616,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.11709543677576568,
+      "hasta_duyarlilik_herhangi": 0.2553191489361702,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 92.0
+     },
+     {
+      "hasta_duyarlilik": 0.21777221526908636,
+      "hasta_ozgulluk": 0.988712976289675,
+      "yanlis_alarm_24s": 0.27997032640949554,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.10842653787493649,
+      "hasta_duyarlilik_herhangi": 0.24030037546933666,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 91.25
+     }
+    ],
+    "gbm|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.360450563204005,
+      "hasta_ozgulluk": 0.9722748276645709,
+      "yanlis_alarm_24s": 0.4662215628090999,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.75,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22459854846343993,
+      "hasta_duyarlilik_herhangi": 0.3667083854818523,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 92.0
+     },
+     {
+      "hasta_duyarlilik": 0.3479349186483104,
+      "hasta_ozgulluk": 0.979016741155973,
+      "yanlis_alarm_24s": 0.4542532146389713,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.25,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2259063338183476,
+      "hasta_duyarlilik_herhangi": 0.35294117647058826,
+      "erken_uyari_medyan_herhangi": 42.5,
+      "erken_uyari_q1_herhangi": 14.25,
+      "erken_uyari_q3_herhangi": 93.75
+     },
+     {
+      "hasta_duyarlilik": 0.3579474342928661,
+      "hasta_ozgulluk": 0.9706082872509658,
+      "yanlis_alarm_24s": 0.47042532146389715,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2210017004715741,
+      "hasta_duyarlilik_herhangi": 0.36295369211514394,
+      "erken_uyari_medyan_herhangi": 39.5,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 92.75
+     },
+     {
+      "hasta_duyarlilik": 0.36545682102628285,
+      "hasta_ozgulluk": 0.9658359215210969,
+      "yanlis_alarm_24s": 0.47764589515331357,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22354933997160042,
+      "hasta_duyarlilik_herhangi": 0.37296620775969963,
+      "erken_uyari_medyan_herhangi": 38.5,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 87.5
+     },
+     {
+      "hasta_duyarlilik": 0.38923654568210264,
+      "hasta_ozgulluk": 0.9558366790394667,
+      "yanlis_alarm_24s": 0.5026211671612265,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22298178567045918,
+      "hasta_duyarlilik_herhangi": 0.3992490613266583,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 85.5
+     }
+    ],
+    "gbm_davranissiz|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.3141426783479349,
+      "hasta_ozgulluk": 0.9868191803651238,
+      "yanlis_alarm_24s": 0.25415430267062317,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19106200585523203,
+      "hasta_duyarlilik_herhangi": 0.32290362953692114,
+      "erken_uyari_medyan_herhangi": 35.5,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 82.5
+     },
+     {
+      "hasta_duyarlilik": 0.3053817271589487,
+      "hasta_ozgulluk": 0.988712976289675,
+      "yanlis_alarm_24s": 0.2556379821958457,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18994311309012502,
+      "hasta_duyarlilik_herhangi": 0.31289111389236546,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 81.75
+     },
+     {
+      "hasta_duyarlilik": 0.31289111389236546,
+      "hasta_ozgulluk": 0.9878797060828725,
+      "yanlis_alarm_24s": 0.25870425321463897,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19325596479848536,
+      "hasta_duyarlilik_herhangi": 0.3191489361702128,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 85.0
+     },
+     {
+      "hasta_duyarlilik": 0.311639549436796,
+      "hasta_ozgulluk": 0.9879554579198545,
+      "yanlis_alarm_24s": 0.2374381800197824,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18410628823869715,
+      "hasta_duyarlilik_herhangi": 0.3216520650813517,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.31038798498122655,
+      "hasta_ozgulluk": 0.985379895462465,
+      "yanlis_alarm_24s": 0.27660731948565775,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18995363147099562,
+      "hasta_duyarlilik_herhangi": 0.31789737171464333,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 87.0
+     }
+    ],
+    "gbm_davranissiz|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.3829787234042553,
+      "hasta_ozgulluk": 0.9703810317400197,
+      "yanlis_alarm_24s": 0.45761622156280907,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.25,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24674806724751508,
+      "hasta_duyarlilik_herhangi": 0.3879849812265332,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 87.5
+     },
+     {
+      "hasta_duyarlilik": 0.3854818523153942,
+      "hasta_ozgulluk": 0.970835542761912,
+      "yanlis_alarm_24s": 0.45811078140454997,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24983959469172382,
+      "hasta_duyarlilik_herhangi": 0.392991239048811,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 87.5
+     },
+     {
+      "hasta_duyarlilik": 0.3854818523153942,
+      "hasta_ozgulluk": 0.9696992652071813,
+      "yanlis_alarm_24s": 0.45761622156280907,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2487899479340147,
+      "hasta_duyarlilik_herhangi": 0.38923654568210264,
+      "erken_uyari_medyan_herhangi": 39.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 86.5
+     },
+     {
+      "hasta_duyarlilik": 0.3854818523153942,
+      "hasta_ozgulluk": 0.967653965608666,
+      "yanlis_alarm_24s": 0.46122650840751733,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24904458040425645,
+      "hasta_duyarlilik_herhangi": 0.3904881101376721,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 86.25
+     },
+     {
+      "hasta_duyarlilik": 0.376720901126408,
+      "hasta_ozgulluk": 0.9684872358154685,
+      "yanlis_alarm_24s": 0.45252225519287836,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 9.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24381124765527762,
+      "hasta_duyarlilik_herhangi": 0.3804755944931164,
+      "erken_uyari_medyan_herhangi": 39.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 88.25
+     }
+    ],
+    "gbm_davranissiz_iw|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.34668335419274093,
+      "hasta_ozgulluk": 0.9778047117642603,
+      "yanlis_alarm_24s": 0.32403560830860534,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19637334992900096,
+      "hasta_duyarlilik_herhangi": 0.360450563204005,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 84.25
+     },
+     {
+      "hasta_duyarlilik": 0.34668335419274093,
+      "hasta_ozgulluk": 0.9698507688811454,
+      "yanlis_alarm_24s": 0.36904055390702273,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19351936258611926,
+      "hasta_duyarlilik_herhangi": 0.3692115143929912,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 83.5
+     },
+     {
+      "hasta_duyarlilik": 0.33291614518147683,
+      "hasta_ozgulluk": 0.9777289599272783,
+      "yanlis_alarm_24s": 0.3664193867457962,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19565810002980213,
+      "hasta_duyarlilik_herhangi": 0.3454317897371715,
+      "erken_uyari_medyan_herhangi": 37.5,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 87.25
+     },
+     {
+      "hasta_duyarlilik": 0.3541927409261577,
+      "hasta_ozgulluk": 0.9721990758275888,
+      "yanlis_alarm_24s": 0.3353115727002967,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19896481601598798,
+      "hasta_duyarlilik_herhangi": 0.37546933667083854,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 81.5
+     },
+     {
+      "hasta_duyarlilik": 0.3404255319148936,
+      "hasta_ozgulluk": 0.9711385501098402,
+      "yanlis_alarm_24s": 0.34000989119683483,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.75,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18988263240011924,
+      "hasta_duyarlilik_herhangi": 0.35544430538172717,
+      "erken_uyari_medyan_herhangi": 35.5,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 85.5
+     }
+    ],
+    "gbm_davranissiz_iw|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.3992490613266583,
+      "hasta_ozgulluk": 0.9561396863873949,
+      "yanlis_alarm_24s": 0.48753709198813056,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2386817839173957,
+      "hasta_duyarlilik_herhangi": 0.41551939924906134,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.4117647058823529,
+      "hasta_ozgulluk": 0.9422013483826983,
+      "yanlis_alarm_24s": 0.5347675568743818,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23622530371824765,
+      "hasta_duyarlilik_herhangi": 0.4292866082603254,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.5,
+      "erken_uyari_q3_herhangi": 78.5
+     },
+     {
+      "hasta_duyarlilik": 0.38423028785982477,
+      "hasta_ozgulluk": 0.9600787819104614,
+      "yanlis_alarm_24s": 0.4937190900098912,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23330513822905527,
+      "hasta_duyarlilik_herhangi": 0.3967459324155194,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 86.0
+     },
+     {
+      "hasta_duyarlilik": 0.40550688360450565,
+      "hasta_ozgulluk": 0.9435648814483751,
+      "yanlis_alarm_24s": 0.5062314540059347,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23752388548989362,
+      "hasta_duyarlilik_herhangi": 0.4167709637046308,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.3954943679599499,
+      "hasta_ozgulluk": 0.9473524732974775,
+      "yanlis_alarm_24s": 0.4966864490603363,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2347974335150676,
+      "hasta_duyarlilik_herhangi": 0.40801001251564456,
+      "erken_uyari_medyan_herhangi": 36.5,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 80.75
+     }
+    ],
+    "rf|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.15269086357947434,
+      "hasta_ozgulluk": 0.9921975607908492,
+      "yanlis_alarm_24s": 0.23363006923837787,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.06642006907070108,
+      "hasta_duyarlilik_herhangi": 0.1939924906132666,
+      "erken_uyari_medyan_herhangi": 40.0,
+      "erken_uyari_q1_herhangi": 16.0,
+      "erken_uyari_q3_herhangi": 93.5
+     },
+     {
+      "hasta_duyarlilik": 0.17146433041301626,
+      "hasta_ozgulluk": 0.9924248163017954,
+      "yanlis_alarm_24s": 0.21058358061325422,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.08355407324299217,
+      "hasta_duyarlilik_herhangi": 0.2165206508135169,
+      "erken_uyari_medyan_herhangi": 44.0,
+      "erken_uyari_q1_herhangi": 13.0,
+      "erken_uyari_q3_herhangi": 99.0
+     },
+     {
+      "hasta_duyarlilik": 0.15143929912390489,
+      "hasta_ozgulluk": 0.9913642905840466,
+      "yanlis_alarm_24s": 0.23991097922848664,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.06769542275125787,
+      "hasta_duyarlilik_herhangi": 0.1902377972465582,
+      "erken_uyari_medyan_herhangi": 45.0,
+      "erken_uyari_q1_herhangi": 16.0,
+      "erken_uyari_q3_herhangi": 98.25
+     },
+     {
+      "hasta_duyarlilik": 0.16020025031289112,
+      "hasta_ozgulluk": 0.9914400424210287,
+      "yanlis_alarm_24s": 0.22477744807121663,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.0767478042879933,
+      "hasta_duyarlilik_herhangi": 0.20775969962453067,
+      "erken_uyari_medyan_herhangi": 45.0,
+      "erken_uyari_q1_herhangi": 15.0,
+      "erken_uyari_q3_herhangi": 96.75
+     },
+     {
+      "hasta_duyarlilik": 0.17521902377972465,
+      "hasta_ozgulluk": 0.9920460571168851,
+      "yanlis_alarm_24s": 0.2500494559841741,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.08410322037760991,
+      "hasta_duyarlilik_herhangi": 0.22152690863579474,
+      "erken_uyari_medyan_herhangi": 47.0,
+      "erken_uyari_q1_herhangi": 16.0,
+      "erken_uyari_q3_herhangi": 99.0
+     }
+    ],
+    "rf|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.3053817271589487,
+      "hasta_ozgulluk": 0.9806832815695781,
+      "yanlis_alarm_24s": 0.4456478733926805,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20360386024577953,
+      "hasta_duyarlilik_herhangi": 0.311639549436796,
+      "erken_uyari_medyan_herhangi": 51.0,
+      "erken_uyari_q1_herhangi": 20.0,
+      "erken_uyari_q3_herhangi": 100.0
+     },
+     {
+      "hasta_duyarlilik": 0.3016270337922403,
+      "hasta_ozgulluk": 0.9778804636012424,
+      "yanlis_alarm_24s": 0.44520276953511373,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19789237943305932,
+      "hasta_duyarlilik_herhangi": 0.311639549436796,
+      "erken_uyari_medyan_herhangi": 50.0,
+      "erken_uyari_q1_herhangi": 20.0,
+      "erken_uyari_q3_herhangi": 100.0
+     },
+     {
+      "hasta_duyarlilik": 0.31038798498122655,
+      "hasta_ozgulluk": 0.9801530187107037,
+      "yanlis_alarm_24s": 0.44451038575667656,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20267648966569088,
+      "hasta_duyarlilik_herhangi": 0.31539424280350437,
+      "erken_uyari_medyan_herhangi": 49.0,
+      "erken_uyari_q1_herhangi": 18.0,
+      "erken_uyari_q3_herhangi": 100.0
+     },
+     {
+      "hasta_duyarlilik": 0.3078848560700876,
+      "hasta_ozgulluk": 0.9793955003408833,
+      "yanlis_alarm_24s": 0.44134520276953515,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20280796942657298,
+      "hasta_duyarlilik_herhangi": 0.31539424280350437,
+      "erken_uyari_medyan_herhangi": 50.0,
+      "erken_uyari_q1_herhangi": 18.0,
+      "erken_uyari_q3_herhangi": 100.25
+     },
+     {
+      "hasta_duyarlilik": 0.3091364205256571,
+      "hasta_ozgulluk": 0.9784864782970987,
+      "yanlis_alarm_24s": 0.4466369930761622,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20376908647862144,
+      "hasta_duyarlilik_herhangi": 0.3166458072590738,
+      "erken_uyari_medyan_herhangi": 48.0,
+      "erken_uyari_q1_herhangi": 18.0,
+      "erken_uyari_q3_herhangi": 100.0
+     }
+    ],
+    "et|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.19774718397997496,
+      "hasta_ozgulluk": 0.9939398530414363,
+      "yanlis_alarm_24s": 0.2440652818991098,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 9.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1156960538541101,
+      "hasta_duyarlilik_herhangi": 0.20775969962453067,
+      "erken_uyari_medyan_herhangi": 41.5,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 90.5
+     },
+     {
+      "hasta_duyarlilik": 0.22403003754693368,
+      "hasta_ozgulluk": 0.9921975607908492,
+      "yanlis_alarm_24s": 0.3172106824925816,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1358142103325562,
+      "hasta_duyarlilik_herhangi": 0.22778473091364204,
+      "erken_uyari_medyan_herhangi": 46.0,
+      "erken_uyari_q1_herhangi": 18.25,
+      "erken_uyari_q3_herhangi": 97.75
+     },
+     {
+      "hasta_duyarlilik": 0.19524405506883605,
+      "hasta_ozgulluk": 0.9940913567154004,
+      "yanlis_alarm_24s": 0.24792284866468844,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 8.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.111355468681521,
+      "hasta_duyarlilik_herhangi": 0.20400500625782228,
+      "erken_uyari_medyan_herhangi": 44.0,
+      "erken_uyari_q1_herhangi": 14.0,
+      "erken_uyari_q3_herhangi": 91.5
+     },
+     {
+      "hasta_duyarlilik": 0.2165206508135169,
+      "hasta_ozgulluk": 0.9921218089538671,
+      "yanlis_alarm_24s": 0.3132047477744807,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 10.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1291297792893081,
+      "hasta_duyarlilik_herhangi": 0.22778473091364204,
+      "erken_uyari_medyan_herhangi": 44.0,
+      "erken_uyari_q1_herhangi": 12.25,
+      "erken_uyari_q3_herhangi": 92.0
+     },
+     {
+      "hasta_duyarlilik": 0.21777221526908636,
+      "hasta_ozgulluk": 0.9930308309976517,
+      "yanlis_alarm_24s": 0.26765578635014836,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1255565976544011,
+      "hasta_duyarlilik_herhangi": 0.22152690863579474,
+      "erken_uyari_medyan_herhangi": 43.0,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 94.0
+     }
+    ],
+    "et|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.3379224030037547,
+      "hasta_ozgulluk": 0.9858344064843573,
+      "yanlis_alarm_24s": 0.43466864490603363,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 11.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2217388636642533,
+      "hasta_duyarlilik_herhangi": 0.33917396745932415,
+      "erken_uyari_medyan_herhangi": 43.0,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 94.0
+     },
+     {
+      "hasta_duyarlilik": 0.31789737171464333,
+      "hasta_ozgulluk": 0.9743958791000682,
+      "yanlis_alarm_24s": 0.46078140454995054,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20381335133145176,
+      "hasta_duyarlilik_herhangi": 0.3191489361702128,
+      "erken_uyari_medyan_herhangi": 43.0,
+      "erken_uyari_q1_herhangi": 17.0,
+      "erken_uyari_q3_herhangi": 97.5
+     },
+     {
+      "hasta_duyarlilik": 0.34167709637046306,
+      "hasta_ozgulluk": 0.9786379819710628,
+      "yanlis_alarm_24s": 0.4505440158259149,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21631488526199538,
+      "hasta_duyarlilik_herhangi": 0.3454317897371715,
+      "erken_uyari_medyan_herhangi": 41.5,
+      "erken_uyari_q1_herhangi": 13.0,
+      "erken_uyari_q3_herhangi": 94.5
+     },
+     {
+      "hasta_duyarlilik": 0.3241551939924906,
+      "hasta_ozgulluk": 0.9834103477009317,
+      "yanlis_alarm_24s": 0.4471810089020771,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 12.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21371158599652898,
+      "hasta_duyarlilik_herhangi": 0.32540675844806005,
+      "erken_uyari_medyan_herhangi": 41.0,
+      "erken_uyari_q1_herhangi": 16.0,
+      "erken_uyari_q3_herhangi": 99.0
+     },
+     {
+      "hasta_duyarlilik": 0.36295369211514394,
+      "hasta_ozgulluk": 0.9810620407544883,
+      "yanlis_alarm_24s": 0.4417408506429278,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21768402783864807,
+      "hasta_duyarlilik_herhangi": 0.36295369211514394,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 9.25,
+      "erken_uyari_q3_herhangi": 91.0
+     }
+    ],
+    "mlp|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.2765957446808511,
+      "hasta_ozgulluk": 0.9642451329444739,
+      "yanlis_alarm_24s": 0.1185459940652819,
+      "erken_uyari_medyan": 3.0,
+      "erken_uyari_q1": 0.0,
+      "erken_uyari_q3": 9.0,
+      "fayda": 0.08514322528618763,
+      "hasta_duyarlilik_herhangi": 0.3241551939924906,
+      "erken_uyari_medyan_herhangi": 14.0,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 63.5
+     },
+     {
+      "hasta_duyarlilik": 0.30663329161451813,
+      "hasta_ozgulluk": 0.9376562381637755,
+      "yanlis_alarm_24s": 0.18120672601384769,
+      "erken_uyari_medyan": 3.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 9.0,
+      "fayda": 0.09442262854337957,
+      "hasta_duyarlilik_herhangi": 0.3667083854818523,
+      "erken_uyari_medyan_herhangi": 14.0,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 61.0
+     },
+     {
+      "hasta_duyarlilik": 0.26783479349186484,
+      "hasta_ozgulluk": 0.9646996439663662,
+      "yanlis_alarm_24s": 0.1741345202769535,
+      "erken_uyari_medyan": 4.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 10.0,
+      "fayda": 0.0856818540399348,
+      "hasta_duyarlilik_herhangi": 0.31789737171464333,
+      "erken_uyari_medyan_herhangi": 21.0,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 71.5
+     },
+     {
+      "hasta_duyarlilik": 0.2528160200250313,
+      "hasta_ozgulluk": 0.9637148700855995,
+      "yanlis_alarm_24s": 0.19025717111770524,
+      "erken_uyari_medyan": 4.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 11.0,
+      "fayda": 0.0935658187682976,
+      "hasta_duyarlilik_herhangi": 0.2928660826032541,
+      "erken_uyari_medyan_herhangi": 25.0,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 62.0
+     },
+     {
+      "hasta_duyarlilik": 0.23153942428035043,
+      "hasta_ozgulluk": 0.9841678660707522,
+      "yanlis_alarm_24s": 0.13387734915924826,
+      "erken_uyari_medyan": 4.0,
+      "erken_uyari_q1": 0.0,
+      "erken_uyari_q3": 11.0,
+      "fayda": 0.08833380081692759,
+      "hasta_duyarlilik_herhangi": 0.2553191489361702,
+      "erken_uyari_medyan_herhangi": 13.5,
+      "erken_uyari_q1_herhangi": 2.0,
+      "erken_uyari_q3_herhangi": 72.75
+     }
+    ],
+    "mlp|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.5556946182728411,
+      "hasta_ozgulluk": 0.8071358230437088,
+      "yanlis_alarm_24s": 0.7402571711177053,
+      "erken_uyari_medyan": 5.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18975378223445472,
+      "hasta_duyarlilik_herhangi": 0.5982478097622027,
+      "erken_uyari_medyan_herhangi": 20.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 75.75
+     },
+     {
+      "hasta_duyarlilik": 0.5707133917396746,
+      "hasta_ozgulluk": 0.807514582228619,
+      "yanlis_alarm_24s": 0.8398120672601384,
+      "erken_uyari_medyan": 5.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20850279613624811,
+      "hasta_duyarlilik_herhangi": 0.6345431789737171,
+      "erken_uyari_medyan_herhangi": 21.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 70.0
+     },
+     {
+      "hasta_duyarlilik": 0.5406758448060075,
+      "hasta_ozgulluk": 0.8337247178244073,
+      "yanlis_alarm_24s": 0.8270524233432246,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18929360307136725,
+      "hasta_duyarlilik_herhangi": 0.5769712140175219,
+      "erken_uyari_medyan_herhangi": 25.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 69.0
+     },
+     {
+      "hasta_duyarlilik": 0.5068836045056321,
+      "hasta_ozgulluk": 0.8275888190288615,
+      "yanlis_alarm_24s": 0.8236399604352127,
+      "erken_uyari_medyan": 5.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18062426590466843,
+      "hasta_duyarlilik_herhangi": 0.55819774718398,
+      "erken_uyari_medyan_herhangi": 22.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 72.75
+     },
+     {
+      "hasta_duyarlilik": 0.5244055068836045,
+      "hasta_ozgulluk": 0.8862207408529656,
+      "yanlis_alarm_24s": 0.7150840751730959,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21202119453745422,
+      "hasta_duyarlilik_herhangi": 0.5556946182728411,
+      "erken_uyari_medyan_herhangi": 19.0,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 73.25
+     }
+    ],
+    "lr|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.22778473091364204,
+      "hasta_ozgulluk": 0.9833345958639497,
+      "yanlis_alarm_24s": 0.11800197823936695,
+      "erken_uyari_medyan": 3.0,
+      "erken_uyari_q1": 0.25,
+      "erken_uyari_q3": 10.0,
+      "fayda": 0.09125615763546797,
+      "hasta_duyarlilik_herhangi": 0.2615769712140175,
+      "erken_uyari_medyan_herhangi": 11.0,
+      "erken_uyari_q1_herhangi": 2.0,
+      "erken_uyari_q3_herhangi": 57.0
+     },
+     {
+      "hasta_duyarlilik": 0.22778473091364204,
+      "hasta_ozgulluk": 0.9833345958639497,
+      "yanlis_alarm_24s": 0.11800197823936695,
+      "erken_uyari_medyan": 3.0,
+      "erken_uyari_q1": 0.25,
+      "erken_uyari_q3": 10.0,
+      "fayda": 0.09125615763546797,
+      "hasta_duyarlilik_herhangi": 0.2615769712140175,
+      "erken_uyari_medyan_herhangi": 11.0,
+      "erken_uyari_q1_herhangi": 2.0,
+      "erken_uyari_q3_herhangi": 57.0
+     },
+     {
+      "hasta_duyarlilik": 0.22778473091364204,
+      "hasta_ozgulluk": 0.9833345958639497,
+      "yanlis_alarm_24s": 0.11800197823936695,
+      "erken_uyari_medyan": 3.0,
+      "erken_uyari_q1": 0.25,
+      "erken_uyari_q3": 10.0,
+      "fayda": 0.09125615763546797,
+      "hasta_duyarlilik_herhangi": 0.2615769712140175,
+      "erken_uyari_medyan_herhangi": 11.0,
+      "erken_uyari_q1_herhangi": 2.0,
+      "erken_uyari_q3_herhangi": 57.0
+     },
+     {
+      "hasta_duyarlilik": 0.22778473091364204,
+      "hasta_ozgulluk": 0.9833345958639497,
+      "yanlis_alarm_24s": 0.11800197823936695,
+      "erken_uyari_medyan": 3.0,
+      "erken_uyari_q1": 0.25,
+      "erken_uyari_q3": 10.0,
+      "fayda": 0.09125615763546797,
+      "hasta_duyarlilik_herhangi": 0.2615769712140175,
+      "erken_uyari_medyan_herhangi": 11.0,
+      "erken_uyari_q1_herhangi": 2.0,
+      "erken_uyari_q3_herhangi": 57.0
+     },
+     {
+      "hasta_duyarlilik": 0.22778473091364204,
+      "hasta_ozgulluk": 0.9833345958639497,
+      "yanlis_alarm_24s": 0.11800197823936695,
+      "erken_uyari_medyan": 3.0,
+      "erken_uyari_q1": 0.25,
+      "erken_uyari_q3": 10.0,
+      "fayda": 0.09125615763546797,
+      "hasta_duyarlilik_herhangi": 0.2615769712140175,
+      "erken_uyari_medyan_herhangi": 11.0,
+      "erken_uyari_q1_herhangi": 2.0,
+      "erken_uyari_q3_herhangi": 57.0
+     }
+    ],
+    "lr|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.5206508135168961,
+      "hasta_ozgulluk": 0.872130899174305,
+      "yanlis_alarm_24s": 0.7595450049455983,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2320486299808916,
+      "hasta_duyarlilik_herhangi": 0.5607008760951189,
+      "erken_uyari_medyan_herhangi": 18.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 65.25
+     },
+     {
+      "hasta_duyarlilik": 0.5206508135168961,
+      "hasta_ozgulluk": 0.872130899174305,
+      "yanlis_alarm_24s": 0.7595450049455983,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2320486299808916,
+      "hasta_duyarlilik_herhangi": 0.5607008760951189,
+      "erken_uyari_medyan_herhangi": 18.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 65.25
+     },
+     {
+      "hasta_duyarlilik": 0.5206508135168961,
+      "hasta_ozgulluk": 0.872130899174305,
+      "yanlis_alarm_24s": 0.7595450049455983,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2320486299808916,
+      "hasta_duyarlilik_herhangi": 0.5607008760951189,
+      "erken_uyari_medyan_herhangi": 18.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 65.25
+     },
+     {
+      "hasta_duyarlilik": 0.5206508135168961,
+      "hasta_ozgulluk": 0.872130899174305,
+      "yanlis_alarm_24s": 0.7595450049455983,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2320486299808916,
+      "hasta_duyarlilik_herhangi": 0.5607008760951189,
+      "erken_uyari_medyan_herhangi": 18.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 65.25
+     },
+     {
+      "hasta_duyarlilik": 0.5206508135168961,
+      "hasta_ozgulluk": 0.872130899174305,
+      "yanlis_alarm_24s": 0.7595450049455983,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2320486299808916,
+      "hasta_duyarlilik_herhangi": 0.5607008760951189,
+      "erken_uyari_medyan_herhangi": 18.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 65.25
+     }
+    ],
+    "gru|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.2265331664580726,
+      "hasta_ozgulluk": 0.9940156048784183,
+      "yanlis_alarm_24s": 0.2215628090999011,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.13395420998194346,
+      "hasta_duyarlilik_herhangi": 0.22778473091364204,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 84.75
+     },
+     {
+      "hasta_duyarlilik": 0.2565707133917397,
+      "hasta_ozgulluk": 0.9911370350731005,
+      "yanlis_alarm_24s": 0.2357072205736894,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15108952895184338,
+      "hasta_duyarlilik_herhangi": 0.26783479349186484,
+      "erken_uyari_medyan_herhangi": 33.5,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 83.25
+     },
+     {
+      "hasta_duyarlilik": 0.246558197747184,
+      "hasta_ozgulluk": 0.9876524505719264,
+      "yanlis_alarm_24s": 0.1917903066271019,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.12883920901775855,
+      "hasta_duyarlilik_herhangi": 0.2615769712140175,
+      "erken_uyari_medyan_herhangi": 23.0,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 74.0
+     },
+     {
+      "hasta_duyarlilik": 0.23529411764705882,
+      "hasta_ozgulluk": 0.9942428603893645,
+      "yanlis_alarm_24s": 0.2357072205736894,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.14678225198534442,
+      "hasta_duyarlilik_herhangi": 0.2428035043804756,
+      "erken_uyari_medyan_herhangi": 36.5,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 84.75
+     },
+     {
+      "hasta_duyarlilik": 0.18898623279098872,
+      "hasta_ozgulluk": 0.9932580865085978,
+      "yanlis_alarm_24s": 0.12314540059347182,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.10304989218659609,
+      "hasta_duyarlilik_herhangi": 0.2002503128911139,
+      "erken_uyari_medyan_herhangi": 18.5,
+      "erken_uyari_q1_herhangi": 2.75,
+      "erken_uyari_q3_herhangi": 77.5
+     }
+    ],
+    "gru|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.409261576971214,
+      "hasta_ozgulluk": 0.9168244829937126,
+      "yanlis_alarm_24s": 0.6090999010880317,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22164551303402702,
+      "hasta_duyarlilik_herhangi": 0.4518147684605757,
+      "erken_uyari_medyan_herhangi": 26.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 70.0
+     },
+     {
+      "hasta_duyarlilik": 0.43929912390488113,
+      "hasta_ozgulluk": 0.920763578516779,
+      "yanlis_alarm_24s": 0.562166172106825,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23944129866942485,
+      "hasta_duyarlilik_herhangi": 0.48685857321652065,
+      "erken_uyari_medyan_herhangi": 26.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 74.0
+     },
+     {
+      "hasta_duyarlilik": 0.44680851063829785,
+      "hasta_ozgulluk": 0.9125066282857359,
+      "yanlis_alarm_24s": 0.6391691394658754,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2374051154392301,
+      "hasta_duyarlilik_herhangi": 0.49687108886107634,
+      "erken_uyari_medyan_herhangi": 26.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 68.0
+     },
+     {
+      "hasta_duyarlilik": 0.4267834793491865,
+      "hasta_ozgulluk": 0.9359139459131884,
+      "yanlis_alarm_24s": 0.5314540059347181,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24092219904282736,
+      "hasta_duyarlilik_herhangi": 0.47058823529411764,
+      "erken_uyari_medyan_herhangi": 28.0,
+      "erken_uyari_q1_herhangi": 4.75,
+      "erken_uyari_q3_herhangi": 70.0
+     },
+     {
+      "hasta_duyarlilik": 0.4693366708385482,
+      "hasta_ozgulluk": 0.8666010150746155,
+      "yanlis_alarm_24s": 0.7049950544015826,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 3.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2239306312781586,
+      "hasta_duyarlilik_herhangi": 0.5344180225281602,
+      "erken_uyari_medyan_herhangi": 25.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 70.0
+     }
+    ],
+    "gru_ozelliksiz|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.26533166458072593,
+      "hasta_ozgulluk": 0.9887887281266571,
+      "yanlis_alarm_24s": 0.31923837784371906,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 8.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.17263643216520877,
+      "hasta_duyarlilik_herhangi": 0.26783479349186484,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 11.75,
+      "erken_uyari_q3_herhangi": 88.0
+     },
+     {
+      "hasta_duyarlilik": 0.2753441802252816,
+      "hasta_ozgulluk": 0.9868191803651238,
+      "yanlis_alarm_24s": 0.3073689416419387,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 9.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18254562347702616,
+      "hasta_duyarlilik_herhangi": 0.28035043804755944,
+      "erken_uyari_medyan_herhangi": 40.0,
+      "erken_uyari_q1_herhangi": 14.75,
+      "erken_uyari_q3_herhangi": 95.5
+     },
+     {
+      "hasta_duyarlilik": 0.29411764705882354,
+      "hasta_ozgulluk": 0.9834860995379138,
+      "yanlis_alarm_24s": 0.30108803165182985,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.17842723910032784,
+      "hasta_duyarlilik_herhangi": 0.3041301627033792,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 83.0
+     },
+     {
+      "hasta_duyarlilik": 0.31289111389236546,
+      "hasta_ozgulluk": 0.9777289599272783,
+      "yanlis_alarm_24s": 0.3426805143422354,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1834260996090669,
+      "hasta_duyarlilik_herhangi": 0.32040050062578224,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 84.5
+     },
+     {
+      "hasta_duyarlilik": 0.2828535669586984,
+      "hasta_ozgulluk": 0.9862889175062495,
+      "yanlis_alarm_24s": 0.33758654797230464,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 8.25,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18149115579475136,
+      "hasta_duyarlilik_herhangi": 0.28911138923654567,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 14.0,
+      "erken_uyari_q3_herhangi": 91.0
+     }
+    ],
+    "gru_ozelliksiz|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.3379224030037547,
+      "hasta_ozgulluk": 0.9685629876524505,
+      "yanlis_alarm_24s": 0.515084075173096,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 9.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22223936328734467,
+      "hasta_duyarlilik_herhangi": 0.3379224030037547,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 84.75
+     },
+     {
+      "hasta_duyarlilik": 0.3429286608260325,
+      "hasta_ozgulluk": 0.969244754185289,
+      "yanlis_alarm_24s": 0.46394658753709195,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 10.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21719799098925374,
+      "hasta_duyarlilik_herhangi": 0.3454317897371715,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 12.75,
+      "erken_uyari_q3_herhangi": 85.0
+     },
+     {
+      "hasta_duyarlilik": 0.37296620775969963,
+      "hasta_ozgulluk": 0.9647753958033483,
+      "yanlis_alarm_24s": 0.5004945598417408,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 8.25,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23449108567221222,
+      "hasta_duyarlilik_herhangi": 0.38172715894868586,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 83.0
+     },
+     {
+      "hasta_duyarlilik": 0.3642052565707134,
+      "hasta_ozgulluk": 0.9581849859859102,
+      "yanlis_alarm_24s": 0.514540059347181,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22748189961958526,
+      "hasta_duyarlilik_herhangi": 0.3742177722152691,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 83.0
+     },
+     {
+      "hasta_duyarlilik": 0.3354192740926158,
+      "hasta_ozgulluk": 0.9733353533823195,
+      "yanlis_alarm_24s": 0.4590999010880316,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 11.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21936784530967873,
+      "hasta_duyarlilik_herhangi": 0.34167709637046306,
+      "erken_uyari_medyan_herhangi": 40.0,
+      "erken_uyari_q1_herhangi": 14.0,
+      "erken_uyari_q3_herhangi": 92.0
+     }
+    ],
+    "gru_maskdrop|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.17521902377972465,
+      "hasta_ozgulluk": 0.9964396636618438,
+      "yanlis_alarm_24s": 0.1019782393669634,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.0946886559262311,
+      "hasta_duyarlilik_herhangi": 0.18773466833541927,
+      "erken_uyari_medyan_herhangi": 19.5,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 72.0
+     },
+     {
+      "hasta_duyarlilik": 0.1677096370463079,
+      "hasta_ozgulluk": 0.9959851526399515,
+      "yanlis_alarm_24s": 0.1271018793273986,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.09756806268955001,
+      "hasta_duyarlilik_herhangi": 0.17897371714643304,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 7.5,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.23404255319148937,
+      "hasta_ozgulluk": 0.9946216195742746,
+      "yanlis_alarm_24s": 0.15722057368941642,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.13036700383920904,
+      "hasta_duyarlilik_herhangi": 0.24155193992490614,
+      "erken_uyari_medyan_herhangi": 29.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 84.0
+     },
+     {
+      "hasta_duyarlilik": 0.22778473091364204,
+      "hasta_ozgulluk": 0.9940913567154004,
+      "yanlis_alarm_24s": 0.14376854599406527,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.12511175779674985,
+      "hasta_duyarlilik_herhangi": 0.23779724655819776,
+      "erken_uyari_medyan_herhangi": 25.5,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 80.75
+     },
+     {
+      "hasta_duyarlilik": 0.23529411764705882,
+      "hasta_ozgulluk": 0.9940913567154004,
+      "yanlis_alarm_24s": 0.16691394658753708,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.13271698543204252,
+      "hasta_duyarlilik_herhangi": 0.24780976220275344,
+      "erken_uyari_medyan_herhangi": 30.5,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 84.0
+     }
+    ],
+    "gru_maskdrop|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.4167709637046308,
+      "hasta_ozgulluk": 0.9415953336868419,
+      "yanlis_alarm_24s": 0.5368447082096934,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.235238767245762,
+      "hasta_duyarlilik_herhangi": 0.4530663329161452,
+      "erken_uyari_medyan_herhangi": 27.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.4292866082603254,
+      "hasta_ozgulluk": 0.9129611393076282,
+      "yanlis_alarm_24s": 0.6102373887240357,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21698324071314626,
+      "hasta_duyarlilik_herhangi": 0.4831038798498123,
+      "erken_uyari_medyan_herhangi": 27.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 74.75
+     },
+     {
+      "hasta_duyarlilik": 0.40425531914893614,
+      "hasta_ozgulluk": 0.9622755851829407,
+      "yanlis_alarm_24s": 0.48778437190900104,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23567790964710839,
+      "hasta_duyarlilik_herhangi": 0.42428035043804757,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 82.0
+     },
+     {
+      "hasta_duyarlilik": 0.3979974968710889,
+      "hasta_ozgulluk": 0.9605332929323536,
+      "yanlis_alarm_24s": 0.5184470820969338,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2336539978612626,
+      "hasta_duyarlilik_herhangi": 0.41051314142678347,
+      "erken_uyari_medyan_herhangi": 25.0,
+      "erken_uyari_q1_herhangi": 3.75,
+      "erken_uyari_q3_herhangi": 76.5
+     },
+     {
+      "hasta_duyarlilik": 0.43429286608260326,
+      "hasta_ozgulluk": 0.9456101810468904,
+      "yanlis_alarm_24s": 0.5062314540059347,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24920980663709838,
+      "hasta_duyarlilik_herhangi": 0.4668335419274093,
+      "erken_uyari_medyan_herhangi": 28.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 76.0
+     }
+    ],
+    "gru_coral|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.3216520650813517,
+      "hasta_ozgulluk": 0.9765169305355655,
+      "yanlis_alarm_24s": 0.33363006923837785,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19579133285416267,
+      "hasta_duyarlilik_herhangi": 0.3429286608260325,
+      "erken_uyari_medyan_herhangi": 34.5,
+      "erken_uyari_q1_herhangi": 5.25,
+      "erken_uyari_q3_herhangi": 77.5
+     },
+     {
+      "hasta_duyarlilik": 0.35168961201501875,
+      "hasta_ozgulluk": 0.9617453223240664,
+      "yanlis_alarm_24s": 0.342482690405539,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19812159248286385,
+      "hasta_duyarlilik_herhangi": 0.38423028785982477,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 75.5
+     },
+     {
+      "hasta_duyarlilik": 0.36545682102628285,
+      "hasta_ozgulluk": 0.9510643133095977,
+      "yanlis_alarm_24s": 0.4420870425321464,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19147792016548923,
+      "hasta_duyarlilik_herhangi": 0.3967459324155194,
+      "erken_uyari_medyan_herhangi": 27.0,
+      "erken_uyari_q1_herhangi": 3.0,
+      "erken_uyari_q3_herhangi": 65.0
+     },
+     {
+      "hasta_duyarlilik": 0.33917396745932415,
+      "hasta_ozgulluk": 0.967653965608666,
+      "yanlis_alarm_24s": 0.37176063303659745,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19552399067370227,
+      "hasta_duyarlilik_herhangi": 0.35544430538172717,
+      "erken_uyari_medyan_herhangi": 33.5,
+      "erken_uyari_q1_herhangi": 5.75,
+      "erken_uyari_q3_herhangi": 81.25
+     },
+     {
+      "hasta_duyarlilik": 0.35168961201501875,
+      "hasta_ozgulluk": 0.9422013483826983,
+      "yanlis_alarm_24s": 0.48115727002967357,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18951361253791002,
+      "hasta_duyarlilik_herhangi": 0.40550688360450565,
+      "erken_uyari_medyan_herhangi": 35.5,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 75.25
+     }
+    ],
+    "gru_coral|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.4380475594493116,
+      "hasta_ozgulluk": 0.9428831149155367,
+      "yanlis_alarm_24s": 0.5723046488625123,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23597768350191964,
+      "hasta_duyarlilik_herhangi": 0.4593241551939925,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 74.5
+     },
+     {
+      "hasta_duyarlilik": 0.4405506883604506,
+      "hasta_ozgulluk": 0.9208393303537611,
+      "yanlis_alarm_24s": 0.5803659742828883,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23884175095980226,
+      "hasta_duyarlilik_herhangi": 0.49687108886107634,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.43679599499374216,
+      "hasta_ozgulluk": 0.9229603817892584,
+      "yanlis_alarm_24s": 0.6640949554896143,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22092631874200164,
+      "hasta_duyarlilik_herhangi": 0.4793491864831039,
+      "erken_uyari_medyan_herhangi": 28.0,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 67.0
+     },
+     {
+      "hasta_duyarlilik": 0.42052565707133915,
+      "hasta_ozgulluk": 0.9406105598060753,
+      "yanlis_alarm_24s": 0.5688427299703265,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2317961888399979,
+      "hasta_duyarlilik_herhangi": 0.44430538172715894,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.3954943679599499,
+      "hasta_ozgulluk": 0.9212938413756534,
+      "yanlis_alarm_24s": 0.6452027695351137,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20793874796206374,
+      "hasta_duyarlilik_herhangi": 0.45807259073842305,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 80.25
+     }
+    ],
+    "grud|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.2265331664580726,
+      "hasta_ozgulluk": 0.9938641012044542,
+      "yanlis_alarm_24s": 0.21928783382789316,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1344783759619936,
+      "hasta_duyarlilik_herhangi": 0.23028785982478098,
+      "erken_uyari_medyan_herhangi": 28.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 85.75
+     },
+     {
+      "hasta_duyarlilik": 0.23404255319148937,
+      "hasta_ozgulluk": 0.9921218089538671,
+      "yanlis_alarm_24s": 0.24287833827893177,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.14579089458829306,
+      "hasta_duyarlilik_herhangi": 0.24030037546933666,
+      "erken_uyari_medyan_herhangi": 38.5,
+      "erken_uyari_q1_herhangi": 12.5,
+      "erken_uyari_q3_herhangi": 88.5
+     },
+     {
+      "hasta_duyarlilik": 0.23779724655819776,
+      "hasta_ozgulluk": 0.9939398530414363,
+      "yanlis_alarm_24s": 0.21112759643916915,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.14115316515611032,
+      "hasta_duyarlilik_herhangi": 0.24405506883604505,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 9.5,
+      "erken_uyari_q3_herhangi": 87.0
+     },
+     {
+      "hasta_duyarlilik": 0.2590738423028786,
+      "hasta_ozgulluk": 0.9925005681387774,
+      "yanlis_alarm_24s": 0.26646884272997035,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1549471451361254,
+      "hasta_duyarlilik_herhangi": 0.26533166458072593,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 9.75,
+      "erken_uyari_q3_herhangi": 84.25
+     },
+     {
+      "hasta_duyarlilik": 0.2453066332916145,
+      "hasta_ozgulluk": 0.9926520718127415,
+      "yanlis_alarm_24s": 0.18090999010880315,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.13469312623810112,
+      "hasta_duyarlilik_herhangi": 0.2528160200250313,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 8.25,
+      "erken_uyari_q3_herhangi": 83.75
+     }
+    ],
+    "grud|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.3954943679599499,
+      "hasta_ozgulluk": 0.949852283917885,
+      "yanlis_alarm_24s": 0.529030662710188,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22717993443542595,
+      "hasta_duyarlilik_herhangi": 0.4192740926157697,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 80.5
+     },
+     {
+      "hasta_duyarlilik": 0.376720901126408,
+      "hasta_ozgulluk": 0.9590182561927126,
+      "yanlis_alarm_24s": 0.5082591493570722,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22651815297231917,
+      "hasta_duyarlilik_herhangi": 0.3979974968710889,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.3867334167709637,
+      "hasta_ozgulluk": 0.9652299068252405,
+      "yanlis_alarm_24s": 0.47799208704253215,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23120277685254986,
+      "hasta_duyarlilik_herhangi": 0.4030037546933667,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 5.25,
+      "erken_uyari_q3_herhangi": 80.5
+     },
+     {
+      "hasta_duyarlilik": 0.3704630788485607,
+      "hasta_ozgulluk": 0.9720475721536247,
+      "yanlis_alarm_24s": 0.47250247279920876,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.75,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23555694826709678,
+      "hasta_duyarlilik_herhangi": 0.37922403003754696,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 8.5,
+      "erken_uyari_q3_herhangi": 83.0
+     },
+     {
+      "hasta_duyarlilik": 0.4005006257822278,
+      "hasta_ozgulluk": 0.957957730474964,
+      "yanlis_alarm_24s": 0.5050445103857566,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23959337692617855,
+      "hasta_duyarlilik_herhangi": 0.4142678347934919,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 5.5,
+      "erken_uyari_q3_herhangi": 80.0
+     }
+    ],
+    "grud_decaysiz|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.26282853566958697,
+      "hasta_ozgulluk": 0.9898492538444057,
+      "yanlis_alarm_24s": 0.20860534124629082,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.14289220412671144,
+      "hasta_duyarlilik_herhangi": 0.27784730913642053,
+      "erken_uyari_medyan_herhangi": 27.5,
+      "erken_uyari_q1_herhangi": 4.0,
+      "erken_uyari_q3_herhangi": 81.75
+     },
+     {
+      "hasta_duyarlilik": 0.2615769712140175,
+      "hasta_ozgulluk": 0.9926520718127415,
+      "yanlis_alarm_24s": 0.24465875370919882,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15637895973213192,
+      "hasta_duyarlilik_herhangi": 0.2715894868585732,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 84.0
+     },
+     {
+      "hasta_duyarlilik": 0.2327909887359199,
+      "hasta_ozgulluk": 0.9915157942580107,
+      "yanlis_alarm_24s": 0.18170128585558853,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.12526515085111234,
+      "hasta_duyarlilik_herhangi": 0.25156445556946183,
+      "erken_uyari_medyan_herhangi": 27.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.2528160200250313,
+      "hasta_ozgulluk": 0.9927278236497235,
+      "yanlis_alarm_24s": 0.26221562809099896,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.25,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15185956208474316,
+      "hasta_duyarlilik_herhangi": 0.2590738423028786,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 84.5
+     },
+     {
+      "hasta_duyarlilik": 0.2665832290362954,
+      "hasta_ozgulluk": 0.9906825240512083,
+      "yanlis_alarm_24s": 0.2526706231454006,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15620803604298514,
+      "hasta_duyarlilik_herhangi": 0.27409261576971217,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 87.5
+     }
+    ],
+    "grud_decaysiz|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.41802252816020025,
+      "hasta_ozgulluk": 0.9468222104386032,
+      "yanlis_alarm_24s": 0.5396142433234421,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24341987623371847,
+      "hasta_duyarlilik_herhangi": 0.4455569461827284,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 75.75
+     },
+     {
+      "hasta_duyarlilik": 0.376720901126408,
+      "hasta_ozgulluk": 0.9675024619347019,
+      "yanlis_alarm_24s": 0.47047477744807126,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2303266833792052,
+      "hasta_duyarlilik_herhangi": 0.38923654568210264,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 85.0
+     },
+     {
+      "hasta_duyarlilik": 0.40801001251564456,
+      "hasta_ozgulluk": 0.9533368684190592,
+      "yanlis_alarm_24s": 0.536597428288823,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2366495450800274,
+      "hasta_duyarlilik_herhangi": 0.425531914893617,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 79.25
+     },
+     {
+      "hasta_duyarlilik": 0.3642052565707134,
+      "hasta_ozgulluk": 0.9700022725551095,
+      "yanlis_alarm_24s": 0.4723541048466864,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 8.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22705721999193595,
+      "hasta_duyarlilik_herhangi": 0.3742177722152691,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 84.5
+     },
+     {
+      "hasta_duyarlilik": 0.37296620775969963,
+      "hasta_ozgulluk": 0.9650026513142944,
+      "yanlis_alarm_24s": 0.47833827893175074,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22546806794874047,
+      "hasta_duyarlilik_herhangi": 0.38923654568210264,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 84.5
+     }
+    ]
+   },
+   "bootstrap": {
+    "gbm": {
+     "AUROC": [
+      0.8148598737339622,
+      0.8023315567780761,
+      0.8276104174627043
+     ],
+     "AUPRC": [
+      0.0729557319408396,
+      0.0634027087594468,
+      0.08329805688738309
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.22362851168060274,
+      0.1941080749938551,
+      0.25131335225923135
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.3643680526472594,
+      0.3296800366909806,
+      0.39812833081374926
+     ]
+    },
+    "gbm_davranissiz": {
+     "AUROC": [
+      0.8089382514566261,
+      0.7952024051213418,
+      0.8223381760894292
+     ],
+     "AUPRC": [
+      0.09240506791205687,
+      0.07757277629132261,
+      0.11029388167217898
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.24773444094639543,
+      0.21825789956060127,
+      0.27580880441500777
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.383787984790888,
+      0.34763800614154106,
+      0.41993865436001837
+     ]
+    },
+    "gbm_davranissiz_iw": {
+     "AUROC": [
+      0.7610947207848728,
+      0.7445095577511939,
+      0.7765495388389789
+     ],
+     "AUPRC": [
+      0.06618464162391068,
+      0.05716313700606756,
+      0.07593673892659503
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.2360594719785198,
+      0.20736099805468644,
+      0.2633765069159954
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.39936516333625427,
+      0.3659547022844895,
+      0.43237126662976855
+     ]
+    },
+    "rf": {
+     "AUROC": [
+      0.8118538169243446,
+      0.7993804058809357,
+      0.8235598364508347
+     ],
+     "AUPRC": [
+      0.05916367256882907,
+      0.053087085776946936,
+      0.06568318952704982
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.2019696754992005,
+      0.17284749196363286,
+      0.22965657564981273
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.3067683571894009,
+      0.2719316243143055,
+      0.33774491038802856
+     ]
+    },
+    "et": {
+     "AUROC": [
+      0.8105245512676924,
+      0.7976923371335257,
+      0.822425759618515
+     ],
+     "AUPRC": [
+      0.06422669923808212,
+      0.05696526246276537,
+      0.07172265031206095
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.2143520939262516,
+      0.18402680304626795,
+      0.2418621537598305
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.3369662090925431,
+      0.3030181627060837,
+      0.3660317667020019
+     ]
+    },
+    "mlp": {
+     "AUROC": [
+      0.7441880727416377,
+      0.7301905696208663,
+      0.7585988593424368
+     ],
+     "AUPRC": [
+      0.06534180383706972,
+      0.05607611131873577,
+      0.07443489196330469
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.19607614806648604,
+      0.17237359749342993,
+      0.21664352284803137
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.5400153143954812,
+      0.5103242364088278,
+      0.5685906293832859
+     ]
+    },
+    "lr": {
+     "AUROC": [
+      0.764597805837983,
+      0.749647204511651,
+      0.7797715186450672
+     ],
+     "AUPRC": [
+      0.07743905708658469,
+      0.06442690626174828,
+      0.09145782074792452
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.23223949298105026,
+      0.2069598972859094,
+      0.2576560029538404
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.5209469225828975,
+      0.4870076504192697,
+      0.5556952046921696
+     ]
+    },
+    "gru": {
+     "AUROC": [
+      0.7724875044253096,
+      0.7571149035914478,
+      0.7865447666737223
+     ],
+     "AUPRC": [
+      0.07561344276686383,
+      0.06383538503339661,
+      0.08766898852833077
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.23291134581663223,
+      0.2051245019490762,
+      0.2593108654018528
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.4387069073095625,
+      0.4060132404655048,
+      0.47017597754200885
+     ]
+    },
+    "gru_ozelliksiz": {
+     "AUROC": [
+      0.7656564107781605,
+      0.74920707472573,
+      0.7808427282437607
+     ],
+     "AUPRC": [
+      0.06705950436513118,
+      0.057782789254751526,
+      0.0777049830043269
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.22401989446724058,
+      0.1968111959844651,
+      0.25116374239065853
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.3507918776044363,
+      0.3176068551701463,
+      0.38188906938964956
+     ]
+    },
+    "gru_maskdrop": {
+     "AUROC": [
+      0.7784745336938897,
+      0.7631405732645371,
+      0.7926850225017535
+     ],
+     "AUPRC": [
+      0.07889964490197948,
+      0.06716725950434967,
+      0.09070442099921881
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.23440519326079037,
+      0.20624858146950653,
+      0.2610169729966024
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.4169348117311989,
+      0.38435995385486055,
+      0.4496969354056488
+     ]
+    },
+    "gru_coral": {
+     "AUROC": [
+      0.8011049665931337,
+      0.7880888729852075,
+      0.8142301768032557
+     ],
+     "AUPRC": [
+      0.08741862055780521,
+      0.07409414328726431,
+      0.10086354176273662
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.22720667121219423,
+      0.19981735685230542,
+      0.2514978002467408
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.4264897553723562,
+      0.39429873489946093,
+      0.4584869133286633
+     ]
+    },
+    "grud": {
+     "AUROC": [
+      0.7707562204092813,
+      0.7541008163549859,
+      0.7861035856971654
+     ],
+     "AUPRC": [
+      0.0729294215442861,
+      0.06278023259370753,
+      0.08423528917014161
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.2321348454731034,
+      0.20426279769640376,
+      0.259847323120164
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.3863956748238313,
+      0.3532038891028109,
+      0.41875161997683985
+     ]
+    },
+    "grud_decaysiz": {
+     "AUROC": [
+      0.7783597178440391,
+      0.7627083890227995,
+      0.7937792864348377
+     ],
+     "AUPRC": [
+      0.07472369705492889,
+      0.06365274879871928,
+      0.08636352288245794
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.23256136937727787,
+      0.20538926989167614,
+      0.25922437159679185
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.3882072478082465,
+      0.356028768054107,
+      0.4203491647819704
+     ]
+    }
+   },
+   "karsilastirma": [
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "AUROC",
+     "fark": -0.005921622277335978,
+     "ga": [
+      -0.011854653774017562,
+      -0.0003501696425640702
+     ],
+     "p": 0.036
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "AUPRC",
+     "fark": 0.01944933597121727,
+     "ga": [
+      0.008691373806274452,
+      0.03191597140552626
+     ],
+     "p": 0.0
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "fayda (uyarlanmış eşik)",
+     "fark": 0.024105929265792674,
+     "ga": [
+      0.01267614505068267,
+      0.03474432638906351
+     ],
+     "p": 0.0
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "zamanında yakalama (uyarlanmış eşik)",
+     "fark": 0.019419932143628568,
+     "ga": [
+      0.008062323458942453,
+      0.03126163108921729
+     ],
+     "p": 0.0
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 0,
+     "yalniz_a": 106,
+     "yalniz_b": 113,
+     "p": 0.685247828818336
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 1,
+     "yalniz_a": 65,
+     "yalniz_b": 143,
+     "p": 6.62862659129682e-08
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 2,
+     "yalniz_a": 123,
+     "yalniz_b": 113,
+     "p": 0.5580684294868852
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 3,
+     "yalniz_a": 156,
+     "yalniz_b": 116,
+     "p": 0.0178810607305789
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 4,
+     "yalniz_a": 244,
+     "yalniz_b": 87,
+     "p": 2.224947717267107e-18
+    }
+   ]
+  },
+  "B->A": {
+   "hasta_sayisi": 14236,
+   "septik_hasta": 1253,
+   "tohum_metrikleri": {
+    "gbm|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.524341580207502,
+      "hasta_ozgulluk": 0.8139875221443426,
+      "yanlis_alarm_24s": 0.954872509312055,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24958456367619647,
+      "hasta_duyarlilik_herhangi": 0.5897845171588189,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.6472466081404629,
+      "hasta_ozgulluk": 0.7230994377262574,
+      "yanlis_alarm_24s": 1.7839102705814143,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2845536066622216,
+      "hasta_duyarlilik_herhangi": 0.7007182761372706,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.656025538707103,
+      "hasta_ozgulluk": 0.7213278903181083,
+      "yanlis_alarm_24s": 1.707578532011362,
+      "erken_uyari_medyan": 10.5,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.285936942943842,
+      "hasta_duyarlilik_herhangi": 0.7118914604948124,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.6033519553072626,
+      "hasta_ozgulluk": 0.7595316952938458,
+      "yanlis_alarm_24s": 1.2344218600751637,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.27256841159901485,
+      "hasta_duyarlilik_herhangi": 0.6743814844373504,
+      "erken_uyari_medyan_herhangi": 29.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.6552274541101357,
+      "hasta_ozgulluk": 0.7140876530848032,
+      "yanlis_alarm_24s": 1.878711787205466,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2838811250663365,
+      "hasta_duyarlilik_herhangi": 0.7118914604948124,
+      "erken_uyari_medyan_herhangi": 32.5,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 74.25
+     }
+    ],
+    "gbm|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.4213886671987231,
+      "hasta_ozgulluk": 0.896711083724871,
+      "yanlis_alarm_24s": 0.43296363188914794,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2128138905142267,
+      "hasta_duyarlilik_herhangi": 0.48044692737430167,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.4317637669592977,
+      "hasta_ozgulluk": 0.8876222752830625,
+      "yanlis_alarm_24s": 0.5212081270360345,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19207718161901785,
+      "hasta_duyarlilik_herhangi": 0.4980047885075818,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.75,
+      "erken_uyari_q3_herhangi": 75.25
+     },
+     {
+      "hasta_duyarlilik": 0.432561851556265,
+      "hasta_ozgulluk": 0.8808441808518832,
+      "yanlis_alarm_24s": 0.5339717947969284,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1866352787492006,
+      "hasta_duyarlilik_herhangi": 0.5027932960893855,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 74.0
+     },
+     {
+      "hasta_duyarlilik": 0.44453312051077415,
+      "hasta_ozgulluk": 0.8798428714472772,
+      "yanlis_alarm_24s": 0.49422923714143896,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19993577270067633,
+      "hasta_duyarlilik_herhangi": 0.5195530726256983,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.42936951316839583,
+      "hasta_ozgulluk": 0.8863898944773935,
+      "yanlis_alarm_24s": 0.5236607533900886,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18635251534243222,
+      "hasta_duyarlilik_herhangi": 0.49880287310454907,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 75.0
+     }
+    ],
+    "gbm_davranissiz|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.578611332801277,
+      "hasta_ozgulluk": 0.7706231225448663,
+      "yanlis_alarm_24s": 0.9452622182920878,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25559036046211003,
+      "hasta_duyarlilik_herhangi": 0.6552274541101357,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.5482841181165203,
+      "hasta_ozgulluk": 0.79642609566356,
+      "yanlis_alarm_24s": 0.8011078529925796,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25553212045340123,
+      "hasta_duyarlilik_herhangi": 0.6185155626496409,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.5690343176376695,
+      "hasta_ozgulluk": 0.7638450281136872,
+      "yanlis_alarm_24s": 0.9594774404257893,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2558464532106846,
+      "hasta_duyarlilik_herhangi": 0.6424581005586593,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.5658419792498005,
+      "hasta_ozgulluk": 0.7701609797427406,
+      "yanlis_alarm_24s": 0.9269426010352753,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25244022914994085,
+      "hasta_duyarlilik_herhangi": 0.644852354349561,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 78.25
+     },
+     {
+      "hasta_duyarlilik": 0.5506783719074222,
+      "hasta_ozgulluk": 0.8045135947007626,
+      "yanlis_alarm_24s": 0.7439966964624619,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2693720148593668,
+      "hasta_duyarlilik_herhangi": 0.6185155626496409,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 77.0
+     }
+    ],
+    "gbm_davranissiz|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.47246608140462887,
+      "hasta_ozgulluk": 0.8453362088885465,
+      "yanlis_alarm_24s": 0.5542935560162341,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19805630774673763,
+      "hasta_duyarlilik_herhangi": 0.5618515562649641,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 7.75,
+      "erken_uyari_q3_herhangi": 75.25
+     },
+     {
+      "hasta_duyarlilik": 0.4644852354349561,
+      "hasta_ozgulluk": 0.860124778556574,
+      "yanlis_alarm_24s": 0.4944294515376883,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20796282436827285,
+      "hasta_duyarlilik_herhangi": 0.5403032721468476,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.47007182761372707,
+      "hasta_ozgulluk": 0.8470307324963414,
+      "yanlis_alarm_24s": 0.5433818714206462,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1980976744818953,
+      "hasta_duyarlilik_herhangi": 0.5538707102952913,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.25,
+      "erken_uyari_q3_herhangi": 79.0
+     },
+     {
+      "hasta_duyarlilik": 0.48204309656823624,
+      "hasta_ozgulluk": 0.8442578756835862,
+      "yanlis_alarm_24s": 0.5548441456059197,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2002136374151234,
+      "hasta_duyarlilik_herhangi": 0.5690343176376695,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.4668794892258579,
+      "hasta_ozgulluk": 0.8648232303781869,
+      "yanlis_alarm_24s": 0.4477294436125351,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21996815849991158,
+      "hasta_duyarlilik_herhangi": 0.5355147645650439,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 75.0
+     }
+    ],
+    "gbm_davranissiz_iw|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.6344772545889864,
+      "hasta_ozgulluk": 0.6956019409997689,
+      "yanlis_alarm_24s": 1.5143716396307714,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.26837785246771634,
+      "hasta_duyarlilik_herhangi": 0.7110933758978452,
+      "erken_uyari_medyan_herhangi": 29.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.5993615323224262,
+      "hasta_ozgulluk": 0.7132403912809058,
+      "yanlis_alarm_24s": 1.1545863695707486,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.229787587257957,
+      "hasta_duyarlilik_herhangi": 0.6999201915403033,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 74.0
+     },
+     {
+      "hasta_duyarlilik": 0.5674381484437351,
+      "hasta_ozgulluk": 0.7708541939459292,
+      "yanlis_alarm_24s": 1.1449760785507814,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2932672917035203,
+      "hasta_duyarlilik_herhangi": 0.6153232242617718,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 77.5
+     },
+     {
+      "hasta_duyarlilik": 0.5666400638467678,
+      "hasta_ozgulluk": 0.7801740737888008,
+      "yanlis_alarm_24s": 1.029352264716801,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.3045190436663991,
+      "hasta_duyarlilik_herhangi": 0.6001596169193935,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 10.75,
+      "erken_uyari_q3_herhangi": 79.0
+     },
+     {
+      "hasta_duyarlilik": 0.6169193934557063,
+      "hasta_ozgulluk": 0.7134714626819687,
+      "yanlis_alarm_24s": 1.2683081466403607,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25532637537590663,
+      "hasta_duyarlilik_herhangi": 0.7039106145251397,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 74.0
+     }
+    ],
+    "gbm_davranissiz_iw|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.4652833200319234,
+      "hasta_ozgulluk": 0.8325502580297311,
+      "yanlis_alarm_24s": 0.6289735258172293,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.17987317829879304,
+      "hasta_duyarlilik_herhangi": 0.5490822027134876,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 74.0
+     },
+     {
+      "hasta_duyarlilik": 0.47805267358339987,
+      "hasta_ozgulluk": 0.8126781175383193,
+      "yanlis_alarm_24s": 0.6311258305769094,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.17302589503190957,
+      "hasta_duyarlilik_herhangi": 0.5849960095770151,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.4381484437350359,
+      "hasta_ozgulluk": 0.8786875144419626,
+      "yanlis_alarm_24s": 0.47480844070525524,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2036160513818395,
+      "hasta_duyarlilik_herhangi": 0.5003990422984836,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 79.5
+     },
+     {
+      "hasta_duyarlilik": 0.43735035913806863,
+      "hasta_ozgulluk": 0.8944003697142417,
+      "yanlis_alarm_24s": 0.3527277125922342,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2329660221257604,
+      "hasta_duyarlilik_herhangi": 0.4772545889864326,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.4652833200319234,
+      "hasta_ozgulluk": 0.8323191866286682,
+      "yanlis_alarm_24s": 0.5892810217608022,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.17353563118289814,
+      "hasta_duyarlilik_herhangi": 0.5586592178770949,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.75,
+      "erken_uyari_q3_herhangi": 74.0
+     }
+    ],
+    "rf|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.4062250598563448,
+      "hasta_ozgulluk": 0.9498575059693445,
+      "yanlis_alarm_24s": 0.19981396745681834,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25536311556831637,
+      "hasta_duyarlilik_herhangi": 0.4142059058260176,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 83.0
+     },
+     {
+      "hasta_duyarlilik": 0.38148443735035914,
+      "hasta_ozgulluk": 0.9626434568281599,
+      "yanlis_alarm_24s": 0.14435457969575755,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2394015430880813,
+      "hasta_duyarlilik_herhangi": 0.39664804469273746,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 82.0
+     },
+     {
+      "hasta_duyarlilik": 0.38786911412609737,
+      "hasta_ozgulluk": 0.9567126242008781,
+      "yanlis_alarm_24s": 0.1732355063547215,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2382430023540939,
+      "hasta_duyarlilik_herhangi": 0.39904229848363926,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 82.25
+     },
+     {
+      "hasta_duyarlilik": 0.39106145251396646,
+      "hasta_ozgulluk": 0.9589463144111531,
+      "yanlis_alarm_24s": 0.14765811723387126,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24233667623726005,
+      "hasta_duyarlilik_herhangi": 0.4038308060654429,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.38866719872306466,
+      "hasta_ozgulluk": 0.9574058384040669,
+      "yanlis_alarm_24s": 0.17789049106751814,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 5.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24000381009402777,
+      "hasta_duyarlilik_herhangi": 0.4046288906624102,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 12.0,
+      "erken_uyari_q3_herhangi": 82.5
+     }
+    ],
+    "rf|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.4158020750199521,
+      "hasta_ozgulluk": 0.9416929831317877,
+      "yanlis_alarm_24s": 0.23645320197044334,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.263814992719999,
+      "hasta_duyarlilik_herhangi": 0.4245810055865922,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 9.75,
+      "erken_uyari_q3_herhangi": 81.5
+     },
+     {
+      "hasta_duyarlilik": 0.4166001596169194,
+      "hasta_ozgulluk": 0.9411538165293075,
+      "yanlis_alarm_24s": 0.22844462612047067,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.26093401733592786,
+      "hasta_duyarlilik_herhangi": 0.42936951316839583,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 79.0
+     },
+     {
+      "hasta_duyarlilik": 0.4166001596169194,
+      "hasta_ozgulluk": 0.9414619117307248,
+      "yanlis_alarm_24s": 0.23760443474887694,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2570556137653255,
+      "hasta_duyarlilik_herhangi": 0.42617717478052675,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 80.75
+     },
+     {
+      "hasta_duyarlilik": 0.42936951316839583,
+      "hasta_ozgulluk": 0.9383809597165524,
+      "yanlis_alarm_24s": 0.2255415173748556,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2654511559553131,
+      "hasta_duyarlilik_herhangi": 0.4389465283320032,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 10.25,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.4166001596169194,
+      "hasta_ozgulluk": 0.9430794115381653,
+      "yanlis_alarm_24s": 0.23985684670668175,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25600429996325985,
+      "hasta_duyarlilik_herhangi": 0.42936951316839583,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 81.0
+     }
+    ],
+    "et|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.3822825219473264,
+      "hasta_ozgulluk": 0.9036432257567588,
+      "yanlis_alarm_24s": 0.22684291095047615,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.14182367429139056,
+      "hasta_duyarlilik_herhangi": 0.4309656823623304,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.75,
+      "erken_uyari_q3_herhangi": 77.25
+     },
+     {
+      "hasta_duyarlilik": 0.42697525937749403,
+      "hasta_ozgulluk": 0.8514981129168914,
+      "yanlis_alarm_24s": 0.3809579424633879,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15939637224618652,
+      "hasta_duyarlilik_herhangi": 0.4868316041500399,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 7.25,
+      "erken_uyari_q3_herhangi": 79.75
+     },
+     {
+      "hasta_duyarlilik": 0.349561053471668,
+      "hasta_ozgulluk": 0.9063390587691597,
+      "yanlis_alarm_24s": 0.21793337031738153,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1326936004027814,
+      "hasta_duyarlilik_herhangi": 0.40063846767757383,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.3423782920989625,
+      "hasta_ozgulluk": 0.9165062004159286,
+      "yanlis_alarm_24s": 0.1858990669174908,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.11713535359033328,
+      "hasta_duyarlilik_herhangi": 0.3902633679169992,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.3559457302474062,
+      "hasta_ozgulluk": 0.910883462990064,
+      "yanlis_alarm_24s": 0.19976391385775602,
+      "erken_uyari_medyan": 7.5,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.12041312305242964,
+      "hasta_duyarlilik_herhangi": 0.40782122905027934,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 77.5
+     }
+    ],
+    "et|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.4836392657621708,
+      "hasta_ozgulluk": 0.8105214511283987,
+      "yanlis_alarm_24s": 0.5621519710690197,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19343248649457745,
+      "hasta_duyarlilik_herhangi": 0.5283320031923384,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 80.5
+     },
+     {
+      "hasta_duyarlilik": 0.48204309656823624,
+      "hasta_ozgulluk": 0.7995840714780867,
+      "yanlis_alarm_24s": 0.5804215347267699,
+      "erken_uyari_medyan": 8.5,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18130522935405302,
+      "hasta_duyarlilik_herhangi": 0.5418994413407822,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 82.0
+     },
+     {
+      "hasta_duyarlilik": 0.49880287310454907,
+      "hasta_ozgulluk": 0.7848725256104137,
+      "yanlis_alarm_24s": 0.6145080356882161,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18291254473458615,
+      "hasta_duyarlilik_herhangi": 0.5570630486831604,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.4836392657621708,
+      "hasta_ozgulluk": 0.7818685973965955,
+      "yanlis_alarm_24s": 0.5998423311629537,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18590646219162055,
+      "hasta_duyarlilik_herhangi": 0.5458898643256185,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 8.75,
+      "erken_uyari_q3_herhangi": 79.25
+     },
+     {
+      "hasta_duyarlilik": 0.49162011173184356,
+      "hasta_ozgulluk": 0.7940383578525765,
+      "yanlis_alarm_24s": 0.6133067493107203,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.178465892854713,
+      "hasta_duyarlilik_herhangi": 0.5434956105347167,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 82.0
+     }
+    ],
+    "mlp|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.7549880287310455,
+      "hasta_ozgulluk": 0.327274127705461,
+      "yanlis_alarm_24s": 3.2098872542681125,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19586060498850172,
+      "hasta_duyarlilik_herhangi": 0.8180367118914605,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.7190742218675179,
+      "hasta_ozgulluk": 0.42740506816606333,
+      "yanlis_alarm_24s": 3.049465469273347,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.14736164596061996,
+      "hasta_duyarlilik_herhangi": 0.8443735035913806,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.7023144453312051,
+      "hasta_ozgulluk": 0.3497650774089194,
+      "yanlis_alarm_24s": 3.128600209390889,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1255790662548137,
+      "hasta_duyarlilik_herhangi": 0.7741420590582602,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 77.75
+     },
+     {
+      "hasta_duyarlilik": 0.6943335993615323,
+      "hasta_ozgulluk": 0.5316952938457984,
+      "yanlis_alarm_24s": 4.289142957250055,
+      "erken_uyari_medyan": 11.5,
+      "erken_uyari_q1": 4.25,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19309964756630246,
+      "hasta_duyarlilik_herhangi": 0.7374301675977654,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.7517956903431764,
+      "hasta_ozgulluk": 0.48340137102364633,
+      "yanlis_alarm_24s": 2.7897373437389206,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2097671760399516,
+      "hasta_duyarlilik_herhangi": 0.8100558659217877,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     }
+    ],
+    "mlp|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.46288906624102155,
+      "hasta_ozgulluk": 0.739659554802434,
+      "yanlis_alarm_24s": 0.7747296062867319,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 11.0,
+      "fayda": 0.12060036195893264,
+      "hasta_duyarlilik_herhangi": 0.5642458100558659,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.4349561053471668,
+      "hasta_ozgulluk": 0.7363475313871987,
+      "yanlis_alarm_24s": 0.8784907171429406,
+      "erken_uyari_medyan": 5.0,
+      "erken_uyari_q1": 0.0,
+      "erken_uyari_q3": 11.0,
+      "fayda": 0.09161779313910925,
+      "hasta_duyarlilik_herhangi": 0.6025538707102953,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.441340782122905,
+      "hasta_ozgulluk": 0.6677193252715089,
+      "yanlis_alarm_24s": 0.9066208398159696,
+      "erken_uyari_medyan": 6.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 11.0,
+      "fayda": 0.07197566982813755,
+      "hasta_duyarlilik_herhangi": 0.5570630486831604,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 79.75
+     },
+     {
+      "hasta_duyarlilik": 0.3391859537110934,
+      "hasta_ozgulluk": 0.8472618038974044,
+      "yanlis_alarm_24s": 0.7460488940240174,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.10775952863693891,
+      "hasta_duyarlilik_herhangi": 0.38946528332003194,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 8.75,
+      "erken_uyari_q3_herhangi": 83.5
+     },
+     {
+      "hasta_duyarlilik": 0.46608140462889064,
+      "hasta_ozgulluk": 0.7696988369406147,
+      "yanlis_alarm_24s": 0.7169677529688041,
+      "erken_uyari_medyan": 7.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 11.0,
+      "fayda": 0.1292715916667801,
+      "hasta_duyarlilik_herhangi": 0.5802075019952115,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 74.5
+     }
+    ],
+    "lr|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.7613727055067837,
+      "hasta_ozgulluk": 0.5087422013402141,
+      "yanlis_alarm_24s": 3.1303020317590087,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2631433275728341,
+      "hasta_duyarlilik_herhangi": 0.8060654429369514,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.7613727055067837,
+      "hasta_ozgulluk": 0.5087422013402141,
+      "yanlis_alarm_24s": 3.1303020317590087,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2631433275728341,
+      "hasta_duyarlilik_herhangi": 0.8060654429369514,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.7613727055067837,
+      "hasta_ozgulluk": 0.5087422013402141,
+      "yanlis_alarm_24s": 3.1303020317590087,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2631433275728341,
+      "hasta_duyarlilik_herhangi": 0.8060654429369514,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.7613727055067837,
+      "hasta_ozgulluk": 0.5087422013402141,
+      "yanlis_alarm_24s": 3.1303020317590087,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2631433275728341,
+      "hasta_duyarlilik_herhangi": 0.8060654429369514,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.7613727055067837,
+      "hasta_ozgulluk": 0.5087422013402141,
+      "yanlis_alarm_24s": 3.1303020317590087,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2631433275728341,
+      "hasta_duyarlilik_herhangi": 0.8060654429369514,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 76.0
+     }
+    ],
+    "lr|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.46608140462889064,
+      "hasta_ozgulluk": 0.7950396672571824,
+      "yanlis_alarm_24s": 0.69324234701326,
+      "erken_uyari_medyan": 7.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15813033243070393,
+      "hasta_duyarlilik_herhangi": 0.5371109337589784,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.46608140462889064,
+      "hasta_ozgulluk": 0.7950396672571824,
+      "yanlis_alarm_24s": 0.69324234701326,
+      "erken_uyari_medyan": 7.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15813033243070393,
+      "hasta_duyarlilik_herhangi": 0.5371109337589784,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.46608140462889064,
+      "hasta_ozgulluk": 0.7950396672571824,
+      "yanlis_alarm_24s": 0.69324234701326,
+      "erken_uyari_medyan": 7.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15813033243070393,
+      "hasta_duyarlilik_herhangi": 0.5371109337589784,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.46608140462889064,
+      "hasta_ozgulluk": 0.7950396672571824,
+      "yanlis_alarm_24s": 0.69324234701326,
+      "erken_uyari_medyan": 7.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15813033243070393,
+      "hasta_duyarlilik_herhangi": 0.5371109337589784,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.46608140462889064,
+      "hasta_ozgulluk": 0.7950396672571824,
+      "yanlis_alarm_24s": 0.69324234701326,
+      "erken_uyari_medyan": 7.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15813033243070393,
+      "hasta_duyarlilik_herhangi": 0.5371109337589784,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 78.0
+     }
+    ],
+    "gru|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.4565043894652833,
+      "hasta_ozgulluk": 0.8424863282754371,
+      "yanlis_alarm_24s": 0.5720625836833609,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1830159615724803,
+      "hasta_duyarlilik_herhangi": 0.524341580207502,
+      "erken_uyari_medyan_herhangi": 29.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 73.0
+     },
+     {
+      "hasta_duyarlilik": 0.4692737430167598,
+      "hasta_ozgulluk": 0.8319340676268967,
+      "yanlis_alarm_24s": 0.6721197282089572,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18797806474438356,
+      "hasta_duyarlilik_herhangi": 0.5482841181165203,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 73.5
+     },
+     {
+      "hasta_duyarlilik": 0.44533120510774143,
+      "hasta_ozgulluk": 0.8592004929523223,
+      "yanlis_alarm_24s": 0.5736142452542932,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.196090299228456,
+      "hasta_duyarlilik_herhangi": 0.509976057462091,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 73.0
+     },
+     {
+      "hasta_duyarlilik": 0.5075818036711891,
+      "hasta_ozgulluk": 0.8171454979588693,
+      "yanlis_alarm_24s": 0.7400925157356002,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21543795670100288,
+      "hasta_duyarlilik_herhangi": 0.5634477254588987,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 75.75
+     },
+     {
+      "hasta_duyarlilik": 0.4533120510774142,
+      "hasta_ozgulluk": 0.8452591850881922,
+      "yanlis_alarm_24s": 0.5883800569776803,
+      "erken_uyari_medyan": 8.5,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19213596592687346,
+      "hasta_duyarlilik_herhangi": 0.5227454110135674,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 75.5
+     }
+    ],
+    "gru|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.45411013567438147,
+      "hasta_ozgulluk": 0.8464145420935069,
+      "yanlis_alarm_24s": 0.5556950567899792,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18154036658547543,
+      "hasta_duyarlilik_herhangi": 0.518754988028731,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 74.75
+     },
+     {
+      "hasta_duyarlilik": 0.45171588188347966,
+      "hasta_ozgulluk": 0.8457213278903181,
+      "yanlis_alarm_24s": 0.604597423073875,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1799248867177401,
+      "hasta_duyarlilik_herhangi": 0.529928172386273,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 72.25
+     },
+     {
+      "hasta_duyarlilik": 0.44373503591380686,
+      "hasta_ozgulluk": 0.8602788261572826,
+      "yanlis_alarm_24s": 0.5689092069424342,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.194891752507178,
+      "hasta_duyarlilik_herhangi": 0.5091779728651237,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 73.0
+     },
+     {
+      "hasta_duyarlilik": 0.441340782122905,
+      "hasta_ozgulluk": 0.86112608796118,
+      "yanlis_alarm_24s": 0.5204072694510372,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18874443794309356,
+      "hasta_duyarlilik_herhangi": 0.49880287310454907,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.44533120510774143,
+      "hasta_ozgulluk": 0.8519602557190171,
+      "yanlis_alarm_24s": 0.5562956999787272,
+      "erken_uyari_medyan": 8.5,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18751595476874094,
+      "hasta_duyarlilik_herhangi": 0.5107741420590582,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 76.0
+     }
+    ],
+    "gru_ozelliksiz|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.3790901835594573,
+      "hasta_ozgulluk": 0.9345297696988369,
+      "yanlis_alarm_24s": 0.39121893027116533,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.258041067370627,
+      "hasta_duyarlilik_herhangi": 0.3902633679169992,
+      "erken_uyari_medyan_herhangi": 38.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 84.0
+     },
+     {
+      "hasta_duyarlilik": 0.4158020750199521,
+      "hasta_ozgulluk": 0.8809982284525919,
+      "yanlis_alarm_24s": 0.7477006627930742,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2415145123760019,
+      "hasta_duyarlilik_herhangi": 0.4652833200319234,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 11.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.4932162809257781,
+      "hasta_ozgulluk": 0.8035893090965108,
+      "yanlis_alarm_24s": 1.134865251540191,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25052946699506057,
+      "hasta_duyarlilik_herhangi": 0.5458898643256185,
+      "erken_uyari_medyan_herhangi": 29.5,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 72.0
+     },
+     {
+      "hasta_duyarlilik": 0.43335993615323226,
+      "hasta_ozgulluk": 0.8669028729877533,
+      "yanlis_alarm_24s": 0.8841467738369838,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 6.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2564440936738832,
+      "hasta_duyarlilik_herhangi": 0.4533120510774142,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.45411013567438147,
+      "hasta_ozgulluk": 0.8492644227066164,
+      "yanlis_alarm_24s": 0.9399064831924184,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24703533862210678,
+      "hasta_duyarlilik_herhangi": 0.49002394253790904,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 75.75
+     }
+    ],
+    "gru_ozelliksiz|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.35355147645650437,
+      "hasta_ozgulluk": 0.9515520295771394,
+      "yanlis_alarm_24s": 0.28880926658963973,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24213446910421974,
+      "hasta_duyarlilik_herhangi": 0.3647246608140463,
+      "erken_uyari_medyan_herhangi": 37.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 83.0
+     },
+     {
+      "hasta_duyarlilik": 0.34397446129289705,
+      "hasta_ozgulluk": 0.928830008472618,
+      "yanlis_alarm_24s": 0.41484422902858475,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20552844643416027,
+      "hasta_duyarlilik_herhangi": 0.37749401436552277,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 84.0
+     },
+     {
+      "hasta_duyarlilik": 0.3559457302474062,
+      "hasta_ozgulluk": 0.9034121543556959,
+      "yanlis_alarm_24s": 0.48336760614491353,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19490372708840784,
+      "hasta_duyarlilik_herhangi": 0.39984038308060654,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 77.0
+     },
+     {
+      "hasta_duyarlilik": 0.329608938547486,
+      "hasta_ozgulluk": 0.930062389278287,
+      "yanlis_alarm_24s": 0.42125108970856295,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 7.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20859067343411944,
+      "hasta_duyarlilik_herhangi": 0.35195530726256985,
+      "erken_uyari_medyan_herhangi": 40.0,
+      "erken_uyari_q1_herhangi": 14.0,
+      "erken_uyari_q3_herhangi": 85.0
+     },
+     {
+      "hasta_duyarlilik": 0.3423782920989625,
+      "hasta_ozgulluk": 0.9190479858276207,
+      "yanlis_alarm_24s": 0.4725560287474504,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2013433302943298,
+      "hasta_duyarlilik_herhangi": 0.37110933758978454,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 83.0
+     }
+    ],
+    "gru_maskdrop|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.45411013567438147,
+      "hasta_ozgulluk": 0.8471077562966957,
+      "yanlis_alarm_24s": 0.714364965817563,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2329916041856605,
+      "hasta_duyarlilik_herhangi": 0.5067837190742218,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.4836392657621708,
+      "hasta_ozgulluk": 0.8371716860509898,
+      "yanlis_alarm_24s": 0.6653124387364804,
+      "erken_uyari_medyan": 9.5,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2091526623032019,
+      "hasta_duyarlilik_herhangi": 0.5347166799680766,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.40782122905027934,
+      "hasta_ozgulluk": 0.8951706077177848,
+      "yanlis_alarm_24s": 0.46554852487872433,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23032453836628614,
+      "hasta_duyarlilik_herhangi": 0.4461292897047087,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 78.5
+     },
+     {
+      "hasta_duyarlilik": 0.4349561053471668,
+      "hasta_ozgulluk": 0.8940152507124701,
+      "yanlis_alarm_24s": 0.5274147733197632,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22613996652560256,
+      "hasta_duyarlilik_herhangi": 0.4668794892258579,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.4301675977653631,
+      "hasta_ozgulluk": 0.8539628745282293,
+      "yanlis_alarm_24s": 0.6003929207526393,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21052103035828498,
+      "hasta_duyarlilik_herhangi": 0.47086991221069435,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 78.0
+     }
+    ],
+    "gru_maskdrop|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.3758978451715882,
+      "hasta_ozgulluk": 0.8929369175075098,
+      "yanlis_alarm_24s": 0.4560383410568817,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20231626501925465,
+      "hasta_duyarlilik_herhangi": 0.4245810055865922,
+      "erken_uyari_medyan_herhangi": 32.5,
+      "erken_uyari_q1_herhangi": 9.0,
+      "erken_uyari_q3_herhangi": 76.25
+     },
+     {
+      "hasta_duyarlilik": 0.4581005586592179,
+      "hasta_ozgulluk": 0.8612031117615343,
+      "yanlis_alarm_24s": 0.5532424304359251,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19273197349263158,
+      "hasta_duyarlilik_herhangi": 0.5091779728651237,
+      "erken_uyari_medyan_herhangi": 29.0,
+      "erken_uyari_q1_herhangi": 6.25,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.38946528332003194,
+      "hasta_ozgulluk": 0.9098821535854579,
+      "yanlis_alarm_24s": 0.39597402218208666,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 4.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.22085427751092007,
+      "hasta_duyarlilik_herhangi": 0.4221867517956903,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.40702314445331206,
+      "hasta_ozgulluk": 0.9092659631826234,
+      "yanlis_alarm_24s": 0.43876984938037816,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21058199186272783,
+      "hasta_duyarlilik_herhangi": 0.4349561053471668,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 79.0
+     },
+     {
+      "hasta_duyarlilik": 0.3974461292897047,
+      "hasta_ozgulluk": 0.8758376338288532,
+      "yanlis_alarm_24s": 0.48281701655522785,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19467403284845355,
+      "hasta_duyarlilik_herhangi": 0.43735035913806863,
+      "erken_uyari_medyan_herhangi": 34.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 78.25
+     }
+    ],
+    "gru_coral|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.45171588188347966,
+      "hasta_ozgulluk": 0.8421782330740198,
+      "yanlis_alarm_24s": 0.5734140308580438,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18196056552681358,
+      "hasta_duyarlilik_herhangi": 0.5195530726256983,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 73.0
+     },
+     {
+      "hasta_duyarlilik": 0.45490822027134875,
+      "hasta_ozgulluk": 0.8460294230917353,
+      "yanlis_alarm_24s": 0.6051980662626228,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18848371865177108,
+      "hasta_duyarlilik_herhangi": 0.5307262569832403,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 72.0
+     },
+     {
+      "hasta_duyarlilik": 0.4692737430167598,
+      "hasta_ozgulluk": 0.8467226372949241,
+      "yanlis_alarm_24s": 0.6419874615734349,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20558532569500204,
+      "hasta_duyarlilik_herhangi": 0.5307262569832403,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 73.0
+     },
+     {
+      "hasta_duyarlilik": 0.4852354349561053,
+      "hasta_ozgulluk": 0.8350150196410691,
+      "yanlis_alarm_24s": 0.6191630204010128,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.21408727836819122,
+      "hasta_duyarlilik_herhangi": 0.5426975259377494,
+      "erken_uyari_medyan_herhangi": 29.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.4501197126895451,
+      "hasta_ozgulluk": 0.8553493029346068,
+      "yanlis_alarm_24s": 0.5835749114676967,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1895812978813156,
+      "hasta_duyarlilik_herhangi": 0.5115722266560255,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 75.0
+     }
+    ],
+    "gru_coral|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.4493216280925778,
+      "hasta_ozgulluk": 0.8461064468920897,
+      "yanlis_alarm_24s": 0.5545438240115457,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.17981820408496513,
+      "hasta_duyarlilik_herhangi": 0.5163607342378292,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 73.0
+     },
+     {
+      "hasta_duyarlilik": 0.4533120510774142,
+      "hasta_ozgulluk": 0.8499576369098051,
+      "yanlis_alarm_24s": 0.5885802713739295,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1858740763923853,
+      "hasta_duyarlilik_herhangi": 0.5259377494014366,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 5.5,
+      "erken_uyari_q3_herhangi": 71.5
+     },
+     {
+      "hasta_duyarlilik": 0.45171588188347966,
+      "hasta_ozgulluk": 0.8625125163675575,
+      "yanlis_alarm_24s": 0.5704608685133664,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19848140538039716,
+      "hasta_duyarlilik_herhangi": 0.5131683958499601,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 73.0
+     },
+     {
+      "hasta_duyarlilik": 0.44373503591380686,
+      "hasta_ozgulluk": 0.8608179927597628,
+      "yanlis_alarm_24s": 0.5034390993689075,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1982993373157888,
+      "hasta_duyarlilik_herhangi": 0.5083798882681564,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.4421388667198723,
+      "hasta_ozgulluk": 0.8612031117615343,
+      "yanlis_alarm_24s": 0.5497386785015621,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.184857869885289,
+      "hasta_duyarlilik_herhangi": 0.5003990422984836,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 75.5
+     }
+    ],
+    "grud|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.5466879489225858,
+      "hasta_ozgulluk": 0.7547562196718786,
+      "yanlis_alarm_24s": 1.1791626867103524,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24053422961259516,
+      "hasta_duyarlilik_herhangi": 0.5897845171588189,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.5833998403830806,
+      "hasta_ozgulluk": 0.7361164599861357,
+      "yanlis_alarm_24s": 1.3938425730886825,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.25884499721046694,
+      "hasta_duyarlilik_herhangi": 0.6320830007980845,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 75.0
+     },
+     {
+      "hasta_duyarlilik": 0.5426975259377494,
+      "hasta_ozgulluk": 0.7587614572903028,
+      "yanlis_alarm_24s": 1.039563198925516,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24644150825293587,
+      "hasta_duyarlilik_herhangi": 0.6089385474860335,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 78.5
+     },
+     {
+      "hasta_duyarlilik": 0.5339185953711093,
+      "hasta_ozgulluk": 0.785719787414311,
+      "yanlis_alarm_24s": 1.0689446615751033,
+      "erken_uyari_medyan": 12.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2649177427914382,
+      "hasta_duyarlilik_herhangi": 0.5650438946528332,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 80.25
+     },
+     {
+      "hasta_duyarlilik": 0.5953711093375897,
+      "hasta_ozgulluk": 0.711545867673111,
+      "yanlis_alarm_24s": 1.686706181202371,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.2524315203635919,
+      "hasta_duyarlilik_herhangi": 0.6440542697525937,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 74.0
+     }
+    ],
+    "grud|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.41021548284118114,
+      "hasta_ozgulluk": 0.8705229916044057,
+      "yanlis_alarm_24s": 0.525863111748831,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.19118289812080724,
+      "hasta_duyarlilik_herhangi": 0.4501197126895451,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 6.75,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.4229848363926576,
+      "hasta_ozgulluk": 0.866363706385273,
+      "yanlis_alarm_24s": 0.542581013835649,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.18487311026139974,
+      "hasta_duyarlilik_herhangi": 0.47805267358339987,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.41021548284118114,
+      "hasta_ozgulluk": 0.8719864438111377,
+      "yanlis_alarm_24s": 0.5086947272704521,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20554259821197732,
+      "hasta_duyarlilik_herhangi": 0.46368715083798884,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 10.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.4022346368715084,
+      "hasta_ozgulluk": 0.8928598937071555,
+      "yanlis_alarm_24s": 0.44792965800878437,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.20633999646205559,
+      "hasta_duyarlilik_herhangi": 0.432561851556265,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.38946528332003194,
+      "hasta_ozgulluk": 0.8691365631980282,
+      "yanlis_alarm_24s": 0.6065495134373058,
+      "erken_uyari_medyan": 8.5,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1609454476180109,
+      "hasta_duyarlilik_herhangi": 0.44373503591380686,
+      "erken_uyari_medyan_herhangi": 32.5,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 77.25
+     }
+    ],
+    "grud_decaysiz|dogrulama": [
+     {
+      "hasta_duyarlilik": 0.5650438946528332,
+      "hasta_ozgulluk": 0.7216359855195256,
+      "yanlis_alarm_24s": 1.5148721756213945,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23303297092081815,
+      "hasta_duyarlilik_herhangi": 0.6145251396648045,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 79.75
+     },
+     {
+      "hasta_duyarlilik": 0.573024740622506,
+      "hasta_ozgulluk": 0.7311099129631056,
+      "yanlis_alarm_24s": 1.3251189815761044,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.23878076991114322,
+      "hasta_duyarlilik_herhangi": 0.6256983240223464,
+      "erken_uyari_medyan_herhangi": 30.0,
+      "erken_uyari_q1_herhangi": 6.0,
+      "erken_uyari_q3_herhangi": 76.0
+     },
+     {
+      "hasta_duyarlilik": 0.5235434956105347,
+      "hasta_ozgulluk": 0.7938843102518678,
+      "yanlis_alarm_24s": 1.1328631075776978,
+      "erken_uyari_medyan": 11.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24990542802324162,
+      "hasta_duyarlilik_herhangi": 0.5746209098164405,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 76.25
+     },
+     {
+      "hasta_duyarlilik": 0.5395051875498803,
+      "hasta_ozgulluk": 0.7253331279365324,
+      "yanlis_alarm_24s": 1.1550368519623095,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.228784988229531,
+      "hasta_duyarlilik_herhangi": 0.6137270550678372,
+      "erken_uyari_medyan_herhangi": 32.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 78.0
+     },
+     {
+      "hasta_duyarlilik": 0.5905826017557861,
+      "hasta_ozgulluk": 0.7001463452206732,
+      "yanlis_alarm_24s": 1.720342199772256,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 2.75,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.24204629264243632,
+      "hasta_duyarlilik_herhangi": 0.6496408619313647,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 75.0
+     }
+    ],
+    "grud_decaysiz|uyarlanmis": [
+     {
+      "hasta_duyarlilik": 0.38148443735035914,
+      "hasta_ozgulluk": 0.8721404914118462,
+      "yanlis_alarm_24s": 0.5637536862390143,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.16967219583883306,
+      "hasta_duyarlilik_herhangi": 0.4221867517956903,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 80.0
+     },
+     {
+      "hasta_duyarlilik": 0.42617717478052675,
+      "hasta_ozgulluk": 0.8543479935300008,
+      "yanlis_alarm_24s": 0.5702606541171171,
+      "erken_uyari_medyan": 8.0,
+      "erken_uyari_q1": 1.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.17157071126291012,
+      "hasta_duyarlilik_herhangi": 0.48124501197126895,
+      "erken_uyari_medyan_herhangi": 31.0,
+      "erken_uyari_q1_herhangi": 5.0,
+      "erken_uyari_q3_herhangi": 79.0
+     },
+     {
+      "hasta_duyarlilik": 0.3822825219473264,
+      "hasta_ozgulluk": 0.9022567973503812,
+      "yanlis_alarm_24s": 0.46720029364778115,
+      "erken_uyari_medyan": 10.0,
+      "erken_uyari_q1": 2.5,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1932180326307339,
+      "hasta_duyarlilik_herhangi": 0.4277733439744613,
+      "erken_uyari_medyan_herhangi": 33.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 76.25
+     },
+     {
+      "hasta_duyarlilik": 0.4062250598563448,
+      "hasta_ozgulluk": 0.8590464453516137,
+      "yanlis_alarm_24s": 0.5281655773056982,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 3.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.1791166024847257,
+      "hasta_duyarlilik_herhangi": 0.45411013567438147,
+      "erken_uyari_medyan_herhangi": 36.0,
+      "erken_uyari_q1_herhangi": 8.0,
+      "erken_uyari_q3_herhangi": 81.0
+     },
+     {
+      "hasta_duyarlilik": 0.37110933758978454,
+      "hasta_ozgulluk": 0.8697527536008627,
+      "yanlis_alarm_24s": 0.603696458290753,
+      "erken_uyari_medyan": 9.0,
+      "erken_uyari_q1": 2.0,
+      "erken_uyari_q3": 12.0,
+      "fayda": 0.15578440310794817,
+      "hasta_duyarlilik_herhangi": 0.41899441340782123,
+      "erken_uyari_medyan_herhangi": 35.0,
+      "erken_uyari_q1_herhangi": 7.0,
+      "erken_uyari_q3_herhangi": 80.0
+     }
+    ]
+   },
+   "bootstrap": {
+    "gbm": {
+     "AUROC": [
+      0.7632539054950297,
+      0.7523017038525971,
+      0.7746284150388222
+     ],
+     "AUPRC": [
+      0.08379621720084705,
+      0.07658549818715812,
+      0.09229222783202458
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.1953357476047774,
+      0.1781543260800334,
+      0.2125190128473177
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.4316435505157368,
+      0.4061300536469692,
+      0.458320265436747
+     ]
+    },
+    "gbm_davranissiz": {
+     "AUROC": [
+      0.7605503275316571,
+      0.7489738269600966,
+      0.7724121011970203
+     ],
+     "AUPRC": [
+      0.0855029225842549,
+      0.07846850369873103,
+      0.09359873253854359
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.20462682538372984,
+      0.18733169579434733,
+      0.22278642582566383
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.4707234350080539,
+      0.44535367567611484,
+      0.4964260618386535
+     ]
+    },
+    "gbm_davranissiz_iw": {
+     "AUROC": [
+      0.7409679214309046,
+      0.7290920853242284,
+      0.7529732276511802
+     ],
+     "AUPRC": [
+      0.07794068861642435,
+      0.07077820421781036,
+      0.085617328155257
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.19237568420491408,
+      0.17610351732313542,
+      0.20979089020357478
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.45612406616162104,
+      0.4329346256109136,
+      0.48152543588841634
+     ]
+    },
+    "rf": {
+     "AUROC": [
+      0.7648119765228346,
+      0.7533904259898418,
+      0.7766357979242914
+     ],
+     "AUPRC": [
+      0.0909186922307328,
+      0.08302736304906079,
+      0.09950085690857877
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.26054533750527176,
+      0.24099991805841794,
+      0.28147678358492695
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.41897766881259463,
+      0.39352277878725433,
+      0.4465063705637558
+     ]
+    },
+    "et": {
+     "AUROC": [
+      0.7307706614784576,
+      0.7192540944300786,
+      0.7422246170090113
+     ],
+     "AUPRC": [
+      0.07308176201498044,
+      0.06643496877194588,
+      0.08022735156000724
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.18390525624378812,
+      0.16845600190047214,
+      0.20087148037247224
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.48742931746216434,
+      0.46346298586097523,
+      0.5135555893690402
+     ]
+    },
+    "mlp": {
+     "AUROC": [
+      0.67700362719852,
+      0.6671823988670991,
+      0.6866302812245657
+     ],
+     "AUPRC": [
+      0.04975120325882726,
+      0.04632813195192583,
+      0.05351137160051202
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.10382068173194642,
+      0.09319804146442173,
+      0.11535249984135097
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.42835435664573585,
+      0.40716260588088304,
+      0.45037150326045555
+     ]
+    },
+    "lr": {
+     "AUROC": [
+      0.7303636317077428,
+      0.7188008469139392,
+      0.7416697792231299
+     ],
+     "AUPRC": [
+      0.06723453489750392,
+      0.06158050639496161,
+      0.07333791759748752
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.15767607376567183,
+      0.14100243293433834,
+      0.17480615804698868
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.46537238506004996,
+      0.43593772598607416,
+      0.49404567704886476
+     ]
+    },
+    "gru": {
+     "AUROC": [
+      0.7422940006837443,
+      0.7311231895778086,
+      0.7524979937596388
+     ],
+     "AUPRC": [
+      0.0777886952046619,
+      0.07161804580021247,
+      0.08496639364416568
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.1862091509605715,
+      0.1695210422132022,
+      0.20339626580221487
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.4467599654340489,
+      0.42232729749018444,
+      0.4727000836586726
+     ]
+    },
+    "gru_ozelliksiz": {
+     "AUROC": [
+      0.738391223334931,
+      0.7266671823745142,
+      0.7492320310014281
+     ],
+     "AUPRC": [
+      0.0795391163537788,
+      0.07266674923446792,
+      0.0870817637013823
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.21037674917116944,
+      0.19158746114607308,
+      0.2308179957106932
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.34465102998925773,
+      0.3216130021939176,
+      0.3704496043638901
+     ]
+    },
+    "gru_maskdrop": {
+     "AUROC": [
+      0.7536727589134888,
+      0.7426485890173118,
+      0.7639162250731774
+     ],
+     "AUPRC": [
+      0.08207723974160504,
+      0.07552757056447133,
+      0.08932205630326394
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.20400669942309096,
+      0.1868746901141822,
+      0.22280744418537257
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.40512103718335096,
+      0.38070135431962926,
+      0.4316420135105963
+     ]
+    },
+    "gru_coral": {
+     "AUROC": [
+      0.7432524096067675,
+      0.7321506465367769,
+      0.7533444489582696
+     ],
+     "AUPRC": [
+      0.07901343283557911,
+      0.07281854317675207,
+      0.0865365833781598
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.1891436523776625,
+      0.17210230000425858,
+      0.20625686917794508
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.447527803207917,
+      0.42312347714205295,
+      0.47314453095614234
+     ]
+    },
+    "grud": {
+     "AUROC": [
+      0.7466887246917611,
+      0.7356361058820535,
+      0.7569088903780086
+     ],
+     "AUPRC": [
+      0.07589456932430275,
+      0.06969054723481778,
+      0.08300474481997232
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.18951028237949424,
+      0.17273968287951083,
+      0.20788077329532406
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.4065222746169204,
+      0.3822858478991607,
+      0.4338698236785731
+     ]
+    },
+    "grud_decaysiz": {
+     "AUROC": [
+      0.7411016935796144,
+      0.7297868017608791,
+      0.7516239653398784
+     ],
+     "AUPRC": [
+      0.07234953475492724,
+      0.06640727875936099,
+      0.07900942483837613
+     ],
+     "fayda (uyarlanmış eşik)": [
+      0.17358107078166063,
+      0.156350546126416,
+      0.19161480133753825
+     ],
+     "zamanında yakalama (uyarlanmış eşik)": [
+      0.39306907602199387,
+      0.36901918946233037,
+      0.41903145601273023
+     ]
+    }
+   },
+   "karsilastirma": [
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "AUROC",
+     "fark": -0.002703577963372565,
+     "ga": [
+      -0.006356382526299009,
+      0.0010706676036945516
+     ],
+     "p": 0.142
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "AUPRC",
+     "fark": 0.0017067053834078298,
+     "ga": [
+      -0.0011092061610473438,
+      0.004554499988736859
+     ],
+     "p": 0.278
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "fayda (uyarlanmış eşik)",
+     "fark": 0.009291077778952432,
+     "ga": [
+      0.000637808872720286,
+      0.017371053961738388
+     ],
+     "p": 0.03
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "zamanında yakalama (uyarlanmış eşik)",
+     "fark": 0.039079884492317155,
+     "ga": [
+      0.02573763004726619,
+      0.05245415471389345
+     ],
+     "p": 0.0
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 0,
+     "yalniz_a": 296,
+     "yalniz_b": 899,
+     "p": 4.9226654440430534e-71
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 1,
+     "yalniz_a": 320,
+     "yalniz_b": 636,
+     "p": 8.416631900570675e-25
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 2,
+     "yalniz_a": 310,
+     "yalniz_b": 702,
+     "p": 1.3690601182170244e-35
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 3,
+     "yalniz_a": 252,
+     "yalniz_b": 667,
+     "p": 5.902315636777197e-44
+    },
+    {
+     "a": "gbm_davranissiz",
+     "b": "gbm",
+     "metrik": "mcnemar",
+     "tohum": 4,
+     "yalniz_a": 441,
+     "yalniz_b": 674,
+     "p": 3.1071419663089377e-12
+    }
+   ]
+  }
+ }
+}

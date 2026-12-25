@@ -1,0 +1,47 @@
+{
+ "ad": "mlp",
+ "kayitli_model": "mlp",
+ "tur": "sk",
+ "davranis": true,
+ "baslik": "MLP (temel)",
+ "curume": true,
+ "aciklama": "Çok katmanlı algılayıcı, 278 öznitelik; eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 1 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 1,
+ "esik": 0.07772299647331238,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.07772299647331238,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.0901,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.744,
+   0.0114
+  ],
+  "hedef_AUPRC": [
+   0.0648,
+   0.0047
+  ],
+  "kaynak_ici_AUROC": [
+   0.7592,
+   0.0138
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.0894,
+   0.0039
+  ],
+  "zamaninda_yakalama": [
+   0.2671,
+   0.025
+  ],
+  "hasta_ozgullugu": [
+   0.9629,
+   0.0148
+  ],
+  "yanlis_alarm_24s": [
+   0.1596,
+   0.0282
+  ]
+ }
+}

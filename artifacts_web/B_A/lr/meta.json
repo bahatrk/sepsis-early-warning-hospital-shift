@@ -4,6 +4,7 @@
  "tur": "sk",
  "davranis": true,
  "baslik": "Lojistik regresyon (temel)",
+ "curume": true,
  "aciklama": "Lojistik regresyon, 278 öznitelik; eşik kaynak doğrulamasından. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 0 (doğrulama AUPRC'sine göre).",
  "yon": "B->A",
  "tohum": 0,

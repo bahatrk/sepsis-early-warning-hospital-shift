@@ -59,6 +59,19 @@ isteğiyle 18 Aralık 2026'da eklendi (commit fcf5c25). Yeniden eğitim yoktur; 
 eşikler yalnızca doğrulama ya da hedefin etiketsiz adaptasyon skorlarından seçilir. Test sonuçları bilindikten sonra eklendiği için
 sonradan yapılmış bir analiz olarak raporlanır.
 
+**Kilitten sonra eklenenler (22 Aralık 2026).** Düzeltme öncesi veriyle raporlanan 8 model (gbm_davranissiz_iw, rf, et, mlp,
+gru_ozelliksiz, gru_maskdrop, gru_coral, grud_decaysiz) değişmeyen eğitim kodu ve ayarlarla düzeltilmiş veride 5 tohumla eğitildi; web
+paketi 13 modele genişletildi (v2 ve gbm ağırlıkları değişmedi). eICU dönüşüm ve değerlendirme kodu eICU-CRD Demo üzerinde geliştirildi
+(commit ef30159); Demo bu nedenle bağımsız test sayılmaz. Tam eICU-CRD, Demo hastalarının bütün yatışları çıkarılarak, kod değiştirilmeden
+bir kez çalıştırılır. En güçlü temel yöntemin tanımı hedef test AUROC'undan kaynak doğrulama AUROC'una çevrildi; seçilen model (gbm)
+değişmedi.
+
+**Tam eICU-CRD testi (24–25 Aralık 2026).** Colab Bölüm 32, commit ef30159'daki kodla ve kod, model ya da eşik kuralı değiştirilmeden bir
+kez çalıştırıldı (sonuçlar: `ozet_sonuclar/eicu_tam/`). Eşit bütçe karşılaştırması (%2, %5, %10) bu kodda önceden tanımlıydı. Çakışma
+kontrolü 2 PhysioNet kaydı ile 2 eICU yatışının hayati bulgu dizisini birebir aynı buldu. Bu çiftlerin incelenmesi ve çakışan yatışlar
+çıkarılarak nokta metriklerinin yeniden hesaplanması (`scripts/17_eicu_cakisma_incele.py`) sonuç görüldükten sonra eklendi; model,
+eşik kuralı ya da kod seçimi için kullanılmadı.
+
 **Kilitten sonra yapılan teknik düzeltme.** `src/sepsis/api/modeller.py` LightGBM modelini satır sonlarını LF'ye çevirerek yükler ve
 `.gitattributes` `artifacts_web/` dosyalarının satır sonu çevrimini kapatır (Windows'ta CRLF çevrimi model dosyasını okunamaz hâle
 getiriyordu). Model ağırlıkları ve tahminler değişmez.

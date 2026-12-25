@@ -4,6 +4,7 @@
  "tur": "grud",
  "davranis": null,
  "baslik": "GRU-D (kendi model v1)",
+ "curume": true,
  "aciklama": "Eksiklik farkındalıklı nedensel GRU-D; eşik kaynak doğrulamasından. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 4 (doğrulama AUPRC'sine göre).",
  "yon": "B->A",
  "tohum": 4,

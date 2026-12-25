@@ -4,6 +4,7 @@
  "tur": "gru",
  "davranis": null,
  "baslik": "GRU (temel)",
+ "curume": true,
  "aciklama": "Nedensel GRU, 108 öznitelik; eşik kaynak doğrulamasından. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 4 (doğrulama AUPRC'sine göre).",
  "yon": "B->A",
  "tohum": 4,

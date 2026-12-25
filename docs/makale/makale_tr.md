@@ -10,7 +10,7 @@ Baha Türk¹, Mete Yağanoğlu¹
 ¹ Bilgisayar Mühendisliği Bölümü, Mühendislik Fakültesi, Atatürk Üniversitesi, Erzurum, Türkiye
 :::
 
-**Özet** Yoğun bakımda sepsis erken uyarı modelleri, geliştirildikleri hastanede iyi çalışsa da başka bir hastanede belirgin biçimde başarım kaybedebilmektedir. Bu çalışmada PhysioNet/CinC 2019 verisinin iki hastane sistemi (A ve B) üzerinde, hasta düzeyinde dondurulmuş ve sızıntısız bir protokolle A→B ve B→A yönlerinde bu kaymanın kaynağı incelenmiştir. İki hastaneyi neredeyse tümüyle ayıran farklar (alan sınıflayıcısı AUROC 0,999) değişken düzeyinde denetlenmiş; kalsiyumda gerçek bir birim karışıklığı ile birçok değişkende kayıt çözünürlüğü ve kesme sınırı farkları bulunup düzeltilmiştir. Düzeltmeden sonra hiçbir değişkenin değeri hastaneleri 0,70'ten iyi ayırmamakta, kalan ayrım ölçüm alışkanlığından gelmektedir (yalnızca ölçüm maskesi ile 0,870). Bu bulgunun pratik karşılığı olarak önerilen v2 modeli, ölçüm alışkanlığını kodlayan öznitelikleri çıkarılmış bir LightGBM'i birim uyumu ve hedef hastanenin etiketsiz verisiyle alarm eşiği uyarlamasıyla birleştirir. Hasta gruplu bootstrap ile (5 tohum, %95 güven aralığı) v2, en güçlü temel yönteme göre A→B yönünde hedef AUPRC'yi +0,019 [+0,009, +0,032] ve yarışmanın fayda skorunu +0,121 [+0,102, +0,139] artırmıştır. B→A yönünde ilk karşılaştırmada fayda −0,070 düşük çıkmıştır; ancak temel yöntemin doğrulamada seçilen eşiği hedefte saatlerin %10,7'sinde alarm üretmektedir. İki model hedefte aynı alarm bütçesinde (%2, %5, %10) karşılaştırıldığında v2 hiçbir bütçede faydada anlamlı biçimde geride kalmamış; B→A yönünde %5 ve %10 bütçelerde faydayı +0,009 ve +0,028, A→B yönünde %2 ve %5 bütçelerde +0,061 ve +0,024 artırmıştır. Etiketsiz eşik uyarlaması hedefte alarm oranını bütçeye çekerken kaynak doğrulama eşiği A→B yönünde bütçenin altında, B→A yönünde üstünde alarm üretmiştir. Bulgular yöne bağlıdır, test sonuçları geliştirme sırasında görülmüştür ve bağımsız bir veri kaynağında (eICU-CRD) doğrulanmaları gerekmektedir.
+**Özet** Yoğun bakımda sepsis erken uyarı modelleri, geliştirildikleri hastanede iyi çalışsa da başka bir hastanede belirgin biçimde başarım kaybedebilmektedir. Bu çalışmada PhysioNet/CinC 2019 verisinin iki hastane sistemi (A ve B) üzerinde, hasta düzeyinde dondurulmuş ve sızıntısız bir protokolle A→B ve B→A yönlerinde bu kaymanın kaynağı incelenmiştir. İki hastaneyi neredeyse tümüyle ayıran farklar (alan sınıflayıcısı AUROC 0,999) değişken düzeyinde denetlenmiş; kalsiyumda gerçek bir birim karışıklığı ile birçok değişkende kayıt çözünürlüğü ve kesme sınırı farkları bulunup düzeltilmiştir. Düzeltmeden sonra hiçbir değişkenin değeri hastaneleri 0,70'ten iyi ayırmamakta, kalan ayrım ölçüm alışkanlığından gelmektedir (yalnızca ölçüm maskesi ile 0,870). Bu bulgunun pratik karşılığı olarak önerilen v2 modeli, ölçüm alışkanlığını kodlayan öznitelikleri çıkarılmış bir LightGBM'i birim uyumu ve hedef hastanenin etiketsiz verisiyle alarm eşiği uyarlamasıyla birleştirir. Hasta gruplu bootstrap ile (5 tohum, %95 güven aralığı) v2, en güçlü temel yönteme göre A→B yönünde hedef AUPRC'yi +0,019 [+0,009, +0,032] ve yarışmanın fayda skorunu +0,121 [+0,102, +0,139] artırmıştır. B→A yönünde ilk karşılaştırmada fayda −0,070 düşük çıkmıştır; ancak temel yöntemin doğrulamada seçilen eşiği hedefte saatlerin %10,7'sinde alarm üretmektedir. İki model hedefte aynı alarm bütçesinde (%2, %5, %10) karşılaştırıldığında v2 hiçbir bütçede faydada anlamlı biçimde geride kalmamış; B→A yönünde %5 ve %10 bütçelerde faydayı +0,009 ve +0,028, A→B yönünde %2 ve %5 bütçelerde +0,061 ve +0,024 artırmıştır. Etiketsiz eşik uyarlaması hedefte alarm oranını bütçeye çekerken kaynak doğrulama eşiği A→B yönünde bütçenin altında, B→A yönünde üstünde alarm üretmiştir. Düzeltilmiş veriyle 13 model karşılaştırılmış; kaynak doğrulamasında en güçlü temel yöntem iki yönde de gbm olmuş, B→A yönünde hedef testte rastgele orman gbm'den biraz daha iyi sonuç vermiştir. Yeniden eğitilmeden yapılan ön dış testte (eICU-CRD Demo, 1.345 yatış, 7 sepsisli) AUROC 0,63–0,71'e düşmüş, modellerin doğrulama eşikleri eICU'da saatlerin %11–19'unda alarm üretmiştir. Bulgular yöne bağlıdır, test sonuçları geliştirme sırasında görülmüştür ve son modelin tam eICU-CRD'de bir kez sınanması gerekmektedir.
 
 **Anahtar Kelimeler** sepsis; erken uyarı; dağılım kayması; yoğun bakım; hastaneler arası genelleme; eksik veri; ölçüm alışkanlığı; alarm bütçesi; etiketsiz alan uyarlaması; PhysioNet/CinC 2019
 
@@ -395,7 +395,7 @@ Karşılaştırılan modeller ve kollar Tablo 4'te verilmiştir. Kendi modelimiz
 
 ## 3.5 Kendi Model v2 ve Ablasyon
 
-v2 üç özgün bileşenden oluşur: (1) birim uyumu (Bölüm 3.2), (2) ölçüm davranışı sütunlarının çıkarılması ve (3) etiketsiz eşik uyarlaması (Bölüm 3.7). Ablasyonda her bileşen tek tek kapatılmıştır: v2 − uyum, v2 − davranış çıkarma (bütün 278 öznitelik) ve v2 − eşik uyarlaması (doğrulama eşiği). En güçlü temel yöntem, hedef testte en yüksek AUROC'u veren ve hiçbir bileşeni içermeyen gbm modelidir; birim uyumlu ve uyumsuz iki sürümü de raporlanmıştır. Bütün kollar aynı bölmeyle, aynı LightGBM ayarlarıyla (4 yaprak, en az 5000 örnekli yapraklar, L2 = 10, öğrenme oranı 0,05, en fazla 300 tur), aynı erken durdurma kuralıyla (doğrulama AUPRC'si, 5 kontrol noktası sabır, eğitim − doğrulama farkı ≤ 0,05) ve aynı 5 tohumla eğitilmiştir. Kollar yalnızca açılan ya da kapatılan bileşende ayrılır.
+v2 üç özgün bileşenden oluşur: (1) birim uyumu (Bölüm 3.2), (2) ölçüm davranışı sütunlarının çıkarılması ve (3) etiketsiz eşik uyarlaması (Bölüm 3.7). Ablasyonda her bileşen tek tek kapatılmıştır: v2 − uyum, v2 − davranış çıkarma (bütün 278 öznitelik) ve v2 − eşik uyarlaması (doğrulama eşiği). En güçlü temel yöntem, kaynak doğrulama kümesinde AUROC'u en yüksek olan ve v2'nin hiçbir bileşenini içermeyen gbm modelidir (A→B 0,800; B→A 0,857; Tablo 6). Önceki sürümde bu seçim hedef testteki AUROC'a göre tanımlanmıştı; test verisine bakarak yapılan bir seçim olduğu için tanım doğrulama kümesine çevrilmiş, seçilen model değişmemiştir. gbm'in birim uyumlu ve uyumsuz iki sürümü de raporlanmıştır. Bütün kollar aynı bölmeyle, aynı LightGBM ayarlarıyla (4 yaprak, en az 5000 örnekli yapraklar, L2 = 10, öğrenme oranı 0,05, en fazla 300 tur), aynı erken durdurma kuralıyla (doğrulama AUPRC'si, 5 kontrol noktası sabır, eğitim − doğrulama farkı ≤ 0,05) ve aynı 5 tohumla eğitilmiştir. Kollar yalnızca açılan ya da kapatılan bileşende ayrılır.
 
 ## 3.6 Aşırı Öğrenme Önlemleri ve Model Seçimi
 
@@ -429,7 +429,7 @@ Bütün sonuçlar 5 tohumun ortalaması ± standart sapmasıdır. Belirsizlik i�
 
 Model, alarm eşiği ve hiperparametre seçimleri yalnızca kaynak hastanenin doğrulama kümesi (eşik uyarlaması ve kalibrasyon için ek olarak hedef hastanenin etiketsiz adaptasyon kümesi) kullanılarak yapılmıştır; ön işleme parametreleri yalnızca eğitim hastalarından öğrenilmiş, birim uyumu kuralları test dışı hastaların etiketsiz dağılımlarından belirlenmiştir. Kaynak içi test ve hedef test kümeleri hiçbir seçimde girdi olarak kullanılmamıştır. Bununla birlikte, eğitim betiği her koşuda test sonuçlarını da yazdığından **test sonuçları geliştirme sürecinde araştırmacılar tarafından görülmüş** ve hangi deney kollarının deneneceğine, hangi bulgunun öne çıkarılacağına dair kararlar bu bilgiyle verilmiştir. gbm_davranissiz kolu gbm ile birlikte sonuçlar görülmeden tasarlanmış, ancak ölçüm davranışı bulgusunun ana katkı olarak öne çıkarılması sonuçlar görüldükten sonra olmuştur. v2 de hedef test sonuçları daha önce görülmüş bileşenlerden oluşturulmuştur; bu nedenle v2 ile temel yöntemin karşılaştırması önceden belirlenmiş bir değerlendirme değildir. Test sonuçları iyimser olabilir. Önlem olarak bütün kollar ve desteklenmeyen hipotezler raporlanmış, yapılandırma dondurulmuş ve bulgunun bağımsız bir veri kaynağında doğrulanması planlanmıştır (Bölüm 4.9 ve 6).
 
-**Kilit tarihleri ve depo sürümleri.** Hasta düzeyindeki bölme 2 Kasım 2026'da dondurulmuştur (commit 120bf16). Birim uyumu kuralları, v2'nin tanımı, ablasyon kolları ve değerlendirme kodu 2 Aralık 2026'da dondurulmuş ve test kilidi belgesi (`docs/test_kilidi.md`) aynı sürümde depoya eklenmiştir (commit 58532a4). Bölüm 4.2, 4.4 ve 4.6'daki sonuçlar bu yapılandırmayla üretilmiş; web uygulamasındaki model ağırlıkları 3 Aralık 2026'da paketlenmiştir (commit 9ad83b5). Kilitten sonra model, öznitelik, eşik kuralı ya da hiperparametre değiştirilmemiştir. Eşit alarm bütçesi analizi (Bölüm 4.5) kilitten sonra, danışman isteğiyle 18 Aralık 2026'da eklenmiştir (commit fcf5c25); kayıtlı skorları yeniden değerlendirdiği için sonradan yapılmış (post hoc) bir analiz olarak okunmalıdır.
+**Kilit tarihleri ve depo sürümleri.** Hasta düzeyindeki bölme 2 Kasım 2026'da dondurulmuştur (commit 120bf16). Birim uyumu kuralları, v2'nin tanımı, ablasyon kolları ve değerlendirme kodu 2 Aralık 2026'da dondurulmuş ve test kilidi belgesi (`docs/test_kilidi.md`) aynı sürümde depoya eklenmiştir (commit 58532a4). Bölüm 4.2, 4.4 ve 4.6'daki sonuçlar bu yapılandırmayla üretilmiş; web uygulamasındaki model ağırlıkları 3 Aralık 2026'da paketlenmiştir (commit 9ad83b5). Kilitten sonra model, öznitelik, eşik kuralı ya da hiperparametre değiştirilmemiştir. Eşit alarm bütçesi analizi (Bölüm 4.5) kilitten sonra, 18 Aralık 2026'da eklenmiştir (commit fcf5c25); kayıtlı skorları yeniden değerlendirdiği için sonradan yapılmış (post hoc) bir analiz olarak okunmalıdır. Kilitten sonra ayrıca şunlar yapılmıştır: düzeltme öncesi veriyle raporlanan sekiz model, değişmeyen eğitim kodu ve ayarlarla düzeltilmiş veride 22 Aralık 2026'da yeniden eğitilmiş; eICU dönüşüm ve değerlendirme kodu eICU-CRD Demo üzerinde geliştirilmiştir (commit ef30159). En güçlü temel yöntemin tanımı hedef testten kaynak doğrulamasına çevrilmiş, seçilen model değişmemiştir (Bölüm 3.5).
 
 
 
@@ -463,26 +463,42 @@ Düzeltmeden sonra hiçbir değişkenin değeri hastaneleri 0,70'ten iyi ayırma
 
 ## 4.2 Düzeltilmiş Veriyle Eğitim, Doğrulama ve Test Sonuçları
 
-Ana modeller birim uyumu açık olarak aynı bölme, ayarlar ve 5 tohumla yeniden eğitilmiştir (Tablo 6). Aşırı öğrenme ölçütü 50 koşunun 50'sinde sağlanmıştır. Hastaneler arası geçişte AUROC, kaynak içi testten hedef teste A→B yönünde en fazla 0,027 (GRU), B→A yönünde 0,081–0,091 düşmektedir. Hedef hastanede AUROC'ta en iyi model gbm, AUPRC'de gbm_davranissiz'dır.
+Karşılaştırmadaki 13 modelin hepsi birim uyumu açık olarak aynı bölme, ayarlar ve 5 tohumla eğitilmiştir (Tablo 6). Aşırı öğrenme ölçütü 130 koşunun 130'unda sağlanmıştır. Hastaneler arası geçişte AUROC, kaynak içi testten hedef teste A→B yönünde en fazla 0,029 düşmekte (GRU ailesi; rf, et ve gru_coral'da hafifçe artmakta), B→A yönünde ise bütün modellerde 0,043–0,115 düşmektedir. Kaynak doğrulamasında AUROC'u en yüksek temel model iki yönde de gbm'dir (A→B 0,800; B→A 0,857). Hedef testte A→B yönünde AUROC'ta en iyi model gbm, AUPRC'de gbm_davranissiz'dır. B→A yönünde ise rastgele orman (rf) hedef testte hem AUROC'ta (0,765) hem AUPRC'de (0,090) gbm'in (0,763 / 0,083) ve gbm_davranissiz'ın (0,761 / 0,085) biraz üstündedir; bu fark kaynak doğrulamasında görülmemektedir (rf 0,851 / 0,101; gbm 0,857 / 0,130).
 
-**Tablo 6.** Birim uyumlu veriyle eğitim, doğrulama ve test sonuçları (AUROC / AUPRC; 5 tohum ortalaması, hedef testte ± standart sapma).
+**Tablo 6.** Birim uyumlu veriyle 13 modelin doğrulama ve test sonuçları (AUROC / AUPRC; 5 tohum ortalaması, hedef testte ± standart sapma). Son sütun eğitim − doğrulama AUPRC farkının tohum ortalamasıdır (ölçüt ≤ 0,05).
 
-| Model | Yön | Eğitim | Doğrulama | Kaynak içi test | Hedef test | Eğitim − doğr. AUPRC |
+| Model | Yön | Doğrulama | Kaynak içi test | Hedef test AUROC | Hedef test AUPRC | Eğitim − doğr. AUPRC |
 |:--|:--|:--|:--|:--|:--|--:|
-| gbm | A→B | 0,837 / 0,140 | 0,800 / 0,091 | 0,815 / 0,108 | 0,815 ± 0,001 / 0,072 ± 0,003 | 0,049 |
-| gbm_davranissiz | A→B | 0,835 / 0,144 | 0,794 / 0,095 | 0,810 / 0,114 | 0,809 ± 0,001 / 0,091 ± 0,002 | 0,049 |
-| gru | A→B | 0,852 / 0,133 | 0,790 / 0,096 | 0,799 / 0,102 | 0,773 ± 0,012 / 0,075 ± 0,007 | 0,037 |
-| grud | A→B | 0,843 / 0,131 | 0,790 / 0,090 | 0,800 / 0,101 | 0,771 ± 0,011 / 0,072 ± 0,004 | 0,042 |
-| lr | A→B | 0,815 / 0,117 | 0,771 / 0,091 | 0,791 / 0,098 | 0,764 ± 0,000 / 0,077 ± 0,000 | 0,026 |
-| gbm | B→A | 0,874 / 0,169 | 0,857 / 0,130 | 0,844 / 0,156 | 0,763 ± 0,004 / 0,083 ± 0,003 | 0,039 |
-| gbm_davranissiz | B→A | 0,865 / 0,159 | 0,844 / 0,118 | 0,831 / 0,143 | 0,761 ± 0,003 / 0,085 ± 0,003 | 0,041 |
-| gru | B→A | 0,882 / 0,157 | 0,854 / 0,125 | 0,830 / 0,156 | 0,742 ± 0,007 / 0,078 ± 0,002 | 0,032 |
-| grud | B→A | 0,876 / 0,148 | 0,854 / 0,112 | 0,827 / 0,142 | 0,747 ± 0,004 / 0,076 ± 0,005 | 0,036 |
-| lr | B→A | 0,841 / 0,143 | 0,841 / 0,103 | 0,822 / 0,147 | 0,731 ± 0,000 / 0,067 ± 0,000 | 0,041 |
+| lr | A→B | 0,771 / 0,091 | 0,791 / 0,098 | 0,764 ± 0,000 | 0,077 ± 0,000 | 0,026 |
+| rf | A→B | 0,780 / 0,075 | 0,799 / 0,101 | 0,812 ± 0,002 | 0,059 ± 0,001 | 0,034 |
+| et | A→B | 0,778 / 0,078 | 0,799 / 0,086 | 0,810 ± 0,001 | 0,064 ± 0,002 | 0,032 |
+| mlp | A→B | 0,750 / 0,085 | 0,759 / 0,086 | 0,744 ± 0,013 | 0,065 ± 0,005 | 0,019 |
+| gbm | A→B | 0,800 / 0,091 | 0,815 / 0,108 | 0,815 ± 0,001 | 0,072 ± 0,003 | 0,049 |
+| gbm_davranissiz (v2'nin modeli) | A→B | 0,794 / 0,095 | 0,810 / 0,114 | 0,809 ± 0,001 | 0,091 ± 0,002 | 0,049 |
+| gbm_davranissiz_iw | A→B | 0,756 / 0,087 | 0,768 / 0,092 | 0,761 ± 0,003 | 0,066 ± 0,003 | 0,032 |
+| gru | A→B | 0,790 / 0,096 | 0,799 / 0,102 | 0,773 ± 0,012 | 0,075 ± 0,007 | 0,037 |
+| gru_ozelliksiz | A→B | 0,767 / 0,089 | 0,776 / 0,097 | 0,766 ± 0,010 | 0,066 ± 0,003 | 0,042 |
+| gru_maskdrop | A→B | 0,790 / 0,094 | 0,807 / 0,104 | 0,778 ± 0,020 | 0,078 ± 0,006 | 0,038 |
+| gru_coral | A→B | 0,789 / 0,098 | 0,795 / 0,101 | 0,801 ± 0,012 | 0,086 ± 0,004 | 0,042 |
+| grud | A→B | 0,790 / 0,090 | 0,800 / 0,101 | 0,771 ± 0,011 | 0,072 ± 0,004 | 0,042 |
+| grud_decaysiz | A→B | 0,790 / 0,091 | 0,793 / 0,105 | 0,778 ± 0,003 | 0,074 ± 0,003 | 0,046 |
+| lr | B→A | 0,841 / 0,103 | 0,822 / 0,147 | 0,731 ± 0,000 | 0,067 ± 0,000 | 0,041 |
+| rf | B→A | 0,851 / 0,101 | 0,838 / 0,105 | 0,765 ± 0,003 | 0,090 ± 0,002 | 0,031 |
+| et | B→A | 0,830 / 0,086 | 0,815 / 0,094 | 0,731 ± 0,003 | 0,073 ± 0,002 | 0,021 |
+| mlp | B→A | 0,804 / 0,093 | 0,792 / 0,123 | 0,677 ± 0,022 | 0,050 ± 0,007 | 0,030 |
+| gbm | B→A | 0,857 / 0,130 | 0,844 / 0,156 | 0,763 ± 0,004 | 0,083 ± 0,003 | 0,039 |
+| gbm_davranissiz (v2'nin modeli) | B→A | 0,844 / 0,118 | 0,831 / 0,143 | 0,761 ± 0,003 | 0,085 ± 0,003 | 0,041 |
+| gbm_davranissiz_iw | B→A | 0,834 / 0,115 | 0,815 / 0,116 | 0,741 ± 0,004 | 0,077 ± 0,006 | 0,031 |
+| gru | B→A | 0,854 / 0,125 | 0,830 / 0,156 | 0,742 ± 0,007 | 0,078 ± 0,002 | 0,032 |
+| gru_ozelliksiz | B→A | 0,815 / 0,079 | 0,781 / 0,103 | 0,738 ± 0,003 | 0,079 ± 0,003 | 0,029 |
+| gru_maskdrop | B→A | 0,853 / 0,114 | 0,828 / 0,140 | 0,754 ± 0,010 | 0,082 ± 0,003 | 0,033 |
+| gru_coral | B→A | 0,854 / 0,125 | 0,828 / 0,156 | 0,743 ± 0,009 | 0,079 ± 0,003 | 0,031 |
+| grud | B→A | 0,854 / 0,112 | 0,827 / 0,142 | 0,747 ± 0,004 | 0,076 ± 0,005 | 0,036 |
+| grud_decaysiz | B→A | 0,849 / 0,111 | 0,820 / 0,142 | 0,741 ± 0,006 | 0,072 ± 0,004 | 0,044 |
 
 Saatlik sepsis oranı hedef B'de %1,41, hedef A'da %2,17'dir; rastgele bir modelin AUPRC'si bu orana eşittir. Lojistik regresyon deterministik olduğundan tohumlar arası sapması sıfırdır.
 
-Birim uyumu, hedef test sonuçlarını AUROC'ta en fazla ±0,010, AUPRC'de en fazla ±0,006 değiştirmiştir (Tablo 7); değişimler tohumlar arası değişkenlikle aynı büyüklüktedir. Bu nedenle birim uyumu yalnızca ana modeller için yeniden koşulmuş, diğer kollar (Tablo 4) düzeltme öncesi veriyle raporlanmıştır. Ölçüm davranışı sütunlarını çıkarmanın hedef AUPRC'ye etkisi (gbm_davranissiz − gbm) A→B yönünde +0,021'den +0,019'a inerek korunmuş, B→A yönünde ise +0,010'dan +0,002'ye düşmüştür.
+Birim uyumu, hedef test sonuçlarını AUROC'ta en fazla ±0,010, AUPRC'de en fazla ±0,006 değiştirmiştir (Tablo 7); değişimler tohumlar arası değişkenlikle aynı büyüklüktedir. Tablo 7 düzeltmeden önce de birim uyumlu sürümü bulunan beş model içindir; diğer sekiz model yalnızca düzeltilmiş veriyle raporlanmıştır. Ölçüm davranışı sütunlarını çıkarmanın hedef AUPRC'ye etkisi (gbm_davranissiz − gbm) A→B yönünde +0,021'den +0,019'a inerek korunmuş, B→A yönünde ise +0,010'dan +0,002'ye düşmüştür.
 
 **Tablo 7.** Birim uyumu öncesi ve sonrası hedef test sonuçları (5 tohum ortalaması).
 
@@ -501,24 +517,40 @@ Birim uyumu, hedef test sonuçlarını AUROC'ta en fazla ±0,010, AUPRC'de en fa
 
 ## 4.3 Kendi Modelin İlk Sürümü (GRU-D) ve Diğer Kollar
 
-Kendi modelimizin ilk sürümü olan eksiklik farkındalıklı GRU-D, hedef testte temel GRU'dan ayırt edilememiştir (A→B 0,771'e karşı 0,773, B→A 0,747'ye karşı 0,742 AUROC). Düzeltme öncesi veriyle yapılan diğer kolların sonuçları da benzerdir: gösterge sütunlarını rastgele sıfırlayan maskdrop ve çürümesiz GRU-D, GRU'dan tohumlar arası değişkenlik içinde ayrılmıştır. GRU'da ölçüm göstergelerini çıkarmak (gru_ozelliksiz) hedef AUPRC'yi A→B yönünde düşürmüş (0,073 → 0,065), B→A yönünde artırmıştır (0,076 → 0,081). Bu sonuçlar, eksiklik bilgisini model içinde daha iyi kullanmanın hastaneler arası geçişte kazanç sağlamadığını göstermiş ve ikinci sürümün tasarımını belirlemiştir.
+Kendi modelimizin ilk sürümü olan eksiklik farkındalıklı GRU-D, hedef testte temel GRU'dan ayırt edilememiştir (A→B 0,771'e karşı 0,773, B→A 0,747'ye karşı 0,742 AUROC). Diğer GRU kollarının sonuçları da benzerdir: gösterge sütunlarını rastgele sıfırlayan gru_maskdrop (A→B 0,778, B→A 0,754) ve çürümesiz GRU-D (A→B 0,778, B→A 0,742) GRU'dan tohumlar arası değişkenlik içinde ayrılmıştır. GRU'da ölçüm göstergelerini çıkarmak (gru_ozelliksiz) hedef AUPRC'yi A→B yönünde düşürmüş (0,075 → 0,066), B→A yönünde değiştirmemiştir (0,078 → 0,079). Bu sonuçlar, eksiklik bilgisini model içinde daha iyi kullanmanın hastaneler arası geçişte kazanç sağlamadığını göstermiş ve ikinci sürümün tasarımını belirlemiştir.
 
-Dört ek temel modelin sonuçları Tablo 8'de verilmiştir (düzeltme öncesi veri). MLP'nin ilk düzenlileştirme ızgarası eğitim − doğrulama farkını hiçbir koşuda 0,05'in altına indirememiş, daha güçlü düzenlileştirmeyle yeniden eğitilmiştir. Hedef hastanede en zayıf ve kayma kaybı en büyük model MLP'dir.
+Hasta düzeyindeki sonuçlar Tablo 8'de verilmiştir. Uyarlanmış eşikte (hedefte %5 alarm) A→B yönünde en yüksek fayda v2'nindir (0,248); bütün modellerin faydası 0,196–0,248 aralığındadır. Lojistik regresyon ve MLP aynı alarm oranında alarmlarını daha çok hastaya dağıttıkları için zamanında yakalaması yüksek (0,52–0,54), hasta özgüllüğü düşüktür (0,83–0,87). B→A yönünde uyarlanmış eşikte en yüksek fayda rf'nindir (0,261; v2 0,205); rf bu yönde aynı zamanda en yüksek hasta özgüllüğüne (0,941) ve en düşük yanlış alarm sayısına (24 saatte 0,23) sahiptir. Doğrulama eşiğinde faydalar modellerin hedefte gerçekleşen alarm oranına bağlı olduğundan (Bölüm 4.5) karşılaştırma uyarlanmış eşik sütunu üzerinden yapılmalıdır. MLP'nin ilk düzenlileştirme ızgarası eğitim − doğrulama farkını 0,05'in altına indirememiş, daha güçlü düzenlileştirmeyle eğitilmiştir; hedef hastanede en zayıf model MLP'dir.
 
-**Tablo 8.** Ek temel modeller ve önem ağırlıklandırma (AUROC / AUPRC, 5 tohum ortalaması; düzeltme öncesi veri).
+**Tablo 8.** 13 modelin hasta düzeyinde hedef test sonuçları (5 tohum ortalaması). Doğrulama eşiği: kaynak doğrulama skorlarının %5 alarm eşiği; uyarlanmış eşik: hedefin etiketsiz adaptasyon skorlarının %95 yüzdeliği (hedefte %5 alarm). YA / 24 sa: sepsissiz hastalarda 24 saat başına yanlış alarm.
 
-| Model | Yön | Doğrulama | Kaynak içi test | Hedef test | Eğitim − doğr. (maks.) |
-|:--|:--|:--|:--|:--|--:|
-| lr | A→B | 0,771 / 0,091 | 0,790 / 0,098 | 0,754 / 0,074 | 0,026 |
-| rf | A→B | 0,781 / 0,075 | 0,801 / 0,102 | 0,811 / 0,058 | 0,035 |
-| et | A→B | 0,777 / 0,077 | 0,798 / 0,085 | 0,808 / 0,063 | 0,034 |
-| mlp | A→B | 0,742 / 0,085 | 0,752 / 0,083 | 0,731 / 0,060 | 0,022 |
-| gbm_davranissiz_iw | A→B | 0,763 / 0,087 | 0,781 / 0,091 | 0,768 / 0,069 | 0,036 |
-| lr | B→A | 0,841 / 0,104 | 0,822 / 0,149 | 0,732 / 0,069 | 0,040 |
-| rf | B→A | 0,850 / 0,096 | 0,838 / 0,104 | 0,760 / 0,089 | 0,041 |
-| et | B→A | 0,830 / 0,085 | 0,816 / 0,090 | 0,730 / 0,070 | 0,028 |
-| mlp | B→A | 0,809 / 0,095 | 0,795 / 0,123 | 0,677 / 0,049 | 0,048 |
-| gbm_davranissiz_iw | B→A | 0,832 / 0,120 | 0,814 / 0,116 | 0,745 / 0,082 | 0,017 |
+| Model | Yön | Fayda, doğrulama eşiği | Fayda, uyarlanmış eşik | Zamanında yakalama, uyarlanmış | Hasta özgüllüğü, uyarlanmış | YA / 24 sa, uyarlanmış |
+|:--|:--|--:|--:|--:|--:|--:|
+| lr | A→B | 0,091 | 0,232 | 0,521 | 0,872 | 0,76 |
+| rf | A→B | 0,076 | 0,202 | 0,307 | 0,979 | 0,44 |
+| et | A→B | 0,124 | 0,215 | 0,337 | 0,981 | 0,45 |
+| mlp | A→B | 0,089 | 0,196 | 0,540 | 0,832 | 0,79 |
+| gbm | A→B | 0,127 | 0,224 | 0,364 | 0,969 | 0,47 |
+| gbm_davranissiz (v2: uyarlanmış eşik sütunu) | A→B | 0,190 | 0,248 | 0,383 | 0,969 | 0,46 |
+| gbm_davranissiz_iw | A→B | 0,195 | 0,236 | 0,399 | 0,950 | 0,50 |
+| gru | A→B | 0,133 | 0,233 | 0,438 | 0,911 | 0,61 |
+| gru_ozelliksiz | A→B | 0,180 | 0,224 | 0,351 | 0,967 | 0,49 |
+| gru_maskdrop | A→B | 0,116 | 0,234 | 0,417 | 0,945 | 0,53 |
+| gru_coral | A→B | 0,194 | 0,227 | 0,426 | 0,930 | 0,61 |
+| grud | A→B | 0,142 | 0,232 | 0,386 | 0,961 | 0,50 |
+| grud_decaysiz | A→B | 0,147 | 0,233 | 0,388 | 0,961 | 0,50 |
+| lr | B→A | 0,263 | 0,158 | 0,466 | 0,795 | 0,69 |
+| rf | B→A | 0,243 | 0,261 | 0,419 | 0,941 | 0,23 |
+| et | B→A | 0,134 | 0,184 | 0,488 | 0,794 | 0,59 |
+| mlp | B→A | 0,174 | 0,104 | 0,429 | 0,752 | 0,80 |
+| gbm | B→A | 0,275 | 0,196 | 0,432 | 0,886 | 0,50 |
+| gbm_davranissiz (v2: uyarlanmış eşik sütunu) | B→A | 0,258 | 0,205 | 0,471 | 0,852 | 0,52 |
+| gbm_davranissiz_iw | B→A | 0,270 | 0,193 | 0,457 | 0,850 | 0,54 |
+| gru | B→A | 0,195 | 0,187 | 0,447 | 0,853 | 0,56 |
+| gru_ozelliksiz | B→A | 0,251 | 0,211 | 0,345 | 0,927 | 0,42 |
+| gru_maskdrop | B→A | 0,222 | 0,204 | 0,406 | 0,890 | 0,47 |
+| gru_coral | B→A | 0,196 | 0,189 | 0,448 | 0,856 | 0,55 |
+| grud | B→A | 0,253 | 0,190 | 0,407 | 0,874 | 0,53 |
+| grud_decaysiz | B→A | 0,239 | 0,174 | 0,393 | 0,872 | 0,55 |
 
 ## 4.4 Kendi Model v2 ve Ablasyon
 
@@ -647,7 +679,7 @@ Kümeler arası kesişim kontrolünün çıktısı Tablo 14'te verilmiştir.
 
 ## 4.7 Etiketsiz Uyarlama Sonuçları
 
-Hedef hastanenin etiketsiz verisiyle denenen yöntemlerin sonuçları Tablo 15'te özetlenmiştir (düzeltme öncesi veri). Eşik uyarlaması sıralama kalitesini değiştirmez, alarm bütçesine uyumu sağlar: doğrulama eşiği hedefte A→B yönünde bütçenin yarısını, B→A yönünde LightGBM modellerinde iki katını kullanırken uyarlanmış eşik iki yönde de alarm oranını %5'e çekmektedir. GRU'nun ham çıktısı ağırlıklı kayıpla eğitildiği için olasılık olarak okunamaz (hedefte ECE 0,20–0,30); kaynak doğrulamasında yapılan Platt ölçekleme hedefte de ECE'yi 0,002–0,006'ya indirmektedir. LightGBM ağırlıksız eğitildiğinden zaten neredeyse kalibredir. EM'in başarısızlığı bütün model ailelerinde tekrarlanmıştır. Bu sonuç, kalibrasyonun korunabildiği hâlde ayırt ediciliğin korunamadığını bildiren derlemeyle tutarlıdır (L. L. Guo vd., 2021).
+Hedef hastanenin etiketsiz verisiyle denenen yöntemlerin sonuçları Tablo 15'te özetlenmiştir (EM, hastane bazlı normalizasyon ve CORAL λ taraması düzeltme öncesi veriyle; CORAL ve önem ağırlıklandırmanın 5 tohumlu kolları düzeltilmiş veriyle). Eşik uyarlaması sıralama kalitesini değiştirmez, alarm bütçesine uyumu sağlar: doğrulama eşiği hedefte A→B yönünde bütçenin yarısını, B→A yönünde LightGBM modellerinde iki katını kullanırken uyarlanmış eşik iki yönde de alarm oranını %5'e çekmektedir. GRU'nun ham çıktısı ağırlıklı kayıpla eğitildiği için olasılık olarak okunamaz (hedefte ECE 0,20–0,30); kaynak doğrulamasında yapılan Platt ölçekleme hedefte de ECE'yi 0,002–0,006'ya indirmektedir. LightGBM ağırlıksız eğitildiğinden zaten neredeyse kalibredir. EM'in başarısızlığı bütün model ailelerinde tekrarlanmıştır. Bu sonuç, kalibrasyonun korunabildiği hâlde ayırt ediciliğin korunamadığını bildiren derlemeyle tutarlıdır (L. L. Guo vd., 2021).
 
 **Tablo 15.** Etiketsiz uyarlama yöntemlerinin hedef test sonuçları (5 tohum).
 
@@ -656,8 +688,8 @@ Hedef hastanenin etiketsiz verisiyle denenen yöntemlerin sonuçları Tablo 15't
 | Eşik uyarlaması | Alarm eşiği, hedef skorlarının %95 yüzdeliği | Alarm oranı iki yönde %5'e çekiliyor; fayda A→B'de artıyor, B→A'da düşüyor (Tablo 10) |
 | EM ile önsel olasılık düzeltmesi | Hedef sepsis oranının kestirimi | Başarısız: kestirim A→B'de 0'a çöktü, B→A'da %10–40 çıktı (gerçek %2,2) |
 | Hastane bazlı normalizasyon | 34 ölçülen değişkenin ortalama ve standart sapması | Etkisiz: AUROC A→B +0,004, B→A −0,003 |
-| Deep CORAL (λ = 10, 100, 1000) | Eğitimde gizli temsil kovaryansı | A→B: AUROC +0,024 ile +0,027. B→A: λ büyüdükçe zarar artıyor (λ = 1000: −0,014) |
-| Önem ağırlıklandırma | Kaynak–hedef alan sınıflayıcısı | Zararlı: AUROC A→B −0,040, B→A −0,014; alan AUROC 0,999 nedeniyle etkin örneklem %7–12 |
+| Deep CORAL (λ = 10, 100, 1000) | Eğitimde gizli temsil kovaryansı | Tarama: A→B AUROC +0,024 ile +0,027; B→A λ büyüdükçe zarar artıyor (λ = 1000: −0,014). Düzeltilmiş veri (gru_coral − gru): A→B AUROC +0,028, AUPRC +0,011; B→A +0,001 / +0,001 |
+| Önem ağırlıklandırma | Kaynak–hedef alan sınıflayıcısı | Zararlı (düzeltilmiş veri, gbm_davranissiz_iw − gbm_davranissiz): AUROC A→B −0,048, B→A −0,020; alan AUROC 0,999 nedeniyle etkin örneklem %7–12 |
 
 CORAL'da önceden belirlenen kural, kaynak doğrulama AUPRC'si en yüksek λ'yı seçmekti; bu kural B→A yönünde en zararlı kol olan λ = 1000'i seçmektedir. Etiketsiz uyarlamada hedef etiketi olmadan hiperparametre seçmenin güçlüğü bilinmektedir (Ragab vd., 2023). Önem ağırlıklandırmanın başarısızlığı Bölüm 4.1'deki bulguyla açıklanmaktadır: ölçüm alışkanlığı farkı iki hastaneyi neredeyse tümüyle ayırdığından ağırlıklar uçlara yığılmaktadır.
 
@@ -677,29 +709,75 @@ Kendi model v2 ve karşılaştırma modelleri (gbm, GRU-D, GRU, lojistik regresy
 
 ## 4.9 Dış Doğrulama (eICU-CRD)
 
-Dış doğrulama için belirlenen veri seti, çok merkezli eICU Collaborative Research Database'dir (eICU-CRD; Pollard vd., 2018). Bu veriye erişim PhysioNet kimlik doğrulaması ve veri kullanım sözleşmesi gerektirmektedir. Kimlik doğrulama başvurusu 30 Kasım 2026'da yapılmış, CITI "Data or Specimens Only Research" eğitimi tamamlanmış ve referans onayı 8 Aralık 2026'da verilmiştir; 18 Aralık 2026 itibarıyla başvuru PhysioNet'in son inceleme aşamasındadır. Bu nedenle bu sürümde dış doğrulama sonucu bulunmamaktadır.
+Dış doğrulama için belirlenen veri seti, çok merkezli eICU Collaborative Research Database'dir (eICU-CRD; Pollard vd., 2018). Bu veriye erişim PhysioNet kimlik doğrulaması ve veri kullanım sözleşmesi gerektirmektedir. Kimlik doğrulama başvurusu 30 Kasım 2026'da yapılmış ve 22 Aralık 2026'da onaylanmıştır. Erişim beklenirken bütün dönüşüm kodu, başvuru istemeyen ve açık lisanslı eICU-CRD Demo (sürüm 2.0.1; 186 hastaneden 2.520 yoğun bakım yatışı) üzerinde geliştirilmiştir. Demo'ya bakılarak kod geliştirildiği için Demo bağımsız test sayılmaz ve sonuçları ön dış test olarak verilmiştir. Son model, Demo hastalarının bütün yatışları çıkarılmış tam eICU-CRD'de kod değiştirilmeden bir kez sınanacaktır.
 
-Erişim sağlandığında uygulanacak protokol, sonuçlar görülmeden önce burada sabitlenmiştir:
+**Yöntem.** eICU tabloları PhysioNet 2019'un 40 değişkenine ve saatlik ızgarasına bir eşleştirme tablosuyla aktarılmıştır (Tablo 16; `scripts/15_eicu_hazirla.py`). Karşılığı olmayan değişken yoktur. Kohort: 18 yaş ve üstü, hastane yatışındaki ilk yoğun bakım yatışı, yoğun bakımda en az 8 saat; en çok 336 saat kullanılmıştır. Sepsis etiketi, PhysioNet 2019'daki Sepsis-3 tabanlı tanıma (Reyna vd., 2020) yakın biçimde türetilmiştir: enfeksiyon şüphesi kültür ile antibiyotiğin birlikte görülmesi (antibiyotik kültürden sonraki 72 saat ya da kültür antibiyotikten sonraki 24 saat içinde), organ yetmezliği ise şüpheden 48 saat önce ile 24 saat sonra arasındaki pencerede saatlik SOFA'nın en az 2 puan artmasıdır; t_sepsis bu iki zamanın erkenidir ve etiket t_sepsis − 6 saatten itibaren 1'dir. Yoğun bakıma sepsisle gelen yatışlar (t_sepsis < 4 saat) dışlanmıştır. Birim denetimi bu çalışmadaki betikle (`scripts/10_birim_denetimi.py`) yapılmış, yalnızca sıcaklıkta °F kayıtlar bulunup °C'ye çevrilmiştir. Modeller yeniden eğitilmemiş, web uygulamasındaki ağırlıklar ve kaynak eğitim kümesinden öğrenilmiş normalizasyon kullanılmıştır (commit 9ad83b5). Birincil analizde eşik modelin kendi kaynak doğrulama eşiğidir; v2'nin tanımındaki uyarlanmış eşik için eICU hastalarının (uniquepid) %30'u etiketi okunmayan uyarlama kümesine ayrılmış, metrikler kalan %70'te hesaplanmıştır (`scripts/16_eicu_degerlendir.py`).
 
--   **Modeller:** v2 ve en güçlü temel yöntem (gbm), web uygulamasındaki ağırlıklarla (commit 9ad83b5) yeniden eğitilmeden çalıştırılacaktır. A'da ve B'de eğitilmiş modeller ayrı ayrı raporlanacaktır.
+**Tablo 16.** Değişken eşleştirme tablosu: eICU-CRD → PhysioNet/CinC 2019 (saatlik ortalama; yoğun bakıma kabul = 0. dakika). Ölçüm oranı: değişkenin ölçüldüğü saatlerin bütün saatlere oranı (Demo kohortu).
 
--   **Ön işleme:** Aynı ön işleme adımları ve kaynak eğitim kümesinden öğrenilmiş aynı normalizasyon parametreleri kullanılacaktır.
+| PhysioNet 2019 | eICU kaynağı | Birim | Ölçüm oranı (Demo) |
+|:--|:--|:--|--:|
+| HR | vitalPeriodic.heartrate; nurseCharting 'Heart Rate' | /dk | 0,957 |
+| O2Sat | vitalPeriodic.sao2 (nabız oksimetresi); nurseCharting 'O2 Saturation' | % | 0,891 |
+| Temp | vitalPeriodic.temperature; nurseCharting 'Temperature (C)' (> 50 olan değerler °F kabul edilip °C'ye çevrilir) | °C | 0,266 |
+| SBP / MAP / DBP | vitalPeriodic.systemic*(invaziv); vitalAperiodic.noninvasive*; nurseCharting Invasive/Non-Invasive BP | mmHg | 0,870 / 0,863 / 0,870 |
+| Resp | vitalPeriodic.respiration; nurseCharting 'Respiratory Rate' | /dk | 0,881 |
+| EtCO2 | vitalPeriodic.etco2 | mmHg | 0,033 |
+| BaseExcess | lab 'Base Excess' | mEq/L | 0,014 |
+| HCO3 | lab 'bicarbonate' ve 'HCO3' | mmol/L | 0,062 |
+| FiO2 | lab 'FiO2'; respiratoryCharting 'FiO2', 'FIO2 (%)' (yüzde; uyum adımında kesre çevrilir) | % | 0,124 |
+| pH | lab 'pH' | — | 0,017 |
+| PaCO2 | lab 'paCO2' | mmHg | 0,017 |
+| SaO2 | lab 'O2 Sat (%)'; respiratoryCharting 'SaO2' | % | 0,037 |
+| AST | lab 'AST (SGOT)' | U/L | 0,017 |
+| BUN | lab 'BUN' | mg/dL | 0,051 |
+| Alkalinephos | lab 'alkaline phos.' | U/L | 0,016 |
+| Calcium | lab 'calcium' (total; 'ionized calcium' alınmaz) | mg/dL | 0,049 |
+| Chloride | lab 'chloride' | mmol/L | 0,051 |
+| Creatinine | lab 'creatinine' | mg/dL | 0,051 |
+| Bilirubin_direct | lab 'direct bilirubin' | mg/dL | 0,002 |
+| Glucose | lab 'glucose' (serum; 'bedside glucose' alınmaz) | mg/dL | 0,052 |
+| Lactate | lab 'lactate' | mmol/L | 0,009 |
+| Magnesium | lab 'magnesium' | mg/dL | 0,028 |
+| Phosphate | lab 'phosphate' | mg/dL | 0,016 |
+| Potassium | lab 'potassium' | mmol/L | 0,058 |
+| Bilirubin_total | lab 'total bilirubin' | mg/dL | 0,016 |
+| TroponinI | lab 'troponin - I' (uyum adımında çıkarılır) | ng/mL | 0,009 |
+| Hct | lab 'Hct' | % | 0,047 |
+| Hgb | lab 'Hgb' | g/dL | 0,048 |
+| PTT | lab 'PTT' | sn | 0,009 |
+| WBC | lab 'WBC x 1000' | 10³/µL | 0,042 |
+| Fibrinogen | lab 'fibrinogen' | mg/dL | 0,001 |
+| Platelets | lab 'platelets x 1000' | 10³/µL | 0,041 |
+| Age | patient.age ('> 89' -> 90; uyum adımında 89'a kırpılır) | yıl | — |
+| Gender | patient.gender (Male 1, Female 0, diğer eksik) | — | — |
+| Unit1 / Unit2 | patient.unittype: MICU -> Unit1 = 1; SICU, CSICU, CTICU -> Unit2 = 1; diğer türler (Med-Surg, Cardiac, CCU-CTICU, Neuro) eksik | — | — |
+| HospAdmTime | patient.hospitaladmitoffset / 60 | sa | — |
+| ICULOS | yoğun bakım saati + 1 | sa | — |
 
--   **Eşik:** gbm için kaynak doğrulamada seçilmiş eşik kullanılacaktır. v2'nin eşiği aynı kuralla (1 − b yüzdeliği) yalnızca eICU'nun etiketsiz bir alt kümesinin skorlarından seçilecek; bu alt küme raporlanan test hastalarından ayrı tutulacaktır. Ek olarak iki model eşit alarm bütçesinde (%2, %5, %10) karşılaştırılacaktır.
+**Çakışma kontrolü.** 40.336 PhysioNet 2019 kaydı ile Demo'nun 1.900 yatışı arasında en az 4 hayati bulgusu ölçülmüş ortak 6 saatlik ham hayati bulgu penceresi (MD5) bulunmamış, hayati bulgu dizisi birebir aynı kayıt da çıkmamıştır.
 
--   **Değişken eşleştirme ve birim denetimi:** eICU değişkenleri PhysioNet 2019'un 40 değişkenine bir eşleştirme tablosuyla aktarılacak, karşılığı olmayan değişkenler eksik sayılacak ve tablo makalede verilecektir. Birim ve ölçek denetimi bu çalışmadaki betikle (`scripts/10_birim_denetimi.py`) aynı şekilde yapılacaktır.
+**Birim denetimi ve alan ayrımı.** Değişkenlerin yalnızca ölçüldüğü saatlerde yalnızca değerine bakan alan sınıflayıcısı, Demo'yu A'dan ve B'den en fazla 0,79 AUROC ile ayırmıştır (HospAdmTime; laboratuvar değişkenlerinde ≤ 0,75). Bütün değişkenlerle ayrım 0,993 (A) ve 0,997 (B), yalnızca ölçüm maskesiyle 0,846 ve 0,756'dır. Bölüm 4.1'deki bulgu eICU'da da tekrarlanmaktadır: veri kaynaklarını ayıran, değerlerden çok ölçüm alışkanlığıdır.
 
--   **Etiket:** Sepsis etiketi, PhysioNet 2019'daki Sepsis-3 tabanlı tanıma (Reyna vd., 2020) en yakın biçimde şüpheli enfeksiyon ve SOFA artışı üzerinden türetilecek; tanımdaki farklar raporlanacaktır.
+**Ön dış test sonuçları (Demo).** Son kohort 1.900 yatıştır (1.626 hasta); bunların yalnızca 12'si sepsislidir (%0,6), yoğun bakıma sepsisle gelen 63 yatış dışlanmıştır. Test kümesinde 1.345 yatış ve 7 sepsisli yatış vardır (sepsisli saat oranı %1,28). Sonuçlar Tablo 17'de verilmiştir. Ayırt etme gücü kaynak hastanelere göre belirgin biçimde düşmektedir: A'da eğitilmiş modellerde AUROC v2 için 0,670 [0,542, 0,729], gbm için 0,634 [0,522, 0,689]; B'de eğitilmiş modellerde 0,710 [0,536, 0,809] ve 0,694 [0,504, 0,793]'tür. v2 − gbm AUROC farkı A'da eğitilmiş modellerde +0,035 [−0,001, +0,067], B'de eğitilmiş modellerde +0,016 [−0,028, +0,044]'tür. Modellerin kendi doğrulama eşikleri eICU'da %5 yerine saatlerin %11,2–19,3'ünde alarm vermektedir; iki hastane arasında gözlenen eşik kayması (Bölüm 4.5) üçüncü veri kaynağında da görülmektedir. Etiketsiz uyarlanmış eşik alarm oranını %4,3–5,3'e çekmektedir. Yalnızca 7 sepsisli yatış olduğundan zamanında yakalama (0/7 ve 1/7) ve fayda skoru (sepsisli hasta azken yanlış alarm cezası baskın olduğundan negatif) yorumlanamayacak kadar belirsizdir.
 
--   **Çakışma kontrolü:** eICU ile PhysioNet 2019 verisinin aynı hasta kaydını içermediği, saatlik kayıtların özet değerleri (MD5) ve kayıt benzerliği ile denetlenecektir.
+**Tablo 17.** eICU-CRD Demo ön dış test sonuçları (modeller yeniden eğitilmedi; test kümesi 1.345 yatış, 7 sepsisli; köşeli parantezde hasta gruplu bootstrap %95 GA, B = 1000). Doğrulama: modelin kendi kaynak doğrulama eşiği; uyarlanmış: eICU'nun etiketsiz uyarlama kümesindeki skorların %95 yüzdeliği.
 
--   **Raporlama:** Başarım düşse de sonuçlar bu alt başlık altında olduğu gibi raporlanacaktır.
+| Eğitildiği hastane | Model | Eşik | AUROC | AUPRC | eICU'da alarm oranı | Hasta özgüllüğü | YA / 24 sa |
+|:--|:--|:--|:--|:--|--:|--:|--:|
+| A | v2 | doğrulama | 0,670 [0,542, 0,729] | 0,019 [0,004, 0,042] | %15,6 | 0,806 | 3,76 |
+| A | v2 | uyarlanmış | (aynı) | (aynı) | %4,3 | 0,910 | 1,04 |
+| A | gbm | doğrulama | 0,634 [0,522, 0,689] | 0,016 [0,004, 0,036] | %19,3 | 0,764 | 4,65 |
+| B | v2 | doğrulama | 0,710 [0,536, 0,809] | 0,024 [0,004, 0,060] | %13,4 | 0,759 | 3,14 |
+| B | v2 | uyarlanmış | (aynı) | (aynı) | %5,3 | 0,861 | 1,27 |
+| B | gbm | doğrulama | 0,694 [0,504, 0,793] | 0,023 [0,003, 0,057] | %11,2 | 0,778 | 2,66 |
+
 
 # 5 Tartışma
 
 ## 5.1 Hipotezlerin Durumu
 
-**Tablo 16.** Hipotezlerin durumu.
+**Tablo 18.** Hipotezlerin durumu.
 
 | Hipotez | Durum | Kanıt |
 |:--|:--|:--|
@@ -708,6 +786,7 @@ Erişim sağlandığında uygulanacak protokol, sonuçlar görülmeden önce bur
 | H2b: Etiketsiz kalibrasyon kalibrasyon hatasını düşürür | Desteklenmedi | Hata kaynak etiketli Platt ölçeklemeyle düşüyor; etiketsiz EM adımı kalibrasyonu bozuyor. |
 | H3 (sonradan): Ölçüm davranışı sütunlarını çıkarmak hedef başarımı artırır | A→B'de destekleniyor, B→A'da zayıf | A→B: AUPRC +0,019, fayda +0,024 (GA sıfırı içermiyor). B→A: AUPRC +0,002 (anlamlı değil), fayda +0,009 [+0,001, +0,017]. Birim uyumundan sonra B→A etkisi küçüldü. |
 | H4 (sonradan): Eşit alarm bütçesinde v2, en güçlü temel yöntemden daha yüksek fayda alır | Kısmen destekleniyor | A→B: %2 ve %5 bütçede destekleniyor (+0,061, +0,024), %10'da fark yok. B→A: %5 ve %10 bütçede destekleniyor (+0,009, +0,028), %2'de fark yok. Hiçbir bütçede v2 anlamlı biçimde geride değil (Tablo 12). |
+| H5: v2'nin temel yönteme üstünlüğü bağımsız bir veri kaynağında korunur | Ön test; sonuç belirsiz | eICU-CRD Demo (7 sepsisli test yatışı): v2 − gbm AUROC A'da eğitilmiş modellerde +0,035 [−0,001, +0,067], B'de eğitilmişlerde +0,016 [−0,028, +0,044] (Tablo 17). Kesin sınama tam eICU-CRD'de yapılacaktır. |
 
 ## 5.2 Kendi Model v2 Temel Yöntemi Geçiyor mu?
 
@@ -715,13 +794,17 @@ Erişim sağlandığında uygulanacak protokol, sonuçlar görülmeden önce bur
 
 Dolayısıyla çalışmanın katkısı, her koşulda temel yöntemi geçen yeni bir model değil, bir bulgu ve bu bulgunun pratik karşılığıdır. Bulgu şudur: iki hastaneyi ayıran farklar birim hatası değil büyük ölçüde ölçüm alışkanlığıdır ve bu alışkanlığı kodlayan öznitelikler hastaneler arasında taşınmamaktadır. v2 bu bulguyu iki adımda uygulamaya çevirir: ölçüm alışkanlığını kodlayan sütunları çıkarır ve hedefteki alarm oranını, hedefin etiket gerektirmeyen verisiyle bütçeye çeker. İkinci adım da aynı sorunla ilişkilidir: ölçüm alışkanlığı ve hasta karışımı farklı olan bir hastanede skor dağılımı kaydığından, kaynakta seçilen sabit eşik hedefte bütçeyi koruyamamaktadır. Ayrıca fayda skorunun farklı alarm oranlarında karşılaştırıldığında yanıltıcı olabildiği gösterilmiştir; bu nedenle fayda skoru, gerçekleşen alarm oranı, hasta özgüllüğü ve yanlış alarm sayısıyla birlikte, mümkünse eşit bütçede raporlanmalıdır.
 
+Karşılaştırmanın 13 modele genişletilmesi bu yorumu değiştirmemiş, ancak bir sınır eklemiştir. B→A yönünde rastgele orman hedef testte AUROC, AUPRC ve uyarlanmış eşikte fayda bakımından gbm'den ve v2'den biraz iyidir (fayda 0,261'e karşı 0,205); bu üstünlük kaynak doğrulamasında görülmediği için önceden seçilebilecek bir model değildir ve hangi modelin hedefte en iyi olacağının kaynak verisinden kestirilemediğini göstermektedir. eICU-CRD Demo'daki ön dış test de aynı yönü göstermektedir: kaynakta seçilen eşikler yeni veri kaynağında bütçenin 2–4 katı alarm üretmiş, etiketsiz eşik uyarlaması ise alarm oranını bütçeye çekmiştir.
+
 Bulgu, Lipton vd. (2016)'nin eksiklik desenlerinin aynı veri içinde güçlü bir sinyal taşıdığı gözlemiyle ve yarışma raporundaki, bir hastaneye özgü veri toplama alışkanlıklarını öğrenen algoritmaların başka hastanede kötü sonuç verdiği gözlemiyle (Reyna vd., 2020) tutarlıdır. Literatürdeki derlemelerle uyumlu olarak (dos Santos Silva vd., 2025; L. L. Guo vd., 2022; Rockenschaub vd., 2023), denenen genel amaçlı uyarlama yöntemlerinin hiçbiri iki yönde birden tutarlı bir kazanç sağlamamıştır.
 
 ## 5.3 Sınırlılıklar
 
 -   **Test kümesi geliştirme sırasında görülmüştür.** Ölçüm davranışı bulgusu ve v2'nin bileşenleri, test sonuçları görüldükten sonra öne çıkarılmıştır (Bölüm 3.9). Hedef test sonuçları iyimser olabilir.
 
--   **Yalnızca iki hastane vardır.** Bulgu yöne bağlıdır ve birim uyumundan sonra B→A yönünde küçülmüştür. Doğrulanması bağımsız bir veri kaynağı gerektirmektedir; eICU-CRD ile dış doğrulama, erişim onayı beklendiği için bu sürümde yer almamaktadır (Bölüm 4.9).
+-   **Yalnızca iki hastane vardır.** Bulgu yöne bağlıdır ve birim uyumundan sonra B→A yönünde küçülmüştür. Doğrulanması bağımsız bir veri kaynağı gerektirmektedir; eICU-CRD Demo'daki ön dış test yalnızca 7 sepsisli test yatışı içerdiği için kesin değildir (Bölüm 4.9).
+
+-   **eICU'da sepsis etiketi PhysioNet 2019'dakiyle aynı değildir.** Etiket kültür, antibiyotik ve SOFA kayıtlarından türetilmiştir; eICU'da kültür kayıtları seyrek olduğundan (Demo'da 249 yatış) sepsis oranı düşük çıkmakta (%0,6), SOFA'da idrar çıkışı kullanılmamakta ve vazopresör dozları yerine yalnızca kullanım bilgisi değerlendirilmektedir.
 
 -   **Eşit alarm bütçesi analizi test kilidinden sonra yapılmıştır.** Analiz model, öznitelik ya da eşik kuralı değiştirmeden kayıtlı skorları yeniden değerlendirmektedir; ancak test sonuçları bilindikten sonra eklendiğinden sonradan yapılmış (post hoc) bir analizdir. Ayrıca aynı saat bütçesinde v2 alarmlarını daha fazla hastaya dağıttığından B→A yönünde hasta özgüllüğü 0,014–0,055 düşüktür.
 
@@ -741,11 +824,11 @@ Bulgu, Lipton vd. (2016)'nin eksiklik desenlerinin aynı veri içinde güçlü b
 
 # 6 Sonuç ve Gelecek Çalışmalar
 
-Bu çalışmada PhysioNet/CinC 2019 A ve B kümelerinde hastaneler arası dağılım kayması altında sepsis erken uyarısı için sızıntısız bir değerlendirme protokolü kurulmuş ve iki hastaneyi ayıran farkların kaynağı denetlenmiştir. Kalsiyumda gerçek bir birim karışıklığı ve birçok değişkende kayıt çözünürlüğü farkı bulunmuş ve düzeltilmiştir; düzeltmeden sonra kalan ayrımın ölçüm alışkanlığından geldiği gösterilmiştir. Düzeltme ana sonuçları değiştirmemiştir. Kendi modelimizin ilk sürümü (GRU-D) hedef hastanede beklenen kazancı sağlamamıştır. Bulgunun pratik karşılığı olan ikinci sürüm (v2), A→B yönünde en güçlü temel yönteme göre hedef AUPRC'yi +0,019 ve fayda skorunu +0,121 artırmıştır. B→A yönündeki olumsuz fayda farkının, temel yöntemin hedefte bütçenin iki katı alarm vermesinden kaynaklandığı eşit alarm bütçesi analiziyle gösterilmiştir: aynı bütçede v2 hiçbir koşulda anlamlı biçimde geride kalmamış, altı koşulun dördünde önde olmuştur. Bulgular iki hastaneyle sınırlıdır ve bağımsız bir veri kaynağında doğrulanmalıdır.
+Bu çalışmada PhysioNet/CinC 2019 A ve B kümelerinde hastaneler arası dağılım kayması altında sepsis erken uyarısı için sızıntısız bir değerlendirme protokolü kurulmuş ve iki hastaneyi ayıran farkların kaynağı denetlenmiştir. Kalsiyumda gerçek bir birim karışıklığı ve birçok değişkende kayıt çözünürlüğü farkı bulunmuş ve düzeltilmiştir; düzeltmeden sonra kalan ayrımın ölçüm alışkanlığından geldiği gösterilmiştir. Düzeltme ana sonuçları değiştirmemiştir. Kendi modelimizin ilk sürümü (GRU-D) hedef hastanede beklenen kazancı sağlamamıştır. Bulgunun pratik karşılığı olan ikinci sürüm (v2), A→B yönünde en güçlü temel yönteme göre hedef AUPRC'yi +0,019 ve fayda skorunu +0,121 artırmıştır. B→A yönündeki olumsuz fayda farkının, temel yöntemin hedefte bütçenin iki katı alarm vermesinden kaynaklandığı eşit alarm bütçesi analiziyle gösterilmiştir: aynı bütçede v2 hiçbir koşulda anlamlı biçimde geride kalmamış, altı koşulun dördünde önde olmuştur. Düzeltilmiş veriyle karşılaştırılan 13 model arasında kaynak doğrulamasında en güçlü temel yöntem gbm'dir; B→A yönünde hedef testte rastgele orman biraz daha iyi sonuç vermiştir. eICU-CRD Demo'daki ön dış testte ayırt etme gücü belirgin biçimde düşmüş (AUROC 0,63–0,71) ve kaynakta seçilen eşiklerin yeni veri kaynağında alarm bütçesini koruyamadığı üçüncü bir veri kaynağında da görülmüştür. Bulgular iki hastaneyle ve küçük bir ön dış testle sınırlıdır; son modelin tam eICU-CRD'de bir kez sınanması gerekmektedir.
 
 Sonraki aşamada şu çalışmalar planlanmaktadır:
 
-1.  **Üçüncü veri kaynağı:** Ölçüm davranışı bulgusunun eICU-CRD ve MIMIC-IV verisinde, bu çalışmada dondurulmuş ayarlarla sınanması. PhysioNet kimlik doğrulama başvurusu ve CITI eğitimi 30 Kasım 2026'da tamamlanmış, referans onayı 8 Aralık 2026'da alınmıştır; başvuru son inceleme aşamasındadır. Uygulanacak protokol Bölüm 4.9'da sabitlenmiştir.
+1.  **Tam eICU-CRD ile dış doğrulama:** Kimlik doğrulama 22 Aralık 2026'da onaylanmıştır. Demo'da sabitlenen kod (commit ef30159) değiştirilmeden, Demo hastalarının bütün yatışları çıkarılmış tam eICU-CRD'de bir kez çalıştırılacak; ardından MIMIC-IV ile ikinci bir dış doğrulama yapılacaktır.
 
 2.  **Ölçüm alışkanlığından bağımsız temsil:** Ölçüm davranışı sütunlarını tümüyle çıkarmak yerine, hastaneye özgü kısmı ayıklayan bir temsilin geliştirilmesi.
 

@@ -1,0 +1,47 @@
+{
+ "ad": "gbm_iw",
+ "kayitli_model": "gbm_davranissiz_iw",
+ "tur": "lgbm",
+ "davranis": false,
+ "baslik": "gbm, önem ağırlıklı",
+ "curume": true,
+ "aciklama": "Ölçüm davranışı sütunları çıkarılmış LightGBM + önem ağırlıklandırma (hedefin etiketsiz verisiyle alan sınıflayıcısı); eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 4 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 4,
+ "esik": 0.1041491824659464,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.1041491824659464,
+ "en_iyi_tur": 110,
+ "dogrulama_AUPRC": 0.0893,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7609,
+   0.0025
+  ],
+  "hedef_AUPRC": [
+   0.0657,
+   0.0025
+  ],
+  "kaynak_ici_AUROC": [
+   0.7685,
+   0.0037
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1949,
+   0.003
+  ],
+  "zamaninda_yakalama": [
+   0.3442,
+   0.0071
+  ],
+  "hasta_ozgullugu": [
+   0.9737,
+   0.0034
+  ],
+  "yanlis_alarm_24s": [
+   0.347,
+   0.0178
+  ]
+ }
+}

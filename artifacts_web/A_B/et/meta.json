@@ -1,0 +1,47 @@
+{
+ "ad": "et",
+ "kayitli_model": "et",
+ "tur": "sk",
+ "davranis": true,
+ "baslik": "Extra Trees (temel)",
+ "curume": true,
+ "aciklama": "Extremely randomized trees, 278 öznitelik; eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 3 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 3,
+ "esik": 0.06332217650048733,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.06332217650048733,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.0793,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.8103,
+   0.0012
+  ],
+  "hedef_AUPRC": [
+   0.0635,
+   0.0015
+  ],
+  "kaynak_ici_AUROC": [
+   0.7989,
+   0.0014
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1235,
+   0.0089
+  ],
+  "zamaninda_yakalama": [
+   0.2103,
+   0.0116
+  ],
+  "hasta_ozgullugu": [
+   0.9931,
+   0.0008
+  ],
+  "yanlis_alarm_24s": [
+   0.278,
+   0.0314
+  ]
+ }
+}

@@ -4,6 +4,7 @@
  "tur": "lgbm",
  "davranis": false,
  "baslik": "v2 (kendi model)",
+ "curume": true,
  "aciklama": "LightGBM, ölçüm davranışı sütunları çıkarılmış, birim uyumlu; alarm eşiği hedef hastanenin etiketsiz verisinden uyarlanır. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 3 (doğrulama AUPRC'sine göre).",
  "yon": "B->A",
  "tohum": 3,

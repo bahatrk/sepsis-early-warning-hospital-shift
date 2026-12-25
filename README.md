@@ -52,14 +52,14 @@ make test                     # birim testleri (gerçek veri gerekmez)
 
 ## Web uygulaması (yerel çalıştırma)
 
-Kendi model v2 ve karşılaştırma modelleriyle (gbm, GRU-D, GRU, lojistik regresyon) çalışan FastAPI uygulaması. Kullanıcı yönü
+Kendi model v2 ve 12 karşılaştırma modeliyle (gbm, önem ağırlıklı gbm, rf, et, mlp, lojistik regresyon, GRU-D, çürümesiz GRU-D, GRU, GRU + CORAL, eksiklik sütunsuz GRU, maske bırakmalı GRU; toplam 13 model, hepsi birim uyumlu veriyle) çalışan FastAPI uygulaması. Kullanıcı yönü
 (A→B / B→A) ve bir veya birkaç modeli seçer, bir hasta kaydı (.psv) yükler ya da örnek hastalardan birine tıklar; uygulama seçili
 modellerin saatlik risk eğrilerini aynı grafikte (ham risk veya risk / eşik), her modelin ilk alarm saatini ve alarm sayısını, dosyada
 etiket varsa sepsisten kaç saat önce uyardığını ve seçili modellerin hedef test başarımını (AUROC, AUPRC, fayda, zamanında yakalama,
 özgüllük; 5 tohum) yan yana gösterir. **Araştırma prototipidir; klinik karar aracı değildir.**
 
 **1. Model paketi.** `artifacts_web/` klasörü (depoda) iki yön için modelleri, ön işleme parametrelerini ve hedef hastanenin etiketsiz
-adaptasyon kümesinden alınmış örnek hastaları içerir. Yeniden üretmek için Colab'de Bölüm 28 (`scripts/13_web_modeli.py`). Her model
+adaptasyon kümesinden alınmış örnek hastaları içerir. Yeniden üretmek için Colab'de Bölüm 30 (`scripts/13_web_modeli.py`). Her model
 için tohum yalnızca doğrulama AUPRC'sine göre seçilir; v2'nin eşiği hedefin etiketsiz verisinden uyarlanır, diğerlerinin eşiği kaynak
 doğrulamasından seçilir.
 
@@ -149,6 +149,26 @@ v2 uyarlanmış eşikte, diğerleri doğrulama eşiğinde (%5 alarm bütçesi). 
 (rastgele modelin AUPRC'si). Eğitim/doğrulama/kaynak içi test değerleri, eşleştirilmiş farklar ve güven aralıkları:
 [ozet_uyum_tam.md](ozet_sonuclar/ozet_uyum_tam.md), [ablasyon/ozet.md](ozet_sonuclar/ablasyon/ozet.md),
 [hasta_duzeyi/ozet.md](ozet_sonuclar/hasta_duzeyi/ozet.md), [birim_denetimi/BULGULAR.md](ozet_sonuclar/birim_denetimi/BULGULAR.md).
+
+**13 model.** Birim uyumlu veriyle 13 modelin hepsi 5 tohumla eğitildi (130 koşu, aşırı öğrenme ölçütü hepsinde sağlandı). Kaynak
+doğrulamasında en güçlü temel yöntem iki yönde de gbm'dir (AUROC 0,800 ve 0,857). B→A yönünde hedef testte rastgele orman gbm'den biraz
+iyidir (AUROC 0,765 / AUPRC 0,090; uyarlanmış eşikte fayda 0,261, v2 0,205). Tam tablolar: [model13/ozet.md](ozet_sonuclar/model13/ozet.md),
+[model13/hasta_duzeyi.md](ozet_sonuclar/model13/hasta_duzeyi.md).
+
+**Dış doğrulama (eICU-CRD Demo, ön test).** Modeller yeniden eğitilmeden çalıştırıldı (`scripts/15_eicu_hazirla.py`,
+`scripts/16_eicu_degerlendir.py`; Colab Bölüm 31). 1.900 yatış, 12 sepsisli; test kümesinde 1.345 yatış, 7 sepsisli. AUROC: A'da
+eğitilmiş v2 0,670, gbm 0,634; B'de eğitilmiş v2 0,710, gbm 0,694. PhysioNet 2019 ile ortak kayıt yok (MD5). Ayrıntı:
+[eicu_demo/ozet.md](ozet_sonuclar/eicu_demo/ozet.md), [eşleştirme tablosu](ozet_sonuclar/eicu_demo/esleme.md). Tam eICU-CRD testi
+(Bölüm 32) Demo hastaları dışlanarak bir kez çalıştırıldı; tam veri kimlik doğrulamalıdır ve depoya konmaz.
+
+**Son dış test (tam eICU-CRD 2.0, 24–25 Aralık 2026, kod değiştirilmeden bir kez).** 144.089 yatış (208 hastane, 1.089 sepsisli); Demo
+hastaları çıkarıldıktan sonra test kümesi 99.456 yatış, 764 sepsisli (sepsisli saat oranı %1,44). AUROC: A'da eğitilmiş v2 0,730
+[0,719, 0,743], gbm 0,713 (fark +0,018 [+0,013, +0,022]); B'de eğitilmiş v2 0,728 [0,715, 0,740], gbm 0,719 (fark +0,008
+[+0,005, +0,012]). Kaynak doğrulama eşikleri eICU'da saatlerin %15–22'sinde alarm veriyor. Önceden tanımlı eşit bütçe karşılaştırmasında
+v2 faydada 6 koşulun 5'inde önde, 1'inde eşit. Sepsisli yatış oranı düşük olduğundan (%0,8) bütün eşiklerde fayda negatif. Çakışma
+kontrolü 2 PhysioNet kaydının hayati bulgu dizisini 2 eICU yatışıyla birebir aynı buldu; inceleme ve duyarlılık analizi
+`scripts/17_eicu_cakisma_incele.py` ile (sonradan). Ayrıntı: [eicu_tam/ozet.md](ozet_sonuclar/eicu_tam/ozet.md),
+[kohort](ozet_sonuclar/eicu_tam/kohort.md), [çakışma](ozet_sonuclar/eicu_tam/cakisma.md).
 
 ### Eşit alarm bütçesinde v2 − gbm (hedef test; hasta gruplu bootstrap %95 GA)
 

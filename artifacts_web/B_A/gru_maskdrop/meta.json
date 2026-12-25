@@ -1,0 +1,47 @@
+{
+ "ad": "gru_maskdrop",
+ "kayitli_model": "gru_maskdrop",
+ "tur": "gru",
+ "davranis": null,
+ "baslik": "GRU, maske bırakma",
+ "curume": true,
+ "aciklama": "Nedensel GRU, eğitimde eksiklik göstergeleri hasta bazında %50 olasılıkla sıfırlanır; eşik kaynak doğrulamasından. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 1 (doğrulama AUPRC'sine göre).",
+ "yon": "B->A",
+ "tohum": 1,
+ "esik": 0.8020162582397461,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.8020162582397461,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.1172,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7537,
+   0.0086
+  ],
+  "hedef_AUPRC": [
+   0.0817,
+   0.0029
+  ],
+  "kaynak_ici_AUROC": [
+   0.8278,
+   0.0041
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.2218,
+   0.01
+  ],
+  "zamaninda_yakalama": [
+   0.4421,
+   0.0254
+  ],
+  "hasta_ozgullugu": [
+   0.8655,
+   0.0244
+  ],
+  "yanlis_alarm_24s": [
+   0.5946,
+   0.0901
+  ]
+ }
+}

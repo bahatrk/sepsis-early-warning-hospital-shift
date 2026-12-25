@@ -1,0 +1,47 @@
+{
+ "ad": "grud_decaysiz",
+ "kayitli_model": "grud_decaysiz",
+ "tur": "grud",
+ "davranis": null,
+ "baslik": "GRU-D, çürümesiz",
+ "curume": false,
+ "aciklama": "GRU-D, girdi ve gizli durum çürümesi kapalı; eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 4 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 4,
+ "esik": 0.8514741659164429,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.8514741659164429,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.093,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7783,
+   0.0025
+  ],
+  "hedef_AUPRC": [
+   0.074,
+   0.0024
+  ],
+  "kaynak_ici_AUROC": [
+   0.7934,
+   0.0057
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1465,
+   0.0117
+  ],
+  "zamaninda_yakalama": [
+   0.2553,
+   0.0121
+  ],
+  "hasta_ozgullugu": [
+   0.9915,
+   0.0011
+  ],
+  "yanlis_alarm_24s": [
+   0.23,
+   0.0302
+  ]
+ }
+}

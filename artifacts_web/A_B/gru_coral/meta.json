@@ -1,0 +1,47 @@
+{
+ "ad": "gru_coral",
+ "kayitli_model": "gru_coral",
+ "tur": "gru",
+ "davranis": null,
+ "baslik": "GRU + Deep CORAL",
+ "curume": true,
+ "aciklama": "Nedensel GRU + hedefin etiketsiz verisiyle gizli temsil hizalama (Deep CORAL); eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 1 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 1,
+ "esik": 0.844050943851471,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.844050943851471,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.103,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.8012,
+   0.0104
+  ],
+  "hedef_AUPRC": [
+   0.0864,
+   0.0038
+  ],
+  "kaynak_ici_AUROC": [
+   0.7952,
+   0.0037
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1941,
+   0.0031
+  ],
+  "zamaninda_yakalama": [
+   0.3459,
+   0.0147
+  ],
+  "hasta_ozgullugu": [
+   0.9598,
+   0.0121
+  ],
+  "yanlis_alarm_24s": [
+   0.3942,
+   0.0578
+  ]
+ }
+}

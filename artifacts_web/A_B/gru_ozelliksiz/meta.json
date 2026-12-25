@@ -1,0 +1,47 @@
+{
+ "ad": "gru_ozelliksiz",
+ "kayitli_model": "gru_ozelliksiz",
+ "tur": "gru",
+ "davranis": null,
+ "baslik": "GRU, eksiklik sütunsuz",
+ "curume": true,
+ "aciklama": "Nedensel GRU, yalnızca 40 değer sütunu (gözlendi ve son ölçüm süresi sütunları çıkarılmış); eşik kaynak doğrulamasından. Hastane A verisiyle eğitildi, hastane B'de sınandı. Tohum 4 (doğrulama AUPRC'sine göre).",
+ "yon": "A->B",
+ "tohum": 4,
+ "esik": 0.8537553548812866,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.8537553548812866,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.0928,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7655,
+   0.0093
+  ],
+  "hedef_AUPRC": [
+   0.0662,
+   0.0025
+  ],
+  "kaynak_ici_AUROC": [
+   0.7764,
+   0.0108
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.1797,
+   0.0039
+  ],
+  "zamaninda_yakalama": [
+   0.2861,
+   0.0164
+  ],
+  "hasta_ozgullugu": [
+   0.9846,
+   0.0038
+  ],
+  "yanlis_alarm_24s": [
+   0.3216,
+   0.0163
+  ]
+ }
+}

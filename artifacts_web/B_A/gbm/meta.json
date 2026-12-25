@@ -4,6 +4,7 @@
  "tur": "lgbm",
  "davranis": true,
  "baslik": "gbm (en güçlü temel yöntem)",
+ "curume": true,
  "aciklama": "LightGBM, 278 öznitelik (ölçüm davranışı dahil); eşik kaynak doğrulamasından. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 3 (doğrulama AUPRC'sine göre).",
  "yon": "B->A",
  "tohum": 3,

@@ -1,0 +1,47 @@
+{
+ "ad": "rf",
+ "kayitli_model": "rf",
+ "tur": "sk",
+ "davranis": true,
+ "baslik": "Rastgele orman (temel)",
+ "curume": true,
+ "aciklama": "Random forest, 278 öznitelik; eşik kaynak doğrulamasından. Hastane B verisiyle eğitildi, hastane A'de sınandı. Tohum 3 (doğrulama AUPRC'sine göre).",
+ "yon": "B->A",
+ "tohum": 3,
+ "esik": 0.06195498439864869,
+ "esik_turu": "dogrulama",
+ "esik_dogrulama": 0.06195498439864869,
+ "en_iyi_tur": null,
+ "dogrulama_AUPRC": 0.1082,
+ "metrikler": {
+  "hedef_AUROC": [
+   0.7648,
+   0.0025
+  ],
+  "hedef_AUPRC": [
+   0.0904,
+   0.0015
+  ],
+  "kaynak_ici_AUROC": [
+   0.8377,
+   0.0012
+  ],
+  "tohum_sayisi": 5,
+  "fayda": [
+   0.2431,
+   0.0063
+  ],
+  "zamaninda_yakalama": [
+   0.3911,
+   0.0082
+  ],
+  "hasta_ozgullugu": [
+   0.9571,
+   0.0042
+  ],
+  "yanlis_alarm_24s": [
+   0.1686,
+   0.0205
+  ]
+ }
+}
