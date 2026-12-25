@@ -165,7 +165,7 @@ eğitilmiş v2 0,670, gbm 0,634; B'de eğitilmiş v2 0,710, gbm 0,694. PhysioNet
 hastaları çıkarıldıktan sonra test kümesi 99.456 yatış, 764 sepsisli (sepsisli saat oranı %1,44). AUROC: A'da eğitilmiş v2 0,730
 [0,719, 0,743], gbm 0,713 (fark +0,018 [+0,013, +0,022]); B'de eğitilmiş v2 0,728 [0,715, 0,740], gbm 0,719 (fark +0,008
 [+0,005, +0,012]). Kaynak doğrulama eşikleri eICU'da saatlerin %15–22'sinde alarm veriyor. Önceden tanımlı eşit bütçe karşılaştırmasında
-v2 faydada 6 koşulun 5'inde önde, 1'inde eşit. Sepsisli yatış oranı düşük olduğundan (%0,8) bütün eşiklerde fayda negatif. Çakışma
+v2 faydada 6 koşulun 5'inde önde, 1'inde eşit; fark çoğunlukla daha az yanlış alarmdan geliyor (yakalama farkı yalnızca 1 koşulda anlamlı). Sepsisli yatış oranı düşük olduğundan (%0,8) bütün eşiklerde fayda negatif. Çakışma
 incelemesi (`scripts/17_eicu_cakisma_incele.py`, sonradan): "birebir aynı" eşleşmeler hayati bulgusu hiç ölçülmemiş boş dizilerdir;
 B'deki 2 sepsissiz kayıt 2 eICU test yatışıyla birer 6 saatlik pencere paylaşıyor (olası ortak hasta). Eşleşen 25 yatış çıkarılınca
 sonuçlar değişmiyor ([cakisma_inceleme.md](ozet_sonuclar/eicu_tam/cakisma_inceleme.md)). Ayrıntı: [eicu_tam/ozet.md](ozet_sonuclar/eicu_tam/ozet.md),
