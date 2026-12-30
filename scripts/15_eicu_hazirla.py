@@ -26,8 +26,11 @@ Kullanım:  python scripts/15_eicu_hazirla.py --eicu <csv.gz klasörü> --cikti 
 
 İkinci etiket (Moor vd., 2023, eClinicalMedicine; kural yazarların açık kodundan: BorgwardtLab/multicenter-sepsis, eICU için
 susp_inf(abx_min_count = 2, positive_cultures = TRUE, si_mode = "or"), ricu abx_count_win = 24 sa):
-  şüpheli enfeksiyon : 24 saat içinde en az 2 ayrı saatte antibiyotik (medication + infusionDrug) YA DA üremesi olan kültür (microLab)
-  Bu çalışmanın uyarlaması: SOFA hesabı, pencere ve t_sepsis = min(t_şüphe, t_SOFA) eski etiketle aynı; bütün şüphe olayları denenir.
+  şüpheli enfeksiyon : 24 saat içinde en az 2 antibiyotik kaydı (medication + infusionDrug) YA DA üremesi olan kültür (microLab)
+  Bu çalışmanın uyarlaması: SOFA hesabı, pencere ve t_sepsis = min(t_şüphe, t_SOFA) eski etiketle aynı; SOFA artışı pencerede o ana
+  kadarki en düşük değere göre; bütün şüphe olayları denenir (src/sepsis/data/eicu_etiket.py).
+  t_sepsis_siki: 30 Aralık'taki ilk, yanlış uygulama (en az 2 AYRI SAAT, pencerenin ilk saatine göre artış); yalnızca kayıt için tutulur.
+--etiket moor: psv'deki SepsisLabel, kohort dışlaması ve kohort.csv ikinci etikete göre yazılır (varsayılan: eski).
 """
 import argparse, glob, os, re
 import numpy as np, pandas as pd
@@ -39,7 +42,10 @@ ap.add_argument("--parca", type=int, default=5_000_000, help="büyük tablolar b
 ap.add_argument("--en-cok-yatis", type=int, default=None, help="deneme için: yalnızca ilk N yatış")
 ap.add_argument("--kova", type=int, default=16, help="ara sonuçlar bu kadar yatış kovasına bölünür (tam eICU'da bellek için)")
 ap.add_argument("--ek-etiket", action="store_true", help="Moor vd. (2023) kuralıyla ikinci etiket: etiketler.csv")
+ap.add_argument("--etiket", choices=["eski", "moor"], default="eski")
 args = ap.parse_args()
+if args.etiket == "moor": args.ek_etiket = True
+if args.ek_etiket: from sepsis.data.eicu_etiket import coklu_antibiyotik, sepsis_ani
 
 OLCULEN = ['HR', 'O2Sat', 'Temp', 'SBP', 'MAP', 'DBP', 'Resp', 'EtCO2', 'BaseExcess', 'HCO3', 'FiO2', 'pH', 'PaCO2', 'SaO2', 'AST',
            'BUN', 'Alkalinephos', 'Calcium', 'Chloride', 'Creatinine', 'Bilirubin_direct', 'Glucose', 'Lactate', 'Magnesium',
@@ -181,29 +187,12 @@ A = pd.concat(abx); A = A[A.patientunitstayid.isin(YATIS)].groupby("patientunits
 
 
 def saatler(l):
-    """yatış -> benzersiz tam saatler (sıralı)"""
+    """yatış -> kayıt saatleri (sıralı, tekrarlı)"""
     t = pd.concat(l) if l else pd.DataFrame({"patientunitstayid": [], "t": []})
     t = t[t.patientunitstayid.isin(YATIS) & t.t.notna()]
-    return t.assign(t=np.floor(t.t / 60)).groupby("patientunitstayid").t.apply(lambda s: np.unique(s.to_numpy())).to_dict()
+    return t.assign(t=np.floor(t.t / 60)).groupby("patientunitstayid").t.apply(lambda s: np.sort(s.to_numpy())).to_dict()
 UY, UR = (saatler(uyg), saatler(ureyen)) if args.ek_etiket else ({}, {})
 BOS = np.array([])
-
-
-def suphe2(i):
-    a = UY.get(i, BOS)
-    cok = a[:-1][np.diff(a) <= 24] if len(a) > 1 else BOS                 # bu saatten başlayan 24 saatte en az 2 uygulama
-    return cok, UR.get(i, BOS)
-
-
-def sepsis_ani(sf, L, olaylar):
-    """bütün şüphe olayları içinde en erken t_sepsis (eski etiketle aynı pencere ve SOFA kuralı)"""
-    en = None
-    for ts in olaylar:
-        a0, a1 = int(max(0, np.floor(ts - 48))), int(min(L - 1, np.floor(ts + 24)))
-        if a0 > a1: continue
-        art = np.flatnonzero(sf[a0:a1 + 1] - sf[a0] >= 2)
-        if len(art): en = min(ts, a0 + art[0]) if en is None else min(en, ts, a0 + art[0])
-    return en
 
 
 def t_suphe(k, a):
@@ -261,12 +250,15 @@ for k in range(args.kova):
                 art = np.flatnonzero(sf[a0:a1 + 1] - sf[a0] >= 2)
                 if len(art): t_sep = min(ts, a0 + art[0])
         if args.ek_etiket:
-            i = r.patientunitstayid; cok, ur = suphe2(i); olay = np.unique(np.concatenate([cok, ur]))
-            sf2 = sofa(D) if len(olay) else None
+            i = r.patientunitstayid; a, ur = UY.get(i, BOS), np.unique(UR.get(i, BOS)); cok = coklu_antibiyotik(a)
+            au = np.unique(a); siki = au[:-1][np.diff(au) <= 24] if len(au) > 1 else BOS
+            olay = np.unique(np.concatenate([cok, ur])); sf2 = sofa(D) if len(olay) else np.zeros(L)
+            t_yeni = sepsis_ani(sf2, olay)
             ek.append(dict(patientunitstayid=i, uniquepid=r.uniquepid, hospitalid=r.hospitalid, saat=L,
                            kultur_var=int(len(K.get(i, BOS)) > 0), ureme_var=int(len(ur) > 0), abx_var=int(len(A.get(i, BOS)) > 0),
-                           abx_coklu=int(len(cok) > 0), t_sepsis_eski=t_sep, t_sepsis_yeni=sepsis_ani(sf2, L, olay) if len(olay) else None,
-                           t_sepsis_yalniz_abx=sepsis_ani(sf2, L, cok) if len(cok) else None))
+                           abx_coklu=int(len(cok) > 0), t_sepsis_eski=t_sep, t_sepsis_yeni=t_yeni,
+                           t_sepsis_siki=sepsis_ani(sf2, np.unique(np.concatenate([siki, ur])), taban="ilk")))
+            if args.etiket == "moor": t_sep, ts = t_yeni, (olay.min() if len(olay) else None)
         if t_sep is not None and t_sep < 4:
             sayac["kabulde_sepsis_dislandi"] += 1; continue
         y = np.zeros(L, int)

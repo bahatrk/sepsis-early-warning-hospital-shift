@@ -8,14 +8,15 @@ Model eğitilmez, eşik seçilmez: 16'nın kaydettiği skorlar (skorlar.npz) far
 GA: hastane gruplu bootstrap. AUROC ve AUPRC 4000 sıra dilimiyle (yaklaşık) hesaplanır.
 Not: eski etikete göre yoğun bakıma sepsisle gelen yatışların skoru yoktur; yeni etiketin değerlendirmesi de bunları içermez.
 
-Kullanım: python scripts/18_eicu_etiket_denetimi.py --eicu-psv <15 çıktısı> --skorlar <skorlar.npz> --haric <Demo patient.csv.gz> --cikti <klasör>
+Kullanım: python scripts/18_eicu_etiket_denetimi.py --eicu-psv <15 çıktısı> --etiketler <15 --etiket moor>/etiketler.csv --skorlar <skorlar.npz> --haric <Demo patient.csv.gz> --cikti <klasör>
 """
 import argparse, json, os
 import numpy as np, pandas as pd
 from sepsis.evaluation import hasta as H
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--eicu-psv", required=True); ap.add_argument("--skorlar", required=True); ap.add_argument("--cikti", required=True)
+ap.add_argument("--eicu-psv", required=True, help="ESKİ etiketli 15 çıktısı (kohort.csv)")
+ap.add_argument("--etiketler", required=True, help="15 --etiket moor çıktısındaki etiketler.csv"); ap.add_argument("--skorlar", required=True); ap.add_argument("--cikti", required=True)
 ap.add_argument("--haric", default=None); ap.add_argument("--web", default="artifacts_web")
 ap.add_argument("--adaptasyon-orani", type=float, default=0.3); ap.add_argument("--tohum", type=int, default=0)
 ap.add_argument("--B", type=int, default=1000); ap.add_argument("--pencere", type=float, default=12.0)
@@ -23,7 +24,7 @@ args = ap.parse_args(); os.makedirs(args.cikti, exist_ok=True)
 
 # ---- 16 ile aynı kohort sırası ve uyarlama/test ayrımı ----
 K = pd.read_csv(f"{args.eicu_psv}/kohort.csv").sort_values("patientunitstayid").reset_index(drop=True)
-E = pd.read_csv(f"{args.eicu_psv}/etiketler.csv")
+E = pd.read_csv(args.etiketler)
 if args.haric:
     hr = pd.read_csv(args.haric); hp = set(hr.uniquepid)
     dis = lambda d: d[~d.patientunitstayid.isin(set(hr.patientunitstayid)) & ~d.uniquepid.isin(hp)].reset_index(drop=True)
@@ -47,7 +48,7 @@ kume["yeni etiket, sepsis oranı >= %15 hastaneler"] = ("yeni", Hs.index[Hs.yeni
 
 md = ["# eICU etiket denetimi (sonradan; model ve eşik değişmedi)", "", f"Uygun yatış: {len(E)}, hastane: {len(Hs)}, test yatışı: {len(T)}.", "",
       "## Hastaneler arası dağılım", "", "| Oran (hastane bazında) | en düşük | %25 | medyan | %75 | en yüksek |", "|---|---|---|---|---|---|"]
-for c, ad in (("kultur", "kültür kaydı olan yatış"), ("abx", "antibiyotik kaydı olan yatış"), ("abx_coklu", "24 saatte >= 2 antibiyotik"),
+for c, ad in (("kultur", "kültür kaydı olan yatış"), ("abx", "antibiyotik kaydı olan yatış"), ("abx_coklu", "24 saatte >= 2 antibiyotik kaydı"),
               ("eski", "sepsis, eski etiket"), ("yeni", "sepsis, yeni etiket")):
     md.append(f"| {ad} | " + " | ".join(f"%{100 * q:.1f}" for q in Hs[c].quantile([0, .25, .5, .75, 1])) + " |")
 md += ["", f"Hiç kültür kaydı olmayan hastane: {(Hs.kultur == 0).sum()} (yatışların %{100 * Hs.yatis[Hs.kultur == 0].sum() / len(E):.1f}'i); "
@@ -56,7 +57,12 @@ md += ["", f"Hiç kültür kaydı olmayan hastane: {(Hs.kultur == 0).sum()} (yat
        f"antibiyotik kaydı ile yeni etiketli sepsis oranı: {Hs.abx.corr(Hs.yeni, method='spearman'):.2f}.", "",
        "| Etiket | Sepsisli yatış (bütün) | Yoğun bakımda başlayan (>= 4 sa) |", "|---|---|---|",
        f"| eski | {E.eski.sum()} (%{100 * E.eski.mean():.1f}) | {E.eski_yb.sum()} |", f"| yeni | {E.yeni.sum()} (%{100 * E.yeni.mean():.1f}) | {E.yeni_yb.sum()} |",
-       f"| ikisinde de | {(E.eski & E.yeni).sum()} | {(E.eski_yb & E.yeni_yb).sum()} |", ""]
+       f"| ikisinde de | {(E.eski & E.yeni).sum()} | {(E.eski_yb & E.yeni_yb).sum()} |", "",
+       "Yoğun bakımda başlayan eski etiketli sepsislerin yeni etikete göre durumu: " +
+       "; ".join(f"{a} {int((E.eski_yb & k).sum())}" for a, k in (("yoğun bakımda başlayan", E.yeni_yb), ("kabulde sepsisli (< 4 sa)", E.yeni & ~E.yeni_yb),
+       ("sepsis değil, şüphe olayı var", ~E.yeni & ((E.abx_coklu + E.ureme_var) > 0)), ("sepsis değil, şüphe olayı yok", ~E.yeni & ((E.abx_coklu + E.ureme_var) == 0)))) + ".",
+       f"İlk (yanlış) uygulamayla sayılar: sepsisli {E.t_sepsis_siki.notna().sum()}, yoğun bakımda başlayan {(E.t_sepsis_siki >= 4).sum()}.",
+       f"Yeni etikete göre sepsis oranı >= %15 olan hastane: {(Hs.yeni >= .15).sum()} (yatışların %{100 * Hs.yatis[Hs.yeni >= .15].sum() / len(E):.1f}'i); hiç sepsisi olmayan: {(Hs.yeni == 0).sum()}.", ""]
 
 # ---- 2-3) kayıtlı skorların yeniden değerlendirilmesi ----
 Z = np.load(args.skorlar); N = 4000
