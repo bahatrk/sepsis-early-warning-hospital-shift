@@ -1,6 +1,6 @@
 # Deney Protokolü: Ölçüm Sıklığını Hastaneye Göre Düzeltme
 
-Baha Türk · Danışman: Doç. Dr. Mete Yağanoğlu · 30 Aralık 2026 · Sürüm 2 · Eğitimden önce yazıldı; danışman onayıyla dondurulacak
+Baha Türk · Danışman: Doç. Dr. Mete Yağanoğlu · 30 Aralık 2026 · Sürüm 2 · Eğitimden önce donduruldu (GitHub commit tarihi geçerlidir)
 
 ## 1. Soru ve hipotezler
 
@@ -31,7 +31,7 @@ Doğrulama ve test hastanelerinde hastaların yaklaşık %30’u yalnızca etike
 | K0 | LightGBM, ölçüm sütunları olduğu gibi: ölçüldü mü, son ölçümden geçen süre, son 6 saatteki ölçüm sayısı (mevcut gbm). |
 | K1 | Aynı model, bu sütunlar çıkarılmış (mevcut v2’nin öznitelikleri). |
 | K2 (önerilen) | Aynı model, aynı sayıda sütun; her biri hastanede beklenen değere göre düzeltilmiş (Bölüm 4). |
-| Rakipler | Anchor boosting (Londschien vd., 2026) ve öz-dikkat tabanlı derin model (Moor vd., 2023’e göre kendi uygulamamız). Seçim danışman onayına açıktır. |
+| Rakipler | Anchor boosting (Londschien vd., 2026) ve öz-dikkat tabanlı derin model (Moor vd., 2023’e göre kendi uygulamamız).  |
 | Yeniden eğitilmeyenler | PhysioNet A ve B’de eğitilmiş v2, gbm ve rf; 5 tohum. |
 
 K0, K1 ve K2’nin LightGBM ayarları ve satırları aynıdır; ayarlar PhysioNet’te dondurulan değerlerdir. Her kol 5 tohumla eğitilir. Aşırı öğrenme ölçütü: eğitim − doğrulama AUPRC farkı en çok 0,05.
@@ -48,6 +48,8 @@ Hastane h, değişken v ve yatış saati dilimi t (0–5, 6–11, 12–23, 24–
 
 **İkincil ölçütler:** 24 saatte 1 yanlış alarmda zamanında yakalama (sepsisten 12 saat önce ile 3 saat sonra arası); etiketsiz %5 bütçe eşiğinde yakalama, yanlış alarm ve fayda; AUPRC; kalibrasyon; hastane başına AUROC.
 
+**Eşik kuralı:** Her kol için birincil eşik, o hastanelerin etiketsiz uyarlama skorlarının %95 yüzdeliğidir (%5 alarm bütçesi; 15 test hastanesi için ortak tek eşik). Ayrıca doğrulama hastanelerinde seçilen eşik verilir. Test etiketiyle eşik seçilmez; 24 saatte 1 yanlış alarm noktası yalnızca kolları aynı yükte karşılaştırmak içindir.
+
 **Örneklem:** Eski modellerdeki değişkenliğe göre yaklaşık 0,01 ve üstü AUROC farkı görülebilir (%80 güç). Yakalamada ancak 4–7 puanlık fark görülebildiği için birincil ölçüt AUROC seçildi.
 
 ## 6. Önceden tanımlı ek analizler
@@ -62,6 +64,6 @@ Hastane h, değişken v ve yatış saati dilimi t (0–5, 6–11, 12–23, 24–
 
 **Etiketin sınırı:** Yeni etiket de kayda bağlıdır; 68 hastanede hiç sepsis görünmemektedir. Sonuçlar yalnızca kaydı yeterli hastaneler için geçerlidir ve %15 ölçütü bu hastanelerde sepsis oranını yükseltir.
 
-## 8. Danışman onayı istenen noktalar
+## 8. Değişiklik kuralı
 
-(1) Birincil ölçütün AUROC olması. (2) İki rakip yöntem. (3) %15 hastane ölçütü ve 30 / 8 / 15 bölmesi.
+Danışman geri bildirimiyle gelen değişiklik, kilitli test açılmadan önce tarihli bir ek olarak yazılır; ilk sürüm depoda kalır. Test açıldıktan sonra yapılan her şey “sonradan” diye etiketlenir.
