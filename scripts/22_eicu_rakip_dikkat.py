@@ -1,7 +1,7 @@
 """Rakip yöntem 2: öz-dikkat modeli (Moor vd., 2023'e göre kendi uygulamamız; src/sepsis/models/dikkat.py). docs/protokol_eicu.md, Bölüm 3.
 
 Girdi: 108 ön işlenmiş sütun (değer, ölçüldü mü, son ölçümden geçen süre, statik) + son 6 saatteki 34 ölçüm sayısı. Kayıp: saatlik ikili çapraz entropi,
-pozitif ağırlık = sınıf oranı. Ayarlar: 2 katman, 8 baş, Adam 5e-4, ağırlık azalması 1e-3, 64 yatışlık yığın, en çok 40 dönem.
+pozitif ağırlık = sınıf oranı. Ayarlar: 2 katman, 8 baş, AdamW 5e-4, ağırlık azalması 1e-2 (ReZero katsayıları hariç; docs/protokol_eicu_ek2.md), 64 yatışlık yığın, en çok 40 dönem.
 Tohum 0 ile genişlik {64, 128} x dropout {0,3; 0,5} doğrulama AUPRC'siyle seçilir; dönem de öyle (8 dönem iyileşme yoksa durur).
 Kilitli test hastaneleri okunmaz. GPU gerekir.
 
@@ -59,7 +59,8 @@ def tahmin(m, V, dev):
 
 def egit(E, D, ya, d, dropout, tohum, dev, donem=40, sabir=8):
     torch.manual_seed(tohum); np.random.seed(tohum); rng = np.random.default_rng(tohum)
-    m = Dikkat(E.X.shape[1], d=d, dropout=dropout).to(dev); opt = torch.optim.Adam(m.parameters(), lr=5e-4, weight_decay=1e-3)
+    m = Dikkat(E.X.shape[1], d=d, dropout=dropout).to(dev); A = [p for p in m.parameters() if p.ndim > 1]; B = [p for p in m.parameters() if p.ndim <= 1]                       # ReZero katsayıları ve sapmalar küçültülmez
+    opt = torch.optim.AdamW([{"params": A, "weight_decay": 1e-2}, {"params": B, "weight_decay": 0.0}], lr=5e-4)
     kayip = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(float((1 - E.y).sum() / E.y.sum()), device=dev)); amp = dev == "cuda"; sc = torch.amp.GradScaler("cuda", enabled=amp)
     en, bekle, eg = (-1.0, None, None), 0, []
     for ep in range(1, donem + 1):
@@ -94,10 +95,10 @@ if __name__ == "__main__":
         if os.path.exists(f"{o}/meta.json"): return json.load(open(f"{o}/meta.json", encoding="utf-8"))
         t1 = time.time(); m, ep, eg = egit(VE, VD, yd, d, dr, s, dev, **ek); os.makedirs(o, exist_ok=True); pe, pv = tahmin(m, VE, dev), tahmin(m, VD, dev)
         r = dict(kol="dikkat", d=d, dropout=dr, tohum=s, donem=ep, egitim_auroc=roc_auc_score(ye, pe), dog_auroc=roc_auc_score(yd, pv), egitim_auprc=average_precision_score(ye, pe),
-                 dog_auprc=average_precision_score(yd, pv), esik_dogrulama=float(np.quantile(pv, .95)), n_in=int(Xe.shape[1]), dakika=(time.time() - t1) / 60)
+                 dog_auprc=average_precision_score(yd, pv), esik_dogrulama=float(np.quantile(pv, .95)), n_in=int(Xe.shape[1]), alfa=[round(float(q.detach()), 3) for k in m.katmanlar for q in (k.a1, k.a2)], dakika=(time.time() - t1) / 60)
         torch.save(m.state_dict(), f"{o}/model.pt"); np.savez_compressed(f"{o}/skor_dogrulama.npz", y=yd, p=pv, pid=pd_, hid=hd); json.dump(eg, open(f"{o}/egri.json", "w"))
         json.dump(r, open(f"{o}/meta.json", "w", encoding="utf-8"), indent=1)
-        print(f"d={d} dropout={dr:g} s{s}: dönem {ep}, AUROC {r['egitim_auroc']:.3f}/{r['dog_auroc']:.3f}, AUPRC {r['egitim_auprc']:.3f}/{r['dog_auprc']:.3f} ({r['dakika']:.1f} dk)", flush=True)
+        print(f"d={d} dropout={dr:g} s{s}: dönem {ep}, AUROC {r['egitim_auroc']:.3f}/{r['dog_auroc']:.3f}, AUPRC {r['egitim_auprc']:.3f}/{r['dog_auprc']:.3f} alfa {r['alfa']} ({r['dakika']:.1f} dk)", flush=True)
         return r
 
     G = [kos(d, p, 0) for d in (64, 128) for p in (.3, .5)]; b = max(G, key=lambda r: r["dog_auprc"])
