@@ -4,7 +4,9 @@ Bu betik YALNIZCA eğitim ve doğrulama hastanelerini okur; kilitli test hastane
 Model ayarları configs/default.yaml 'gbm' (PhysioNet'te dondurulmuş); eICU'da ayar taraması yapılmaz. Doğrulama yalnızca tur sayısını seçer
 (durdurma kuralı: docs/protokol_eicu_ek1.md; ilk sürümdeki 0,05 AUPRC farkı kuralı commit 4d5bc69'dadır).
 
-Kullanım: python scripts/20_eicu_uc_kol.py --moor-psv <15 --etiket moor> --haric <Demo patient.csv.gz> --cikti <klasör>
+Ek 4 (docs/protokol_eicu_ek4.md): eğitim ve değerlendirmede sepsisli kayıt başlangıç + 3 saatte kesilir. Hastane beklenen değerleri kesilmemiş, etiketsiz satırlardan.
+
+Kullanım: python scripts/20_eicu_uc_kol.py --onbellek <dosya.npz> [--parametre <json>] --cikti <klasör>   (önbellek yoksa --moor-psv ve --haric)
 Çıktı:    <cikti>/parametreler.json, ozellikler.json, beklenen.npz, <kol>_s<tohum>/{model.txt, meta.json, skor_dogrulama.npz}, ozet.md
 """
 import argparse, importlib.util, json, os, pathlib, time
@@ -39,6 +41,34 @@ def yukle(K, psv, params):
                 uy=np.repeat(K.uy.to_numpy(), uz)), params
 
 
+def basa_gore(D):
+    """satır başına (saat − t_sepsis); sepsissiz yatışta −10**6"""
+    y, pid = D["y"], D["pid"]; s = np.r_[np.flatnonzero(np.r_[True, pid[1:] != pid[:-1]]), len(pid)]
+    t = np.array([np.argmax(y[i:j]) + 6 if y[i:j].any() else 10 ** 6 for i, j in zip(s[:-1], s[1:])]); return D["saat"] - np.repeat(t, np.diff(s))
+
+
+def gecerli(D, sonra=3):
+    """Ek 4: sepsisli kayıt başlangıç + 3 saatte biter (PhysioNet 2019 gibi). Etiketsiz uyarlama hastaları kesilmez (etiketleri kullanılamaz)."""
+    return (basa_gore(D) <= sonra) | D["uy"]
+
+
+def veri(psv, haric, bolme, onbellek=None):
+    """eğitim ve doğrulama satırları (KESİLMEMİŞ: X, y, pid, saat, hid, uy); önbellek varsa oradan. Kilitli test yüklenmez."""
+    if onbellek and os.path.exists(onbellek):
+        Z = np.load(onbellek); return tuple({k[2:]: Z[k] for k in Z.files if k.startswith(o)} for o in ("e_", "d_"))
+    K = kohort(psv, haric, bolme); Ke, Kd = K[K.grup == "egitim"], K[K.grup == "dogrulama"]
+    E, params = yukle(Ke, psv, None); D, _ = yukle(Kd, psv, params)
+    if onbellek: np.savez(onbellek, **{f"e_{k}": v for k, v in E.items()}, **{f"d_{k}": v for k, v in D.items()}); save_params(params, onbellek + ".json")
+    return E, D
+
+
+def olcek_denetimi(params):
+    """ana yaşamsal bulguların std'si PhysioNet'inkinin yarısı ile iki katı arasında mı?"""
+    R = [load_params(KOK / f"artifacts_web/{y}/parametreler.json")["std"] for y in ("A_B", "B_A")]; o = {c: params["std"][c] / np.mean([r[c] for r in R]) for c in ("HR", "O2Sat", "Temp", "SBP", "MAP", "DBP", "Resp")}
+    print("std oranı eICU / PhysioNet:", {c: round(float(v), 2) for c, v in o.items()}, flush=True)
+    if any(v > 2 or v < .5 for v in o.values()): raise SystemExit("ÖLÇEK UYARISI: yukarıdaki satırı gönderin; eğitim başlatılmadı.")
+
+
 def ozellik(D, names):
     """K0 matrisi; son 3*NV sütun: maske, süre, sayi6 (build_features sırası)"""
     F, ad = build_features(D["X"], D["saat"], names, davranis=True)
@@ -55,28 +85,28 @@ def kol_matrisi(kol, F, D, B):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--moor-psv", required=True); ap.add_argument("--haric", required=True); ap.add_argument("--cikti", required=True)
+    ap.add_argument("--moor-psv"); ap.add_argument("--haric"); ap.add_argument("--cikti", required=True); ap.add_argument("--onbellek", required=True)
+    ap.add_argument("--parametre", help="önbelleğin ölçekleme parametreleri (varsayılan: <önbellek>.json)")
     ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv")); ap.add_argument("--tohumlar", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--deneme", action="store_true", help="Demo ile kod denemesi: küçük veri için min_child 50, 50 tur")
     a = ap.parse_args(); os.makedirs(a.cikti, exist_ok=True); t0 = time.time()
     cfg = yaml.safe_load(open(KOK / "configs/default.yaml", encoding="utf-8"))["gbm"]; cfg["threads"] = os.cpu_count()
     if a.deneme: cfg.update(min_child_samples=50)
-    K = kohort(a.moor_psv, a.haric, a.bolme); K = K[K.grup.isin(["egitim", "dogrulama"])]                    # kilitli test okunmaz
-    Ke, Kd = K[K.grup == "egitim"], K[K.grup == "dogrulama"]
-    print(f"eğitim: {Ke.hospitalid.nunique()} hastane, {len(Ke)} yatış, {Ke.sepsis.sum()} sepsisli | doğrulama: {Kd.hospitalid.nunique()} hastane, "
-          f"uyarlama {Kd.uy.sum()}, değerlendirme {(~Kd.uy).sum()} yatış, {Kd.sepsis[~Kd.uy].sum()} sepsisli", flush=True)
-    E, params = yukle(Ke, a.moor_psv, None); D, _ = yukle(Kd, a.moor_psv, params); names = feature_names(True)
+    E, D = veri(a.moor_psv, a.haric, a.bolme, a.onbellek); params = load_params(a.parametre or a.onbellek + ".json"); names = feature_names(True)
+    if not a.deneme: olcek_denetimi(params)
     save_params(params, f"{a.cikti}/parametreler.json"); json.dump(names, open(f"{a.cikti}/ozellikler.json", "w", encoding="utf-8"), ensure_ascii=False)
     Fe, ad = ozellik(E, names); Fd, _ = ozellik(D, names); del E["X"], D["X"]
     sut = lambda F: (F[:, -3 * NV:-2 * NV], F[:, -2 * NV:-NV])
     G = OD.genel(*sut(Fe), E["saat"]); B = OD.hastane(*sut(Fe), E["saat"], E["hid"], G)
     u = D["uy"]; B.update(OD.hastane(*[x[u] for x in sut(Fd)], D["saat"][u], D["hid"][u], G))                # doğrulama: yalnızca uyarlama hastaları, etiketsiz
     np.savez_compressed(f"{a.cikti}/beklenen.npz", genel_r=G["r"], genel_g=G["g"], hid=np.array(list(B)), r=np.stack([v["r"] for v in B.values()]), g=np.stack([v["g"] for v in B.values()]))
-    dg = ~u; Dd = {k: v[dg] for k, v in D.items()}; ye, yd = E["y"], Dd["y"]
-    print(f"veri hazır ({(time.time() - t0) / 60:.1f} dk): eğitim {Fe.shape}, doğrulama {dg.sum()} saat | sepsisli saat oranı: eğitim %{100 * ye.mean():.1f}, doğrulama %{100 * yd.mean():.1f}", flush=True)
+    dg, eg = ~u & gecerli(D), gecerli(E); Dd = {k: v[dg] for k, v in D.items()}; ye, yd = E["y"][eg], Dd["y"]                    # Ek 4: başlangıç + 3 saat
+    sep = lambda Q, m: len(np.unique(Q["pid"][m & (Q["y"] == 1)])); print(f"eğitim: {len(np.unique(E['hid']))} hastane, {E['pid'].max() + 1} yatış, {sep(E, eg)} sepsisli | doğrulama: {len(np.unique(D['hid']))} hastane, "
+          f"değerlendirme {len(np.unique(Dd['pid']))} yatış, {sep(D, dg)} sepsisli", flush=True)
+    print(f"veri hazır ({(time.time() - t0) / 60:.1f} dk): eğitim {eg.sum()} saat, {Fe.shape[1]} sütun; doğrulama {dg.sum()} saat | sepsisli saat oranı: eğitim %{100 * ye.mean():.2f}, doğrulama %{100 * yd.mean():.2f}", flush=True)
     satir = []
     for kol in KOLLAR:
-        Xe, Xd = kol_matrisi(kol, Fe, E, B), kol_matrisi(kol, Fd, D, B)[dg]
+        Xe, Xd = kol_matrisi(kol, Fe, E, B)[eg], kol_matrisi(kol, Fd, D, B)[dg]
         for s in a.tohumlar:
             o = f"{a.cikti}/{kol}_s{s}"
             if os.path.exists(f"{o}/meta.json"):

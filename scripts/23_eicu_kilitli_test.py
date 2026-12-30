@@ -1,10 +1,10 @@
-"""Kilitli test (docs/protokol_eicu.md ve Ek 1–3): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
+"""Kilitli test (docs/protokol_eicu.md ve Ek 1–4): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
 
 --prova          : aynı kod 8 doğrulama hastanesinde çalışır; eICU modellerinin AUROC'u eğitimde kaydedilenle aynı değilse durur. Test okunmaz.
 --kilidi-ac      : 15 test hastanesini okur, KILIT.json'a tarih ve commit yazar. Skorlar kaydedildikten sonra ikinci kez çalışmaz.
 --yalniz-metrik  : kayıtlı skorlardan metrikleri yeniden hesaplar (hasta verisi okunmaz, skorlar değişmez).
 
-Kollar (5 tohum): K0, K1, K2 (LightGBM); anchor (gamma 1), anchor_g2; dikkat_K0/K1/K2; PhysioNet'te eğitilmiş v2, gbm, rf (A ve B).
+Kollar (5 tohum): K0, K1, K2 (LightGBM); anchor (seçilen gamma), anchor_c (cezalı en iyi); dikkat_K0/K1/K2; PhysioNet'te eğitilmiş v2, gbm, rf (A ve B).
 Eşikler: etiketsiz uyarlama skorlarının %95 yüzdeliği (birincil), doğrulama eşiği; ayrıca 24 saatte 1 yanlış alarm noktası (yalnızca karşılaştırma).
 GA: hastane gruplu bootstrap (B = 2000); P1, P2 için Holm düzeltmesi; hastane bazında eşleştirilmiş Wilcoxon.
 """
@@ -23,11 +23,11 @@ def _yukle(ad, f):
 b20 = _yukle("b20", "20_eicu_uc_kol.py")
 TOHUM, NB, B_SAY = range(5), 4000, 2000
 FIZ = {"v2": ("gbm_davranissiz", ".txt", False), "gbm": ("gbm", ".txt", True), "rf": ("rf", ".joblib", True)}
-ADLAR = {"K0": "K0: sütunlar olduğu gibi", "K1": "K1: sütunlar çıkarılmış", "K2": "K2: hastaneye göre düzeltilmiş", "anchor": "Anchor boosting (gamma 1)", "anchor_g2": "Anchor boosting (gamma 2)",
+ADLAR = {"K0": "K0: sütunlar olduğu gibi", "K1": "K1: sütunlar çıkarılmış", "K2": "K2: hastaneye göre düzeltilmiş", "anchor": "Anchor boosting", "anchor_c": "Anchor boosting (cezalı)",
          "dikkat_K0": "Öz-dikkat, K0 girdisi", "dikkat_K1": "Öz-dikkat, K1 girdisi", "dikkat_K2": "Öz-dikkat, K2 girdisi",
          "v2_A": "v2, hastane A'da eğitilmiş", "gbm_A": "gbm, hastane A'da eğitilmiş", "rf_A": "rf, hastane A'da eğitilmiş", "v2_B": "v2, hastane B'de eğitilmiş", "gbm_B": "gbm, hastane B'de eğitilmiş", "rf_B": "rf, hastane B'de eğitilmiş"}
 BIRINCIL = [("P1", "K2", "K1"), ("P2", "K2", "K0")]
-IKINCIL = [("P3a", "dikkat_K2", "dikkat_K1"), ("P3b", "dikkat_K2", "dikkat_K0"), ("", "K2", "anchor"), ("", "K2", "anchor_g2"), ("", "K2", "dikkat_K0"), ("", "K0", "K1"), ("", "dikkat_K0", "dikkat_K1"),
+IKINCIL = [("P3a", "dikkat_K2", "dikkat_K1"), ("P3b", "dikkat_K2", "dikkat_K0"), ("", "K2", "anchor"), ("", "K2", "anchor_c"), ("", "K2", "dikkat_K0"), ("", "K0", "K1"), ("", "dikkat_K0", "dikkat_K1"),
            ("", "v2_A", "gbm_A"), ("", "v2_B", "gbm_B"), ("", "K2", "v2_A"), ("", "K2", "v2_B")]
 
 
@@ -51,13 +51,14 @@ def skorla(a, grup):
     def topla(kol, ps, metalar): S[kol] = np.stack(ps).astype(np.float32); T[kol] = [m["esik_dogrulama"] for m in metalar]; dogrula(kol, metalar); print("  skor:", kol, flush=True)
     def dogrula(kol, metalar):
         if not a.prova: return
-        d = ~u; f = [abs(roc_auc_score(R["y"][d], p[d]) - m["dog_auroc"]) for p, m in zip(S[kol], metalar)]
+        d = ~u & b20.gecerli(R); f = [abs(roc_auc_score(R["y"][d], p[d]) - m["dog_auroc"]) for p, m in zip(S[kol], metalar)]
         if max(f) > 2e-4: raise SystemExit(f"PROVA BAŞARISIZ: {kol} AUROC'u eğitimdekinden {max(f):.5f} farklı")
     oku = lambda o: json.load(open(f"{o}/meta.json", encoding="utf-8"))
     for kol in ("K0", "K1", "K2"):
         X = b20.kol_matrisi(kol, Fk, D, B); ys = [f"{uk}/{kol}_s{s}" for s in a.tohumlar]; topla(kol, [booster(f"{o}/model.txt").predict(X) for o in ys], [oku(o) for o in ys]); del X
-    for kol, kl, g in (("anchor", a.anchor, 1), ("anchor_g2", a.anchor_g2, 2)):
-        ys = [f"{a.kok}/{kl}/anchor_g{g}_s{s}" for s in a.tohumlar]; ms = [oku(o) for o in ys]
+    q = json.load(open(f"{a.kok}/{a.anchor}/secim.json")); ADLAR["anchor"], ADLAR["anchor_c"] = f"Anchor boosting (gamma {q['gamma']:g})", f"Anchor boosting (cezalı, gamma {q['gamma_cezali']:g})"
+    for kol, g in (("anchor", q["gamma"]), ("anchor_c", q["gamma_cezali"])):
+        ys = [f"{a.kok}/{a.anchor}/anchor_g{g:g}_s{s}" for s in a.tohumlar]; ms = [oku(o) for o in ys]
         topla(kol, [booster(f"{o}/model.txt").predict(Fk, raw_score=True) + m["init"] for o, m in zip(ys, ms)], ms)
     del Fk
     # --- öz-dikkat ---
@@ -96,15 +97,25 @@ def pencere_en_cok(y, pid, p):
     return np.array(o)
 
 
+def saatli_auc(y, p, saat):
+    """yalnızca aynı yatış saatindeki sepsisli-sepsissiz çiftleri (yatış süresinin verdiği ipucu olmadan)"""
+    o = np.lexsort((p, saat)); y, p, h = y[o], p[o], saat[o]; s = np.r_[np.flatnonzero(np.r_[True, h[1:] != h[:-1]]), len(h)]; a = w = 0.0
+    for i, j in zip(s[:-1], s[1:]):
+        k = int(y[i:j].sum())
+        if 0 < k < j - i: a += roc_auc_score(y[i:j], p[i:j]) * k * (j - i - k); w += k * (j - i - k)
+    return a / w
+
+
 def degerlendir(S, T, R, hs_ad):
     """bütün metrikler; yalnızca değerlendirme hastaları (uyarlama hastaları eşik dışında kullanılmaz)"""
-    d = ~R["uy"]; y, pid, hid = R["y"][d].astype(int), R["pid"][d], R["hid"][d]; hu, hi = np.unique(hid, return_inverse=True); nh = len(hu)
+    uy = R["uy"]; d = ~uy & b20.gecerli(R); y, pid, hid, saat = R["y"][d].astype(int), R["pid"][d], R["hid"][d], R["saat"][d]                    # Ek 4: başlangıç + 3 saat
+    hu, hi = np.unique(hid, return_inverse=True); nh = len(hu)
     s = H.sinirlar(pid); hsep = np.maximum.reduceat(y, s[:-1]) > 0; hh = hi[s[:-1]]; ns = ~np.repeat(hsep, np.diff(s)); ns_h = np.bincount(hh[hsep], minlength=nh).astype(float)
     r = np.random.default_rng(0); W = np.stack([np.bincount(r.integers(0, nh, nh), minlength=nh) for _ in range(B_SAY)]).astype(float); M, BT, HA = {}, {}, {}
     for kol, P5 in S.items():
         sat, bt, ha = [], [], []
         for k, p0 in enumerate(P5):
-            p = p0[d]; m = dict(AUROC=roc_auc_score(y, p), AUPRC=average_precision_score(y, p))
+            p = p0[d]; m = dict(AUROC=roc_auc_score(y, p), AUPRC=average_precision_score(y, p), AUROC_saat=saatli_auc(y, p, saat))
             kes = np.unique(np.quantile(p, np.linspace(0, 1, NB + 1)[1:-1])); i = hi * NB + np.searchsorted(kes, p, side="right")
             Pz, N = (np.bincount(i[y == c], minlength=nh * NB).reshape(nh, NB).astype(float) for c in (1, 0)); ba, bp = [], []
             for w in np.array_split(W, 20):
@@ -112,7 +123,7 @@ def degerlendir(S, T, R, hs_ad):
                 ba.append((A * (np.cumsum(Q, 1) - Q / 2)).sum(1) / (np_ * Q.sum(1))); bp.append((A[:, ::-1] * tp / np.maximum(tp + fp, 1)).sum(1) / np_)
             en = pencere_en_cok(y, pid, p); e1 = float(np.quantile(p[ns], 1 - 1 / 24)); yk = np.bincount(hh[hsep], weights=(en > e1).astype(float), minlength=nh); m["yakalama_1YA"] = float(yk.sum() / ns_h.sum())
             bt.append(np.stack([np.concatenate(ba), np.concatenate(bp), (W @ yk) / np.maximum(W @ ns_h, 1)]))
-            for ad, t in (("etiketsiz", float(np.quantile(p0[~d], .95))), ("dogrulama", T[kol][k])):
+            for ad, t in (("etiketsiz", float(np.quantile(p0[uy], .95))), ("dogrulama", T[kol][k])):
                 al = p >= t; q = H.hasta_metrikleri(H.hasta_ozeti(y, al, pid, pencere=12.0)); o, b, z = H.hasta_faydalari(y, al, pid)
                 m.update({f"{ad}_alarm": float(al.mean()), f"{ad}_yakalama": q["hasta_duyarlilik"], f"{ad}_ozgulluk": q["hasta_ozgulluk"], f"{ad}_YA24": q["yanlis_alarm_24s"], f"{ad}_fayda": H.normalize_fayda(o, b, z)})
             ha.append([roc_auc_score(y[hi == j], p[hi == j]) if 0 < y[hi == j].sum() < (hi == j).sum() else np.nan for j in range(nh)]); sat.append(m)
@@ -134,8 +145,8 @@ def degerlendir(S, T, R, hs_ad):
 
 def yaz(js, baslik):
     v = js["veri"]; g = lambda x: f"[{x[0]:+.3f}, {x[1]:+.3f}]"; n = lambda k, m: f"{js['kollar'][k][m][0]:.3f} [{js['kollar'][k]['GA'][m][0]:.3f}, {js['kollar'][k]['GA'][m][1]:.3f}]"
-    md = [f"# {baslik}", "", f"{v['hastane']} hastane, {v['yatis']} yatış, {v['sepsisli']} sepsisli, {v['saat']} saat; sepsisli saat oranı %{100 * v['sepsisli_saat']:.1f}. 5 tohum ortalaması; köşeli parantez: %95 GA (hastane gruplu bootstrap, B = {B_SAY}).", "",
-          "| Yöntem | AUROC | AUPRC | Yakalama (24 saatte 1 yanlış alarm) |", "|---|---|---|---|"] + [f"| {ADLAR[k]} | {n(k, 'AUROC')} | {n(k, 'AUPRC')} | {n(k, 'yakalama_1YA')} |" for k in js["kollar"]]
+    md = [f"# {baslik}", "", f"{v['hastane']} hastane, {v['yatis']} yatış, {v['sepsisli']} sepsisli, {v['saat']} saat; sepsisli saat oranı %{100 * v['sepsisli_saat']:.2f}. Sepsisli kayıtlar başlangıç + 3 saatte kesildi. 5 tohum ortalaması; köşeli parantez: %95 GA (hastane gruplu bootstrap, B = {B_SAY}).", "",
+          "| Yöntem | AUROC | AUPRC | Aynı yatış saatinde AUROC | Yakalama (24 saatte 1 yanlış alarm) |", "|---|---|---|---|---|"] + [f"| {ADLAR[k]} | {n(k, 'AUROC')} | {n(k, 'AUPRC')} | {js['kollar'][k]['AUROC_saat'][0]:.3f} | {n(k, 'yakalama_1YA')} |" for k in js["kollar"]]
     md += ["", "## Karşılaştırmalar", "", "| | Karşılaştırma | AUROC farkı | p | Holm p | AUPRC farkı | Yakalama farkı | Önde olduğu hastane | Wilcoxon p |", "|---|---|---|---|---|---|---|---|---|"]
     for c in js["karsilastirma"]:
         md.append(f"| {c['ad'] or 'ek'} | {c['a']} − {c['b']} | {c['AUROC']['fark']:+.4f} {g(c['AUROC']['GA'])} | {c['AUROC']['p']:.4f} | {format(c['holm_p'], '.4f') if 'holm_p' in c else '–'} | {c['AUPRC']['fark']:+.4f} {g(c['AUPRC']['GA'])} | "
@@ -150,10 +161,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); g = ap.add_mutually_exclusive_group(required=True)
     for f in ("--prova", "--kilidi-ac", "--yalniz-metrik"): g.add_argument(f, action="store_true")
     ap.add_argument("--moor-psv", default="/content/eicu_moor_psv"); ap.add_argument("--haric", required=True); ap.add_argument("--kok", default="/content/drive/MyDrive/sepsis"); ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv"))
-    for ad, v in (("uc-kol", "eicu_uc_kol_ek1"), ("anchor", "eicu_anchor"), ("anchor-g2", "eicu_anchor_g2"), ("dikkat", "eicu_dikkat_v2"), ("dikkat-K1", "eicu_dikkat_K1"), ("dikkat-K2", "eicu_dikkat_K2")): ap.add_argument(f"--{ad}", default=v)
+    for ad, v in (("uc-kol", "eicu_ek4/uc_kol"), ("anchor", "eicu_ek4/anchor"), ("dikkat", "eicu_ek4/dikkat_K0"), ("dikkat-K1", "eicu_ek4/dikkat_K1"), ("dikkat-K2", "eicu_ek4/dikkat_K2")): ap.add_argument(f"--{ad}", default=v)
     ap.add_argument("--web", default=str(KOK / "artifacts_web")); ap.add_argument("--fiz-sonuc"); ap.add_argument("--fiz-model"); ap.add_argument("--tohumlar", type=int, nargs="+", default=list(TOHUM))
     a = ap.parse_args(); a.fiz_sonuc = a.fiz_sonuc or f"{a.kok}/results_uyum"; a.fiz_model = a.fiz_model or f"{a.kok}/artifacts_uyum"; t0 = time.time()
-    c = f"{a.kok}/{'eicu_prova' if a.prova else 'eicu_kilitli_test'}"; sk = f"{c}/skorlar.npz"; prova_ok = f"{a.kok}/eicu_prova/TAMAM.json"
+    c = f"{a.kok}/{'eicu_prova_ek4' if a.prova else 'eicu_kilitli_test'}"; sk = f"{c}/skorlar.npz"; prova_ok = f"{a.kok}/eicu_prova_ek4/TAMAM.json"
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=KOK, capture_output=True, text=True).stdout.strip()
     if a.kilidi_ac:
         if os.path.exists(sk): raise SystemExit("Kilitli test zaten açıldı; ikinci kez çalıştırılmaz. Metrikler için --yalniz-metrik.")

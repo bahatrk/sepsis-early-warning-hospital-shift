@@ -8,7 +8,7 @@ from sepsis.data.preprocess import feature_names
 KOK = pathlib.Path(__file__).parents[1]
 sp = importlib.util.spec_from_file_location("b22", KOK / "scripts/22_eicu_rakip_dikkat.py"); b = importlib.util.module_from_spec(sp); sp.loader.exec_module(b)
 ap = argparse.ArgumentParser(); ap.add_argument("--onbellek", required=True); ap.add_argument("--klasor", required=True); a = ap.parse_args()
-dev = "cuda" if torch.cuda.is_available() else "cpu"; _, D = b.b21.veri(None, None, None, a.onbellek); dg = ~D["uy"]
+dev = "cuda" if torch.cuda.is_available() else "cpu"; _, D = b.b21.veri(None, None, None, a.onbellek); dg = ~D["uy"] & b.b21.b20.gecerli(D)
 X = b.girdi(D, feature_names(True))[dg]; y = D["y"][dg]; V = b.Yatislar(X, y, D["pid"][dg]); fark = []
 sec = json.load(open(f"{a.klasor}/secim.json"))
 print("| Model | ReZero katsayıları | AUROC | Katmanlar kapalı | Düşüş |\n|---|---|---|---|---|")

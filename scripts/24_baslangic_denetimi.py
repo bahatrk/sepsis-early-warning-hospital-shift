@@ -56,7 +56,7 @@ if __name__ == "__main__":
     for h, x in sat.items():
         if x: x = np.array(x, float); md.append(f"| {h} | {len(x)} | {x[:, 1].max():.0f} | %{100 * (x[:, 1] == 3).mean():.1f} | {x[:, 2].mean():.1f} | {q(x[:, 0])} | %{100 * x[:, 3].mean():.1f} |")
     # 2) eICU
-    K = b20.kohort(a.moor_psv, a.haric, a.bolme); K = K[(K.grup != "test") & (K.sepsis == 1)]; E, D = b21.veri(a.moor_psv, a.haric, a.bolme, a.onbellek)
+    K = b20.kohort(a.moor_psv, a.haric, a.bolme); K = K[(K.grup != "test") & (K.sepsis == 1)]; E, D = b20.veri(a.moor_psv, a.haric, a.bolme, a.onbellek)
     md += ["", "## 2) eICU, Moor etiketi: eğitim ve doğrulama hastaneleri", "", f"Sepsisli {len(K)}. Başlangıç saati (%10/25/50/75/90): {q(K.t_sepsis)}. Şüphe zamanı: {q(K.t_suphe)}.",
            f"Başlangıcı şüphe belirleyen (şüphe SOFA artışından önce ya da aynı saatte): %{100 * (K.t_sepsis == K.t_suphe).mean():.0f}. Şüphe zamanı yatıştan önce: %{100 * (K.t_suphe < 0).mean():.0f}."]
     # 3) fizyoloji
