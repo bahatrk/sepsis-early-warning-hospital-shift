@@ -22,7 +22,12 @@ sp = importlib.util.spec_from_file_location("b21", KOK / "scripts/21_eicu_rakip_
 def girdi(D, names):
     M = D["X"][:, [names.index(c + "_gozlendi") for c in MEASURED]]; C = np.zeros_like(M)
     for j in range(WIN): C += np.where((D["saat"] >= j)[:, None], _lagged(M, j), 0.0)
-    return np.hstack([D["X"], C / WIN]).astype(np.float32)
+    X = np.hstack([D["X"], C / WIN]).astype(np.float32); bos = np.isnan(X).sum(0)
+    if bos.any():                                                            # eICU'da cinsiyet kaydı boş olabilir (LightGBM boşu kendisi ele alır)
+        ad = {(names[i] if i < len(names) else f"sayi{i}"): int(bos[i]) for i in np.flatnonzero(bos)}; print("boş değer (saat):", ad, flush=True)
+        if set(ad) != {"Gender"}: raise ValueError(f"beklenmeyen boş sütun: {ad}")
+        np.nan_to_num(X, copy=False, nan=0.5)                                # iki cinsiyet kodunun ortası
+    return X
 
 
 class Yatislar:
@@ -64,6 +69,7 @@ def egit(E, D, ya, d, dropout, tohum, dev, donem=40, sabir=8):
             with torch.autocast(dev, enabled=amp): l = m(x, u)
             L = kayip(l.float()[k], y[k]); sc.scale(L).backward(); sc.unscale_(opt); torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0); sc.step(opt); sc.update(); t += L.item()
         a = float(average_precision_score(ya, tahmin(m, D, dev))); eg.append(dict(donem=ep, kayip=t / len(P), dog_auprc=a))
+        if not np.isfinite(t): raise FloatingPointError(f"dönem {ep}: kayıp sonlu değil")
         if a > en[0]: en, bekle = (a, ep, {k: v.detach().cpu().clone() for k, v in m.state_dict().items()}), 0
         else:
             bekle += 1
