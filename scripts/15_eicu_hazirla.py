@@ -22,6 +22,12 @@ Sepsis-3 etiketi (Reyna vd., 2020'deki tanıma yakın; eICU'ya uyarlama bu çal�
 
 Kullanım:  python scripts/15_eicu_hazirla.py --eicu <csv.gz klasörü> --cikti <klasör> [--en-cok-yatis N]
 Çıktı:     <cikti>/psv/p<patientunitstayid>.psv, kohort.csv, esleme.md, ozet.md
+           --ek-etiket ile ayrıca etiketler.csv (30 Aralık 2026; psv, kohort.csv ve eski etiket DEĞİŞMEZ)
+
+İkinci etiket (Moor vd., 2023, eClinicalMedicine; kural yazarların açık kodundan: BorgwardtLab/multicenter-sepsis, eICU için
+susp_inf(abx_min_count = 2, positive_cultures = TRUE, si_mode = "or"), ricu abx_count_win = 24 sa):
+  şüpheli enfeksiyon : 24 saat içinde en az 2 ayrı saatte antibiyotik (medication + infusionDrug) YA DA üremesi olan kültür (microLab)
+  Bu çalışmanın uyarlaması: SOFA hesabı, pencere ve t_sepsis = min(t_şüphe, t_SOFA) eski etiketle aynı; bütün şüphe olayları denenir.
 """
 import argparse, glob, os, re
 import numpy as np, pandas as pd
@@ -32,6 +38,7 @@ ap.add_argument("--en-cok-saat", type=int, default=336); ap.add_argument("--en-a
 ap.add_argument("--parca", type=int, default=5_000_000, help="büyük tablolar bu kadar satırlık parçalarla okunur")
 ap.add_argument("--en-cok-yatis", type=int, default=None, help="deneme için: yalnızca ilk N yatış")
 ap.add_argument("--kova", type=int, default=16, help="ara sonuçlar bu kadar yatış kovasına bölünür (tam eICU'da bellek için)")
+ap.add_argument("--ek-etiket", action="store_true", help="Moor vd. (2023) kuralıyla ikinci etiket: etiketler.csv")
 args = ap.parse_args()
 
 OLCULEN = ['HR', 'O2Sat', 'Temp', 'SBP', 'MAP', 'DBP', 'Resp', 'EtCO2', 'BaseExcess', 'HCO3', 'FiO2', 'pH', 'PaCO2', 'SaO2', 'AST',
@@ -152,10 +159,12 @@ for ch in oku("infusionDrug", ["patientunitstayid", "infusionoffset", "drugname"
     birlestir()
 
 # ---- 3) enfeksiyon şüphesi olayları (dakika) ----
-kultur, abx = [], []
+kultur, abx, ureyen, uyg = [], [], [], []                                  # ureyen, uyg: yalnızca ikinci etiket için
 try:
-    m = oku("microLab", ["patientunitstayid", "culturetakenoffset"])
-    kultur.append(m.rename(columns={"culturetakenoffset": "t"}))
+    m = oku("microLab", ["patientunitstayid", "culturetakenoffset", "organism"])
+    kultur.append(m[["patientunitstayid", "culturetakenoffset"]].rename(columns={"culturetakenoffset": "t"}))
+    ureyen.append(m.loc[m.organism.notna() & (m.organism.astype(str).str.strip().str.lower() != "no growth"),
+                        ["patientunitstayid", "culturetakenoffset"]].rename(columns={"culturetakenoffset": "t"}))
 except FileNotFoundError: pass
 for ch in oku("treatment", ["patientunitstayid", "treatmentoffset", "treatmentstring"], args.parca):
     ts = ch.treatmentstring.astype(str).str.lower()
@@ -163,9 +172,38 @@ for ch in oku("treatment", ["patientunitstayid", "treatmentoffset", "treatmentst
     abx.append(ch.loc[ts.str.contains("antibacterials"), ["patientunitstayid", "treatmentoffset"]].rename(columns={"treatmentoffset": "t"}))
 for ch in oku("medication", ["patientunitstayid", "drugstartoffset", "drugname", "drugordercancelled"], args.parca):
     ch = ch[(ch.drugordercancelled.astype(str).str.lower() != "yes") & ch.drugname.astype(str).str.contains(ANTIBIYOTIK)]
-    abx.append(ch[["patientunitstayid", "drugstartoffset"]].rename(columns={"drugstartoffset": "t"}))
+    abx.append(ch[["patientunitstayid", "drugstartoffset"]].rename(columns={"drugstartoffset": "t"})); uyg.append(abx[-1])
+if args.ek_etiket:
+    for ch in oku("infusionDrug", ["patientunitstayid", "infusionoffset", "drugname"], args.parca):
+        uyg.append(ch.loc[ch.drugname.astype(str).str.contains(ANTIBIYOTIK), ["patientunitstayid", "infusionoffset"]].rename(columns={"infusionoffset": "t"}))
 K = pd.concat(kultur); K = K[K.patientunitstayid.isin(YATIS)].groupby("patientunitstayid").t.apply(lambda s: np.sort(s.dropna().to_numpy() / 60))
 A = pd.concat(abx); A = A[A.patientunitstayid.isin(YATIS)].groupby("patientunitstayid").t.apply(lambda s: np.sort(s.dropna().to_numpy() / 60))
+
+
+def saatler(l):
+    """yatış -> benzersiz tam saatler (sıralı)"""
+    t = pd.concat(l) if l else pd.DataFrame({"patientunitstayid": [], "t": []})
+    t = t[t.patientunitstayid.isin(YATIS) & t.t.notna()]
+    return t.assign(t=np.floor(t.t / 60)).groupby("patientunitstayid").t.apply(lambda s: np.unique(s.to_numpy())).to_dict()
+UY, UR = (saatler(uyg), saatler(ureyen)) if args.ek_etiket else ({}, {})
+BOS = np.array([])
+
+
+def suphe2(i):
+    a = UY.get(i, BOS)
+    cok = a[:-1][np.diff(a) <= 24] if len(a) > 1 else BOS                 # bu saatten başlayan 24 saatte en az 2 uygulama
+    return cok, UR.get(i, BOS)
+
+
+def sepsis_ani(sf, L, olaylar):
+    """bütün şüphe olayları içinde en erken t_sepsis (eski etiketle aynı pencere ve SOFA kuralı)"""
+    en = None
+    for ts in olaylar:
+        a0, a1 = int(max(0, np.floor(ts - 48))), int(min(L - 1, np.floor(ts + 24)))
+        if a0 > a1: continue
+        art = np.flatnonzero(sf[a0:a1 + 1] - sf[a0] >= 2)
+        if len(art): en = min(ts, a0 + art[0]) if en is None else min(en, ts, a0 + art[0])
+    return en
 
 
 def t_suphe(k, a):
@@ -201,7 +239,7 @@ def sofa(D):
 
 # ---- 4) yatış başına dosya (kova kova) ----
 os.makedirs(f"{args.cikti}/psv", exist_ok=True)
-sayac = {"sepsisli": 0, "sepsissiz": 0, "kabulde_sepsis_dislandi": 0}; kayit = []; olcum = dict.fromkeys(OLCULEN, 0)
+sayac = {"sepsisli": 0, "sepsissiz": 0, "kabulde_sepsis_dislandi": 0}; kayit = []; ek = []; olcum = dict.fromkeys(OLCULEN, 0)
 for k in range(args.kova):
     pk = glob.glob(f"{ARA}/k{k}/*.pkl")
     if pk:
@@ -222,6 +260,13 @@ for k in range(args.kova):
             if a0 <= a1:
                 art = np.flatnonzero(sf[a0:a1 + 1] - sf[a0] >= 2)
                 if len(art): t_sep = min(ts, a0 + art[0])
+        if args.ek_etiket:
+            i = r.patientunitstayid; cok, ur = suphe2(i); olay = np.unique(np.concatenate([cok, ur]))
+            sf2 = sofa(D) if len(olay) else None
+            ek.append(dict(patientunitstayid=i, uniquepid=r.uniquepid, hospitalid=r.hospitalid, saat=L,
+                           kultur_var=int(len(K.get(i, BOS)) > 0), ureme_var=int(len(ur) > 0), abx_var=int(len(A.get(i, BOS)) > 0),
+                           abx_coklu=int(len(cok) > 0), t_sepsis_eski=t_sep, t_sepsis_yeni=sepsis_ani(sf2, L, olay) if len(olay) else None,
+                           t_sepsis_yalniz_abx=sepsis_ani(sf2, L, cok) if len(cok) else None))
         if t_sep is not None and t_sep < 4:
             sayac["kabulde_sepsis_dislandi"] += 1; continue
         y = np.zeros(L, int)
@@ -239,6 +284,7 @@ for k in range(args.kova):
     print(f"  kova {k + 1}/{args.kova}", flush=True)
 shutil.rmtree(ARA, ignore_errors=True)
 pd.DataFrame(kayit).to_csv(f"{args.cikti}/kohort.csv", index=False)
+if args.ek_etiket: pd.DataFrame(ek).sort_values("patientunitstayid").to_csv(f"{args.cikti}/etiketler.csv", index=False)
 
 KH = pd.DataFrame(kayit)
 md = ["# eICU → PhysioNet 2019 dönüşümü", "", "## Kohort", "", "| Adım | Yatış |", "|---|---|"] + [f"| {a} | {n} |" for a, n in adim] + [
