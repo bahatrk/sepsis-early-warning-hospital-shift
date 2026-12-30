@@ -88,6 +88,30 @@ def train_gbm(Ftr, ytr, Fva, yva, cfg: dict, seed: int, verbose: bool = True, we
     return booster, hist
 
 
+def train_gbm_erken(Ftr, ytr, Fva, yva, cfg: dict, seed: int, max_tur=1000, adim=10, sabir=10):
+    """eICU deneyi (protokol Ek 1): train_gbm ile aynı LightGBM ayarları; ağaçlar adım adım eklenir. Seçim: en yüksek doğrulama AUPRC'li kontrol
+    noktası; `sabir` kontrol noktası iyileşme olmazsa durur. Aşırı öğrenme farkı seçimi etkilemez, raporlanır (AUROC ve AUPRC farkı)."""
+    import lightgbm as lgb
+    params = dict(objective="binary", learning_rate=cfg["lr"], num_leaves=cfg["num_leaves"], max_depth=cfg["max_depth"],
+                  min_child_samples=cfg["min_child_samples"], feature_fraction=cfg["feature_fraction"], bagging_fraction=cfg["bagging_fraction"],
+                  bagging_freq=1, lambda_l2=cfg["lambda_l2"], max_bin=cfg.get("max_bin", 63), seed=seed, n_jobs=cfg.get("threads", 2), verbose=-1,
+                  deterministic=True, force_row_wise=True)
+    b = lgb.Booster(params=params, train_set=lgb.Dataset(Ftr, label=ytr, params=params)); rt, rv = np.zeros(len(ytr)), np.zeros(len(yva))
+    hist, best, best_it, bekle = [], -1.0, None, 0
+    for it in range(adim, max_tur + 1, adim):
+        for _ in range(adim): b.update()
+        rt += b.predict(Ftr, start_iteration=it - adim, num_iteration=adim, raw_score=True)
+        rv += b.predict(Fva, start_iteration=it - adim, num_iteration=adim, raw_score=True)
+        (ta, tr), (va, vr) = _scores(ytr, rt), _scores(yva, rv)
+        hist.append(dict(tur=it, egitim_auprc=ta, dog_auprc=va, egitim_auroc=tr, dog_auroc=vr))
+        if va > best: best, best_it, bekle = va, it, 0
+        else:
+            bekle += 1
+            if bekle >= sabir: break
+    b.best_it = best_it
+    return b, hist
+
+
 def importance_weights(Fs, Ft, seed: int, clip=(0.1, 10.0), n_folds: int = 2, threads: int = 2):
     """Önem ağırlıklandırma (kovaryat kayması; Shimodaira 2000, Sugiyama vd. 2007): w(x) = p_hedef(x) / p_kaynak(x).
     Bir alan sınıflayıcısı (LightGBM, küçük) kaynak EĞİTİM satırlarını (0) hedefin ETİKETSİZ adaptasyon satırlarından (1) ayırt eder;

@@ -1,9 +1,10 @@
 """Üç kollu eICU deneyi (docs/protokol_eicu.md): K0 sütunlar olduğu gibi, K1 çıkarılmış, K2 hastaneye göre düzeltilmiş. 5 tohum.
 
 Bu betik YALNIZCA eğitim ve doğrulama hastanelerini okur; kilitli test hastanelerinin dosyalarını açmaz (test için ayrı betik yazılacak).
-Model ayarları configs/default.yaml 'gbm' (PhysioNet'te dondurulmuş); eICU'da ayar taraması yapılmaz. Doğrulama yalnızca tur sayısını seçer.
+Model ayarları configs/default.yaml 'gbm' (PhysioNet'te dondurulmuş); eICU'da ayar taraması yapılmaz. Doğrulama yalnızca tur sayısını seçer
+(durdurma kuralı: docs/protokol_eicu_ek1.md; ilk sürümdeki 0,05 AUPRC farkı kuralı commit 4d5bc69'dadır).
 
-Kullanım: python scripts/20_eicu_uc_kol.py --moor-psv <15 --etiket moor> --haric <Demo patient.csv.gz> --cikti <klasör> [--onbellek <klasör>]
+Kullanım: python scripts/20_eicu_uc_kol.py --moor-psv <15 --etiket moor> --haric <Demo patient.csv.gz> --cikti <klasör>
 Çıktı:    <cikti>/parametreler.json, ozellikler.json, beklenen.npz, <kol>_s<tohum>/{model.txt, meta.json, skor_dogrulama.npz}, ozet.md
 """
 import argparse, importlib.util, json, os, pathlib, time
@@ -11,7 +12,7 @@ import numpy as np, pandas as pd, yaml
 from sklearn.metrics import roc_auc_score, average_precision_score
 from sepsis.data.loader import read_patient
 from sepsis.data.preprocess import fit_params, transform, feature_names, save_params, load_params, MEASURED
-from sepsis.models.gbm import build_features, train_gbm
+from sepsis.models.gbm import build_features, train_gbm_erken
 from sepsis.models import olcum_duzeltme as OD
 
 KOK = pathlib.Path(__file__).parents[1]
@@ -59,7 +60,7 @@ if __name__ == "__main__":
     ap.add_argument("--deneme", action="store_true", help="Demo ile kod denemesi: küçük veri için min_child 50, 50 tur")
     a = ap.parse_args(); os.makedirs(a.cikti, exist_ok=True); t0 = time.time()
     cfg = yaml.safe_load(open(KOK / "configs/default.yaml", encoding="utf-8"))["gbm"]; cfg["threads"] = os.cpu_count()
-    if a.deneme: cfg.update(min_child_samples=50, max_rounds=50)
+    if a.deneme: cfg.update(min_child_samples=50)
     K = kohort(a.moor_psv, a.haric, a.bolme); K = K[K.grup.isin(["egitim", "dogrulama"])]                    # kilitli test okunmaz
     Ke, Kd = K[K.grup == "egitim"], K[K.grup == "dogrulama"]
     print(f"eğitim: {Ke.hospitalid.nunique()} hastane, {len(Ke)} yatış, {Ke.sepsis.sum()} sepsisli | doğrulama: {Kd.hospitalid.nunique()} hastane, "
@@ -72,7 +73,7 @@ if __name__ == "__main__":
     u = D["uy"]; B.update(OD.hastane(*[x[u] for x in sut(Fd)], D["saat"][u], D["hid"][u], G))                # doğrulama: yalnızca uyarlama hastaları, etiketsiz
     np.savez_compressed(f"{a.cikti}/beklenen.npz", genel_r=G["r"], genel_g=G["g"], hid=np.array(list(B)), r=np.stack([v["r"] for v in B.values()]), g=np.stack([v["g"] for v in B.values()]))
     dg = ~u; Dd = {k: v[dg] for k, v in D.items()}; ye, yd = E["y"], Dd["y"]
-    print(f"veri hazır ({(time.time() - t0) / 60:.1f} dk): eğitim {Fe.shape}, doğrulama {dg.sum()} saat", flush=True)
+    print(f"veri hazır ({(time.time() - t0) / 60:.1f} dk): eğitim {Fe.shape}, doğrulama {dg.sum()} saat | sepsisli saat oranı: eğitim %{100 * ye.mean():.1f}, doğrulama %{100 * yd.mean():.1f}", flush=True)
     satir = []
     for kol in KOLLAR:
         Xe, Xd = kol_matrisi(kol, Fe, E, B), kol_matrisi(kol, Fd, D, B)[dg]
@@ -81,18 +82,19 @@ if __name__ == "__main__":
             if os.path.exists(f"{o}/meta.json"):
                 satir.append(json.load(open(f"{o}/meta.json", encoding="utf-8"))); print(f"{kol} s{s}: var, atlandı", flush=True); continue
             os.makedirs(o, exist_ok=True); t1 = time.time()
-            m, hist = train_gbm(Xe, ye, Xd, yd, cfg, s, verbose=False); it = m.best_it
+            m, hist = train_gbm_erken(Xe, ye, Xd, yd, cfg, s); it = m.best_it
             pe, pd_ = m.predict(Xe, num_iteration=it), m.predict(Xd, num_iteration=it)
             r = dict(kol=kol, tohum=s, tur=int(it), oznitelik=int(Xe.shape[1]), egitim_auroc=roc_auc_score(ye, pe), egitim_auprc=average_precision_score(ye, pe),
                      dog_auroc=roc_auc_score(yd, pd_), dog_auprc=average_precision_score(yd, pd_), esik_dogrulama=float(np.quantile(pd_, .95)), dakika=(time.time() - t1) / 60)
-            r["fark"] = r["egitim_auprc"] - r["dog_auprc"]
+            r["fark_auroc"], r["fark_auprc"] = r["egitim_auroc"] - r["dog_auroc"], r["egitim_auprc"] - r["dog_auprc"]; r["son_tur"] = hist[-1]["tur"]
+            json.dump(hist, open(f"{o}/egri.json", "w"))
             m.save_model(f"{o}/model.txt", num_iteration=it); np.savez_compressed(f"{o}/skor_dogrulama.npz", y=yd, p=pd_.astype(np.float32), pid=Dd["pid"], hid=Dd["hid"])
             json.dump(r, open(f"{o}/meta.json", "w", encoding="utf-8"), indent=1); satir.append(r)
             print(f"{kol} s{s}: tur {it}, AUROC {r['egitim_auroc']:.3f}/{r['dog_auroc']:.3f}, AUPRC {r['egitim_auprc']:.3f}/{r['dog_auprc']:.3f} ({r['dakika']:.1f} dk)", flush=True)
         del Xe, Xd
     T = pd.DataFrame(satir); f = lambda x, c: f"{x[c].mean():.4f} ± {x[c].std():.4f}"
-    md = ["# Üç kollu eICU deneyi: eğitim ve doğrulama (kilitli test açılmadı)", "", "| Kol | Öznitelik | Tur | Eğitim AUROC | Doğrulama AUROC | Eğitim AUPRC | Doğrulama AUPRC | Fark > 0,05 olan koşu |", "|---|---|---|---|---|---|---|---|"]
+    md = ["# Üç kollu eICU deneyi: eğitim ve doğrulama (kilitli test açılmadı)", "", "| Kol | Öznitelik | Tur | Eğitim AUROC | Doğrulama AUROC | Eğitim AUPRC | Doğrulama AUPRC | AUROC farkı > 0,05 olan koşu |", "|---|---|---|---|---|---|---|---|"]
     for k, x in T.groupby("kol"):
-        md.append(f"| {k} | {x.oznitelik.iloc[0]} | {x.tur.min()}–{x.tur.max()} | {f(x, 'egitim_auroc')} | {f(x, 'dog_auroc')} | {f(x, 'egitim_auprc')} | {f(x, 'dog_auprc')} | {(x.fark > .05).sum()}/{len(x)} |")
+        md.append(f"| {k} | {x.oznitelik.iloc[0]} | {x.tur.min()}–{x.tur.max()} | {f(x, 'egitim_auroc')} | {f(x, 'dog_auroc')} | {f(x, 'egitim_auprc')} | {f(x, 'dog_auprc')} | {(x.fark_auroc > .05).sum()}/{len(x)} |")
     md += ["", "Doğrulama tur seçiminde kullanıldığından bu sayılar sonuç değildir; kollar arası karar yalnızca kilitli testte verilir."]
     open(f"{a.cikti}/ozet.md", "w", encoding="utf-8").write("\n".join(md) + "\n"); print("\n".join(md)); print(f"toplam {(time.time() - t0) / 60:.0f} dk")
