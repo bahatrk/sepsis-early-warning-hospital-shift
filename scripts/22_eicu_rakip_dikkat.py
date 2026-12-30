@@ -4,6 +4,7 @@ Girdi: 108 ön işlenmiş sütun (değer, ölçüldü mü, son ölçümden geçe
 pozitif ağırlık = sınıf oranı. Ayarlar: 2 katman, 8 baş, AdamW 5e-4, ağırlık azalması 1e-2 (ReZero katsayıları hariç; docs/protokol_eicu_ek2.md), 64 yatışlık yığın, en çok 40 dönem.
 Tohum 0 ile genişlik {64, 128} x dropout {0,3; 0,5} doğrulama AUPRC'siyle seçilir; dönem de öyle (8 dönem iyileşme yoksa durur).
 Kilitli test hastaneleri okunmaz. GPU gerekir.
+--girdi K1 | K2 (docs/protokol_eicu_ek3.md): aynı model, ölçüm sütunları çıkarılmış ya da hastaneye göre düzeltilmiş; ayar taraması yapılmaz (genişlik 64, dropout 0,3).
 
 Kullanım: python scripts/22_eicu_rakip_dikkat.py --onbellek <21'in önbelleği> --cikti <klasör>
           (önbellek yoksa ayrıca --moor-psv ve --haric)
@@ -14,17 +15,34 @@ from sklearn.metrics import roc_auc_score, average_precision_score
 from sepsis.data.preprocess import feature_names, MEASURED
 from sepsis.models.gbm import _lagged, WIN
 from sepsis.models.dikkat import Dikkat
+from sepsis.models import olcum_duzeltme as OD
 
 KOK = pathlib.Path(__file__).parents[1]
 sp = importlib.util.spec_from_file_location("b21", KOK / "scripts/21_eicu_rakip_anchor.py"); b21 = importlib.util.module_from_spec(sp); sp.loader.exec_module(b21)
 
 
-def girdi(D, names):
+def parcalar(D, names):
+    """maske, log süre, son 6 saatteki sayı"""
     M = D["X"][:, [names.index(c + "_gozlendi") for c in MEASURED]]; C = np.zeros_like(M)
     for j in range(WIN): C += np.where((D["saat"] >= j)[:, None], _lagged(M, j), 0.0)
-    X = np.hstack([D["X"], C / WIN]).astype(np.float32); bos = np.isnan(X).sum(0)
+    return M, D["X"][:, [names.index(c + "_son_olcum_suresi") for c in MEASURED]], C
+
+
+def beklenen(E, D, names):
+    """20 ile aynı: eğitim hastaneleri kendi satırlarından, diğerleri yalnızca etiketsiz uyarlama hastalarından"""
+    M, S, _ = parcalar(E, names); G = OD.genel(M, S, E["saat"]); B = OD.hastane(M, S, E["saat"], E["hid"], G); u = D["uy"]; M, S, _ = parcalar(D, names)
+    B.update(OD.hastane(M[u], S[u], D["saat"][u], D["hid"][u], G)); return B
+
+
+def girdi(D, names, kol="K0", B=None):
+    M, S, C = parcalar(D, names)
+    if kol == "K0": X = np.hstack([D["X"], C / WIN])
+    else:
+        X = D["X"][:, [i for i, n in enumerate(names) if not n.endswith(("_gozlendi", "_son_olcum_suresi"))]]
+        if kol == "K2": X = np.hstack([X, OD.duzelt(M, S, C, D["saat"], D["hid"], B)])
+    X = X.astype(np.float32); bos = np.isnan(X).sum(0)
     if bos.any():                                                            # eICU'da cinsiyet kaydı boş olabilir (LightGBM boşu kendisi ele alır)
-        ad = {(names[i] if i < len(names) else f"sayi{i}"): int(bos[i]) for i in np.flatnonzero(bos)}; print("boş değer (saat):", ad, flush=True)
+        ad = {(names[i] if i < len(names) else f"sutun{i}"): int(bos[i]) for i in np.flatnonzero(bos)}; print("boş değer (saat):", ad, flush=True)
         if set(ad) != {"Gender"}: raise ValueError(f"beklenmeyen boş sütun: {ad}")
         np.nan_to_num(X, copy=False, nan=0.5)                                # iki cinsiyet kodunun ortası
     return X
@@ -82,11 +100,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--moor-psv"); ap.add_argument("--haric"); ap.add_argument("--onbellek", required=True); ap.add_argument("--cikti", required=True)
     ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv")); ap.add_argument("--tohumlar", type=int, nargs="+", default=[0, 1, 2, 3, 4]); ap.add_argument("--deneme", action="store_true")
+    ap.add_argument("--girdi", choices=["K0", "K1", "K2"], default="K0")
     a = ap.parse_args(); os.makedirs(a.cikti, exist_ok=True); t0 = time.time(); dev = "cuda" if torch.cuda.is_available() else "cpu"
     if dev == "cpu" and not a.deneme: raise SystemExit("GPU yok: Çalışma zamanı türünü T4 GPU yapın.")
     if not os.path.exists(a.onbellek) and not a.moor_psv: raise SystemExit(f"önbellek bulunamadı: {a.onbellek}")
     E, D = b21.veri(a.moor_psv, a.haric, a.bolme, a.onbellek); names = feature_names(True); dg = ~D["uy"]
-    Xe, Xd = girdi(E, names), girdi(D, names)[dg]; ye, yd, pd_, hd = E["y"], D["y"][dg], D["pid"][dg], D["hid"][dg]
+    B = beklenen(E, D, names) if a.girdi == "K2" else None; Xe, Xd = girdi(E, names, a.girdi, B), girdi(D, names, a.girdi, B)[dg]; ye, yd, pd_, hd = E["y"], D["y"][dg], D["pid"][dg], D["hid"][dg]
     print(f"veri hazır ({(time.time() - t0) / 60:.1f} dk, {dev}): eğitim {Xe.shape}, {len(np.unique(E['hid']))} hastane; doğrulama {len(yd)} saat, {len(np.unique(hd))} hastane", flush=True)
     VE, VD = Yatislar(Xe, ye, E["pid"]), Yatislar(Xd, yd, pd_); ek = dict(donem=3) if a.deneme else {}
 
@@ -94,16 +113,16 @@ if __name__ == "__main__":
         o = f"{a.cikti}/dikkat_d{d}_p{dr:g}_s{s}"
         if os.path.exists(f"{o}/meta.json"): return json.load(open(f"{o}/meta.json", encoding="utf-8"))
         t1 = time.time(); m, ep, eg = egit(VE, VD, yd, d, dr, s, dev, **ek); os.makedirs(o, exist_ok=True); pe, pv = tahmin(m, VE, dev), tahmin(m, VD, dev)
-        r = dict(kol="dikkat", d=d, dropout=dr, tohum=s, donem=ep, egitim_auroc=roc_auc_score(ye, pe), dog_auroc=roc_auc_score(yd, pv), egitim_auprc=average_precision_score(ye, pe),
+        r = dict(kol=f"dikkat_{a.girdi}", d=d, dropout=dr, tohum=s, donem=ep, egitim_auroc=roc_auc_score(ye, pe), dog_auroc=roc_auc_score(yd, pv), egitim_auprc=average_precision_score(ye, pe),
                  dog_auprc=average_precision_score(yd, pv), esik_dogrulama=float(np.quantile(pv, .95)), n_in=int(Xe.shape[1]), alfa=[round(float(q.detach()), 3) for k in m.katmanlar for q in (k.a1, k.a2)], dakika=(time.time() - t1) / 60)
         torch.save(m.state_dict(), f"{o}/model.pt"); np.savez_compressed(f"{o}/skor_dogrulama.npz", y=yd, p=pv, pid=pd_, hid=hd); json.dump(eg, open(f"{o}/egri.json", "w"))
         json.dump(r, open(f"{o}/meta.json", "w", encoding="utf-8"), indent=1)
         print(f"d={d} dropout={dr:g} s{s}: dönem {ep}, AUROC {r['egitim_auroc']:.3f}/{r['dog_auroc']:.3f}, AUPRC {r['egitim_auprc']:.3f}/{r['dog_auprc']:.3f} alfa {r['alfa']} ({r['dakika']:.1f} dk)", flush=True)
         return r
 
-    G = [kos(d, p, 0) for d in (64, 128) for p in (.3, .5)]; b = max(G, key=lambda r: r["dog_auprc"])
+    G = [kos(d, p, 0) for d in (64, 128) for p in (.3, .5)] if a.girdi == "K0" else [kos(64, .3, 0)]; b = max(G, key=lambda r: r["dog_auprc"])
     T = pd.DataFrame([kos(b["d"], b["dropout"], s) for s in a.tohumlar]); f = lambda c: f"{T[c].mean():.4f} ± {T[c].std():.4f}"
-    md = ["# Rakip 2: öz-dikkat modeli, eğitim ve doğrulama (kilitli test açılmadı)", "", "| Genişlik | Dropout | Dönem | Doğrulama AUROC | Doğrulama AUPRC |", "|---|---|---|---|---|"]
+    md = [f"# Öz-dikkat modeli, girdi {a.girdi}: eğitim ve doğrulama (kilitli test açılmadı)", "", "| Genişlik | Dropout | Dönem | Doğrulama AUROC | Doğrulama AUPRC |", "|---|---|---|---|---|"]
     md += [f"| {r['d']} | {r['dropout']:g} | {r['donem']} | {r['dog_auroc']:.4f} | {r['dog_auprc']:.4f} |" for r in G]
     md += ["", f"Seçilen: genişlik {b['d']}, dropout {b['dropout']:g}.", "", "| Kol | Dönem | Eğitim AUROC | Doğrulama AUROC | Eğitim AUPRC | Doğrulama AUPRC | AUROC farkı > 0,05 |", "|---|---|---|---|---|---|---|",
            f"| öz-dikkat ({len(T)} tohum) | {T.donem.min()}–{T.donem.max()} | {f('egitim_auroc')} | {f('dog_auroc')} | {f('egitim_auprc')} | {f('dog_auprc')} | {((T.egitim_auroc - T.dog_auroc) > .05).sum()}/{len(T)} |"]
