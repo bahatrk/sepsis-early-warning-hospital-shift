@@ -31,9 +31,17 @@ def kohort(psv, haric, bolme):
     return K.sort_values("patientunitstayid").reset_index(drop=True)
 
 
-def yukle(K, psv, params):
+def temizle(df, ar):
+    """Ek 5: PhysioNet eğitim hastalarında görülen en küçük-en büyük aralığın dışındaki eICU değeri eksik sayılır"""
+    if not ar: return df
+    df = df.copy()
+    for c, (a, b) in ar.items(): df[c] = df[c].where(df[c].between(a, b))
+    return df
+
+
+def yukle(K, psv, params, ar=None):
     """X (N, 108), y, pid, saat, hid; params None ise K'nin kendisinden öğrenilir (yalnızca eğitim)"""
-    F = [read_patient(f"{psv}/psv/p{i}.psv", uyum=True) for i in K.patientunitstayid]
+    F = [temizle(read_patient(f"{psv}/psv/p{i}.psv", uyum=True), ar) for i in K.patientunitstayid]
     if params is None: params = fit_params(F)
     uz = np.array([len(f) for f in F])
     return dict(X=np.vstack([transform(f, params) for f in F]), y=np.concatenate([f.SepsisLabel.to_numpy(np.int8) for f in F]),
@@ -52,12 +60,12 @@ def gecerli(D, sonra=3):
     return (basa_gore(D) <= sonra) | D["uy"]
 
 
-def veri(psv, haric, bolme, onbellek=None):
+def veri(psv, haric, bolme, onbellek=None, aralik=None):
     """eğitim ve doğrulama satırları (KESİLMEMİŞ: X, y, pid, saat, hid, uy); önbellek varsa oradan. Kilitli test yüklenmez."""
     if onbellek and os.path.exists(onbellek):
         Z = np.load(onbellek); return tuple({k[2:]: Z[k] for k in Z.files if k.startswith(o)} for o in ("e_", "d_"))
     K = kohort(psv, haric, bolme); Ke, Kd = K[K.grup == "egitim"], K[K.grup == "dogrulama"]
-    E, params = yukle(Ke, psv, None); D, _ = yukle(Kd, psv, params)
+    ar = json.load(open(aralik)) if aralik else None; E, params = yukle(Ke, psv, None, ar); D, _ = yukle(Kd, psv, params, ar)
     if onbellek: np.savez(onbellek, **{f"e_{k}": v for k, v in E.items()}, **{f"d_{k}": v for k, v in D.items()}); save_params(params, onbellek + ".json")
     return E, D
 
@@ -86,13 +94,14 @@ def kol_matrisi(kol, F, D, B):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--moor-psv"); ap.add_argument("--haric"); ap.add_argument("--cikti", required=True); ap.add_argument("--onbellek", required=True)
-    ap.add_argument("--parametre", help="önbelleğin ölçekleme parametreleri (varsayılan: <önbellek>.json)")
+    ap.add_argument("--aralik", help="25_deger_araligi.py çıktısı"); ap.add_argument("--parametre", help="önbelleğin ölçekleme parametreleri (varsayılan: <önbellek>.json)")
     ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv")); ap.add_argument("--tohumlar", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--deneme", action="store_true", help="Demo ile kod denemesi: küçük veri için min_child 50, 50 tur")
     a = ap.parse_args(); os.makedirs(a.cikti, exist_ok=True); t0 = time.time()
     cfg = yaml.safe_load(open(KOK / "configs/default.yaml", encoding="utf-8"))["gbm"]; cfg["threads"] = os.cpu_count()
     if a.deneme: cfg.update(min_child_samples=50)
-    E, D = veri(a.moor_psv, a.haric, a.bolme, a.onbellek); params = load_params(a.parametre or a.onbellek + ".json"); names = feature_names(True)
+    if not a.aralik and not a.deneme: raise SystemExit("--aralik gerekli (docs/protokol_eicu_ek5.md)")
+    E, D = veri(a.moor_psv, a.haric, a.bolme, a.onbellek, a.aralik); params = load_params(a.parametre or a.onbellek + ".json"); names = feature_names(True)
     if not a.deneme: olcek_denetimi(params)
     save_params(params, f"{a.cikti}/parametreler.json"); json.dump(names, open(f"{a.cikti}/ozellikler.json", "w", encoding="utf-8"), ensure_ascii=False)
     Fe, ad = ozellik(E, names); Fd, _ = ozellik(D, names); del E["X"], D["X"]

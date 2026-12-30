@@ -1,4 +1,4 @@
-"""Kilitli test (docs/protokol_eicu.md ve Ek 1–4): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
+"""Kilitli test (docs/protokol_eicu.md ve Ek 1–5): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
 
 --prova          : aynı kod 8 doğrulama hastanesinde çalışır; eICU modellerinin AUROC'u eğitimde kaydedilenle aynı değilse durur. Test okunmaz.
 --kilidi-ac      : 15 test hastanesini okur, KILIT.json'a tarih ve commit yazar. Skorlar kaydedildikten sonra ikinci kez çalışmaz.
@@ -39,7 +39,7 @@ def skorla(a, grup):
     """(skor sözlüğü kol -> (5, N) float32, doğrulama eşikleri, satır bilgileri)"""
     K = b20.kohort(a.moor_psv, a.haric, a.bolme); K = K[K.grup == grup].reset_index(drop=True); names = feature_names(True)
     print(f"{grup}: {K.hospitalid.nunique()} hastane, {len(K)} yatış; uyarlama {K.uy.sum()}, değerlendirme {(~K.uy).sum()}, sepsisli {K.sepsis[~K.uy].sum()}", flush=True)
-    F = [read_patient(f"{a.moor_psv}/psv/p{i}.psv", uyum=True) for i in K.patientunitstayid]; uz = np.array([len(f) for f in F])
+    ar = json.load(open(a.aralik)) if a.aralik else None; F = [b20.temizle(read_patient(f"{a.moor_psv}/psv/p{i}.psv", uyum=True), ar) for i in K.patientunitstayid]; uz = np.array([len(f) for f in F])
     R = dict(y=np.concatenate([f.SepsisLabel.to_numpy(np.int8) for f in F]), pid=np.repeat(np.arange(len(F)), uz), saat=np.concatenate([np.arange(n) for n in uz]),
              hid=np.repeat(K.hospitalid.to_numpy(), uz), uy=np.repeat(K.uy.to_numpy(), uz)); S, T = {}, {}
     mat = lambda yol: dict(X=np.vstack([transform(f, p) for p in [load_params(yol)] for f in F]), **R)
@@ -162,7 +162,7 @@ if __name__ == "__main__":
     for f in ("--prova", "--kilidi-ac", "--yalniz-metrik"): g.add_argument(f, action="store_true")
     ap.add_argument("--moor-psv", default="/content/eicu_moor_psv"); ap.add_argument("--haric", required=True); ap.add_argument("--kok", default="/content/drive/MyDrive/sepsis"); ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv"))
     for ad, v in (("uc-kol", "eicu_ek4/uc_kol"), ("anchor", "eicu_ek4/anchor"), ("dikkat", "eicu_ek4/dikkat_K0"), ("dikkat-K1", "eicu_ek4/dikkat_K1"), ("dikkat-K2", "eicu_ek4/dikkat_K2")): ap.add_argument(f"--{ad}", default=v)
-    ap.add_argument("--web", default=str(KOK / "artifacts_web")); ap.add_argument("--fiz-sonuc"); ap.add_argument("--fiz-model"); ap.add_argument("--tohumlar", type=int, nargs="+", default=list(TOHUM))
+    ap.add_argument("--aralik", required=True); ap.add_argument("--web", default=str(KOK / "artifacts_web")); ap.add_argument("--fiz-sonuc"); ap.add_argument("--fiz-model"); ap.add_argument("--tohumlar", type=int, nargs="+", default=list(TOHUM))
     a = ap.parse_args(); a.fiz_sonuc = a.fiz_sonuc or f"{a.kok}/results_uyum"; a.fiz_model = a.fiz_model or f"{a.kok}/artifacts_uyum"; t0 = time.time()
     c = f"{a.kok}/{'eicu_prova_ek4' if a.prova else 'eicu_kilitli_test'}"; sk = f"{c}/skorlar.npz"; prova_ok = f"{a.kok}/eicu_prova_ek4/TAMAM.json"
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=KOK, capture_output=True, text=True).stdout.strip()
