@@ -34,7 +34,7 @@ def uyarlama_sec(hs, r, oran=.30):
 def parmak_izi(X, hid, yari, r, ust=2000):
     """tek bir saatin ölçüm sütunlarından hastaneyi bilme: hastane başına dengeli doğruluk (hastaların yarısında eğitilir, öbür yarısında sınanır)"""
     u, h = np.unique(hid, return_inverse=True); al = lambda m: np.concatenate([r.permutation(np.flatnonzero(m & (h == i)))[:ust] for i in range(len(u))]); a, b = al(yari), al(~yari)
-    m = lgb.train(dict(objective="multiclass", num_class=len(u), num_leaves=8, learning_rate=.15, min_child_samples=50, max_bin=255, verbose=-1, n_jobs=os.cpu_count(), seed=0), lgb.Dataset(X[a], h[a]), 40); d = m.predict(X[b]).argmax(1) == h[b]
+    m = lgb.train(dict(objective="multiclass", num_class=len(u), num_leaves=8, learning_rate=.05, min_child_samples=50, max_bin=255, verbose=-1, n_jobs=os.cpu_count(), seed=0), lgb.Dataset(X[a], h[a]), 40); d = m.predict(X[b]).argmax(1) == h[b]
     return float(np.mean([d[h[b] == i].mean() for i in np.unique(h[b])])), 1 / len(u)
 
 

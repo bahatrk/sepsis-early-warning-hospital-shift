@@ -29,11 +29,11 @@ ap.add_argument("--yonler", nargs="+", default=["A->B", "B->A"])
 ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
 ap.add_argument("--B", type=int, default=1000)
 ap.add_argument("--alarm", type=float, default=0.05)
-ap.add_argument("--tohum", type=int, default=0)
+ap.add_argument("--tohum", type=int, default=0); ap.add_argument("--ad", default="hasta_duzeyi", help="results_dir altındaki çıktı klasörü")
 ap.add_argument("--pencere", type=float, default=12.0, help="zamanında yakalama penceresi (saat, sepsis başlangıcından önce)")
 args = ap.parse_args()
 cfg = load_config(); rd = cfg["paths"]["results_dir"]; pdir = cfg["paths"]["processed_dir"]
-out = f"{rd}/hasta_duzeyi"; os.makedirs(out, exist_ok=True)
+out = f"{rd}/{args.ad}"; os.makedirs(out, exist_ok=True)
 
 
 def hasta_sinirlari_hamdan(yon):
