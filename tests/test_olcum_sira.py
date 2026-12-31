@@ -18,3 +18,9 @@ def test_yeni_hastane_yalniz_referanstan():
     x = OS.sira(s[z], c[z], saat[z], hid[z], pid[z], D); assert abs(x.mean() - .5) < .02
     try: OS.sira(s[e], c[e], saat[e], hid[e], pid[e], D); assert False
     except KeyError: pass
+
+
+def test_uyarlama_her_hastanede_en_az_bir_hasta():
+    import importlib.util, pathlib
+    sp = importlib.util.spec_from_file_location("b28", pathlib.Path(__file__).parents[1] / "scripts/28_k3_capraz.py"); b = importlib.util.module_from_spec(sp); sp.loader.exec_module(b)
+    hs = np.repeat([5, 9, 151], [1000, 40, 2]); u = b.uyarlama_sec(hs, np.random.default_rng(0)); assert [u[hs == h].sum() for h in (5, 9, 151)] == [300, 12, 1]

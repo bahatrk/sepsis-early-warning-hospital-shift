@@ -24,6 +24,13 @@ def birlesik(L, W):
     return np.stack([u / np.maximum(pn, 1e-12), yk / np.maximum(e, 1e-12)])
 
 
+def uyarlama_sec(hs, r, oran=.30):
+    """hastane başına rastgele %30 etiketsiz hasta, en az 1 (yatış başına maske)"""
+    o = np.zeros(len(hs), bool)
+    for h in np.unique(hs): i = np.flatnonzero(hs == h); o[r.choice(i, max(1, round(oran * len(i))), replace=False)] = True
+    return o
+
+
 def parmak_izi(X, hid, yari, r, ust=2000):
     """tek bir saatin ölçüm sütunlarından hastaneyi bilme: hastane başına dengeli doğruluk (hastaların yarısında eğitilir, öbür yarısında sınanır)"""
     u, h = np.unique(hid, return_inverse=True); al = lambda m: np.concatenate([r.permutation(np.flatnonzero(m & (h == i)))[:ust] for i in range(len(u))]); a, b = al(yari), al(~yari)
@@ -34,7 +41,7 @@ def parmak_izi(X, hid, yari, r, ust=2000):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--onbellek", required=True); ap.add_argument("--cikti", required=True); a = ap.parse_args(); os.makedirs(a.cikti, exist_ok=True); t0 = time.time()
     cfg = yaml.safe_load(open(KOK / "configs/default.yaml", encoding="utf-8"))["gbm"]; E, D = b20.veri(None, None, None, a.onbellek); D["pid"] = D["pid"] + E["pid"].max() + 1; V = {k: np.concatenate([E[k], D[k]]) for k in E}; del E, D
-    F = b20.ozellik(V, feature_names(True))[0]; del V["X"]; V["uy"] = np.zeros(len(V["y"]), bool); g = b20.gecerli(V); s = H.sinirlar(V["pid"]); hs = V["hid"][s[:-1]]; hu = np.unique(hs); r = np.random.default_rng(20270111); uyh = r.random(len(hs)) < .30; uy = np.repeat(uyh, np.diff(s)); nh = len(hu); hx = np.searchsorted(hu, V["hid"])
+    F = b20.ozellik(V, feature_names(True))[0]; del V["X"]; V["uy"] = np.zeros(len(V["y"]), bool); g = b20.gecerli(V); s = H.sinirlar(V["pid"]); hs = V["hid"][s[:-1]]; hu = np.unique(hs); r = np.random.default_rng(20270111); uyh = uyarlama_sec(hs, r); uy = np.repeat(uyh, np.diff(s)); nh = len(hu); hx = np.searchsorted(hu, V["hid"])
     M, sr, c6, taban = F[:, -3 * NV:-2 * NV], F[:, -2 * NV:-NV], F[:, -NV:], F[:, :-3 * NV]; print(f"{nh} hastane, {len(hs)} yatış | hazırlık {(time.time() - t0) / 60:.1f} dk", flush=True)
     G = OD.genel(M, sr, V["saat"]); X2 = OD.duzelt(M, sr, c6, V["saat"], V["hid"], OD.hastane(M, sr, V["saat"], V["hid"], G)); X3 = OS.sira(sr, c6, V["saat"], V["hid"], V["pid"], OS.dagilim(sr, c6, V["saat"], V["hid"])); yari = np.repeat(r.random(len(hs)) < .5, np.diff(s))
     iz = {k: parmak_izi(X, V["hid"], yari, np.random.default_rng(0)) for k, X in (("K0", F[:, -3 * NV:]), ("K2", X2), ("K3", X3))}; del X2, X3
@@ -42,7 +49,7 @@ if __name__ == "__main__":
     for b in range(BOLME):
         kat = np.random.default_rng([20270111, b]).permutation(nh) % KAT
         for f in range(KAT):
-            dis = kat[hx] == f; ic = ~dis; yol = lambda k: f"{a.cikti}/b{b}_f{f}_{k}.npz"
+            dis = kat[hx] == f; ic = ~dis; yol = lambda k: f"{a.cikti}/s2_b{b}_f{f}_{k}.npz"
             if not all(os.path.exists(yol(k)) for k in KOL):
                 e, z = ic & g, dis & ~uy & g; u = dis & uy; y, pid = V["y"][z].astype(int), V["pid"][z]; q = H.sinirlar(pid); se = np.maximum.reduceat(y, q[:-1]) > 0; ns = ~np.repeat(se, np.diff(q)); he = hx[z][q[:-1]][se]; ye = V["y"][e].astype(int)
                 G = OD.genel(M[ic], sr[ic], V["saat"][ic]); B = OD.hastane(M[ic], sr[ic], V["saat"][ic], V["hid"][ic], G); B.update(OD.hastane(M[u], sr[u], V["saat"][u], V["hid"][u], G)); De = OS.dagilim(sr[ic], c6[ic], V["saat"][ic], V["hid"][ic]); Dz = OS.dagilim(sr[u], c6[u], V["saat"][u], V["hid"][u], De["G"])
@@ -59,7 +66,7 @@ if __name__ == "__main__":
                 yap += 1; kl = BOLME * KAT - (b * KAT + f + 1); print(f"[bölme {b + 1} kat {f + 1}] " + " ".join(f"{k} {float(np.load(yol(k))['dis']):.3f}" for k in KOL) + f" | kalan ~{(time.time() - t1) / yap * kl / 60:.0f} dk", flush=True)
             for k in KOL: Z = np.load(yol(k)); fark[k].append((float(Z["egitim"]), float(Z["dis"])))
     r = np.random.default_rng(0); W = np.stack([np.ones(nh)] + [np.bincount(r.integers(0, nh, nh), minlength=nh) for _ in range(B_SAY)]).astype(float)
-    A = {k: np.mean([birlesik([np.load(f"{a.cikti}/b{b}_f{f}_{k}.npz") for f in range(KAT)], W) for b in range(BOLME)], 0) for k in KOL}; ga = lambda x, d=4: f"{x[0]:+.{d}f} [{np.percentile(x[1:], 2.5):+.{d}f}, {np.percentile(x[1:], 97.5):+.{d}f}]"
+    A = {k: np.mean([birlesik([np.load(f"{a.cikti}/s2_b{b}_f{f}_{k}.npz") for f in range(KAT)], W) for b in range(BOLME)], 0) for k in KOL}; ga = lambda x, d=4: f"{x[0]:+.{d}f} [{np.percentile(x[1:], 2.5):+.{d}f}, {np.percentile(x[1:], 97.5):+.{d}f}]"
     md = ["# K2'nin parmak izi ve K3", "", f"{nh} eğitim ve doğrulama hastanesi, {len(hs)} yatış; hastane gruplu {KAT} katlı çapraz doğrulama, {BOLME} bölme. Test hastaneleri okunmadı. %95 GA: hastane gruplu bootstrap (B = {B_SAY}).", "",
           "| Kol | Tek saatten hastaneyi bilme | Eğitim AUROC | Dış hastane AUROC | Fark | Birleşik AUROC | Yakalama (24 saatte 1 yanlış alarm) |", "|---|---|---|---|---|---|---|"]
     for k in KOL: q = np.mean(fark[k], 0); md.append(f"| {k} | {f'%{100 * iz[k][0]:.1f}' if k in iz else '–'} | {q[0]:.4f} | {q[1]:.4f} | {q[0] - q[1]:.4f} | {A[k][0, 0]:.4f} | {A[k][1, 0]:.4f} |")
