@@ -15,3 +15,9 @@ def test_olcut_dogrudan_hesapla_ayni():
     en, he = (r.normal(size=300) + 1).astype(np.float32), r.integers(0, 5, 300); Z = b.histogram(y, p, h, 5, en, he, ns); auc, yk = b.olcut(Z, np.array([[1.] * 5, [2, 0, 1, 1, 1]]))
     assert abs(auc[0] - roc_auc_score(y, p)) < 1e-3 and abs(yk[0] - (en > np.quantile(p[ns], 1 - 1 / 24)).mean()) < .012
     w = np.array([2, 0, 1, 1, 1])[h]; assert abs(auc[1] - roc_auc_score(np.repeat(y, w), np.repeat(p, w))) < 1e-3
+
+
+def test_izgara_plani():
+    boy = {i: int(3000 * .85 ** i) + 60 for i in range(30)}; L, _ = b.plan_izgara(boy); bu = sorted(boy.values(), reverse=True)
+    assert {int(x[0][4:]) for x in L} == {bu[9] // 2, bu[9], bu[4], 2 * bu[4], 4 * bu[4]} and max(int(x[0][4:]) for x in L if x[1] == 1) == bu[4]
+    assert all(sum(boy[h] for h in x[4]) >= int(x[0][4:]) for x in L) and abs(b.etkin([10, 10, 10]) - 3) < 1e-9 and b.etkin([5]) == 1

@@ -1,4 +1,5 @@
 """Kaç hastaneyle eğitince ölçüm sütunları işe yarar? (docs/protokol_eicu_ek9.md; kilitli test açıldıktan SONRA planlandı)
+--izgara: hasta sayısı mı hastane sayısı mı? (docs/protokol_eicu_ek10.md)
 
 Eğitim: 30 eğitim hastanesinden alt kümeler. Değerlendirme: eğitime hiç girmeyen 23 hastane (8 doğrulama + 15 test), uyarlama hastaları hariç.
 esit : toplam yatış sayısı M sabit, hastane sayısı 1, 3, 10, 30 (birincil)  |  dogal : seçilen hastanelerin bütün yatışları (ikincil)
@@ -51,6 +52,44 @@ def plan(boy):
     return L, M
 
 
+def plan_izgara(boy):
+    """Ek 10: toplam yatış x hastane sayısı ızgarası. Tek hastane yalnızca en az 5 hastane M yatışa sahipse."""
+    ad = np.array(sorted(boy, key=lambda h: (-boy[h], h))); bu = [boy[h] for h in ad]; m1, m2 = bu[min(9, len(bu) - 1)], bu[min(4, len(bu) - 1)]; r = np.random.default_rng(20270101); L = []
+    for M in (m1 // 2, m1, m2, 2 * m2, 4 * m2):
+        for n in SAYI:
+            n = min(n, len(ad)); uy = [h for h in ad if boy[h] >= M]
+            if n == 1: kum = [[int(h)] for h in uy[:CEKIM]] if len(uy) >= 5 else []
+            else:
+                kum, den = [], 0
+                while len(kum) < CEKIM and den < 5000:
+                    den += 1; k = sorted(int(h) for h in r.choice(ad, n, replace=False))
+                    if sum(boy[h] for h in k) >= M: kum.append(k)
+            L += [(f"esit{M}", n, c, 0, k) for c, k in enumerate(kum)] if len(kum) >= 5 else []
+    return L, m1
+
+
+def etkin(al):
+    """etkin hastane sayısı: 1 / toplam(pay²)"""
+    q = np.asarray(al) / np.sum(al); return float(1 / (q ** 2).sum())
+
+
+def ozet_izgara(L, klasor, nh, boy):
+    r = np.random.default_rng(0); W = np.stack([np.ones(nh)] + [np.bincount(r.integers(0, nh, nh), minlength=nh) for _ in range(B_SAY)]).astype(float)
+    M = np.array([int(x[0][4:]) for x in L]); n = np.array([x[1] for x in L]); ef = np.array([etkin(dagit([boy[h] for h in x[4]], m)) for x, m in zip(L, M)]); hu = {}; g = np.array([hu.setdefault((x[0], x[1]), len(hu)) for x in L])
+    A = {k: np.stack([np.stack(olcut(np.load(f"{klasor}/{t}_n{m}_c{c}_t{u}_{k}.npz"), W)) for t, m, c, u, _ in L]) for k in KOL}                    # (koşu, ölçüt, B+1)
+    sec = [np.arange(len(L))] + [np.concatenate([r.choice(np.flatnonzero(g == j), (g == j).sum()) for j in range(len(hu))]) for _ in range(B_SAY)]
+    X = np.stack([np.ones(len(L)), np.log2(M), np.log2(ef)], 1); f = lambda x, d=4: f"{x[0]:+.{d}f} [{np.percentile(x[1:], 2.5):+.{d}f}, {np.percentile(x[1:], 97.5):+.{d}f}]"; md = []
+    for i, ad in enumerate(("AUROC", "Yakalama (24 saatte 1 yanlış alarm)")):
+        md += ["", f"## {ad}", "", "| Yöntem | Hasta sayısı 2 katına çıkınca | Etkin hastane sayısı 2 katına çıkınca | Hasta etkisi − hastane etkisi |", "|---|---|---|---|"]
+        for k in KOL:
+            b = np.stack([np.linalg.lstsq(X[s], A[k][s, i, j], rcond=None)[0] for j, s in enumerate(sec)]); md.append(f"| {k} | {f(b[:, 1])} | {f(b[:, 2])} | {f(b[:, 1] - b[:, 2])}{' **← birincil**' if (k, i) == ('K0', 0) else ''} |")
+        md += ["", "K0; hücre: ortalama (çekimler arası standart sapma; en kötü çekim)", "", "| Toplam yatış | " + " | ".join(f"{x} hastane" for x in sorted(set(n))) + " |", "|---|" + "---|" * len(set(n))]
+        for m in sorted(set(M)): md.append(f"| {m} | " + " | ".join((lambda q: f"{q.mean():.3f} ({q.std(ddof=1):.3f}; {q.min():.3f})" if len(q) else "–")(A["K0"][(M == m) & (n == x), i, 0]) for x in sorted(set(n))) + " |")
+        md += ["", "| Toplam yatış | K0 − K1 | K2 − K1 | K2 − K0 |", "|---|---|---|---|"]
+        for m in sorted(set(M)): md.append(f"| {m} | " + " | ".join(f(np.array([(A[x][s][M[s] == m, i, j] - A[z][s][M[s] == m, i, j]).mean() for j, s in enumerate(sec)])) for x, z in (("K0", "K1"), ("K2", "K1"), ("K2", "K0"))) + " |")
+    m = max((x for x in set(M) if ((M == x) & (n == 1)).any())); c = lambda x: np.array([A["K0"][s][(M[s] == m) & (n[s] == x), 0, j].mean() for j, s in enumerate(sec)]); return md + ["", f"Tek hastanenin bulunduğu en büyük boyutta ({m} yatış) K0 AUROC farkı, {max(n)} hastane − 1 hastane: {f(c(max(n)) - c(1))}"]
+
+
 def histogram(y, p, h, nh, en, he, ns):
     """hastane x skor dilimi sayımları: sepsisli saat, sepsissiz saat, sepsisli hastanın pencere skoru, sepsissiz HASTANIN saatleri"""
     kes = np.unique(np.quantile(p, np.r_[np.linspace(0, .9, NB // 2)[1:], np.linspace(.9, 1, NB // 2)[1:-1]])); d = np.searchsorted(kes, p, side="right"); say = lambda i, g: np.bincount(g * NB + i, minlength=nh * NB).reshape(nh, NB)
@@ -86,18 +125,18 @@ def ozet(L, klasor, nh):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); [ap.add_argument(x, required=True) for x in ("--moor-psv", "--haric", "--aralik", "--onbellek", "--cikti")]
-    ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv")); a = ap.parse_args(); os.makedirs(a.cikti, exist_ok=True); t0 = time.time(); names = feature_names(True)
+    ap.add_argument("--izgara", action="store_true", help="Ek 10"); ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv")); a = ap.parse_args(); os.makedirs(a.cikti, exist_ok=True); t0 = time.time(); names = feature_names(True)
     cfg = yaml.safe_load(open(KOK / "configs/default.yaml", encoding="utf-8"))["gbm"]
     E, D = b20.veri(None, None, None, a.onbellek); T = test_verisi(a, a.onbellek.replace(".npz", "_test.npz")); T["pid"] = T["pid"] + D["pid"].max() + 1; V = {k: np.concatenate([D[k], T[k]]) for k in D}; del D, T
     Fe, Fv = b20.ozellik(E, names)[0], b20.ozellik(V, names)[0]; del E["X"], V["X"]; ge, gv = b20.gecerli(E), ~V["uy"] & b20.gecerli(V); s = H.sinirlar(E["pid"]); hs = E["hid"][s[:-1]]; boy = {int(h): int(n) for h, n in zip(*np.unique(hs, return_counts=True))}
     y, pid, hid, saat = V["y"][gv].astype(int), V["pid"][gv], V["hid"][gv], V["saat"][gv]; hu, h = np.unique(hid, return_inverse=True); nh = len(hu); z = H.sinirlar(pid); se = np.maximum.reduceat(y, z[:-1]) > 0; ns = ~np.repeat(se, np.diff(z)); he = h[z[:-1]][se]
-    L, M = plan(boy); json.dump(dict(M=M, plan=L), open(f"{a.cikti}/plan.json", "w"))
-    print(f"eğitim havuzu {len(boy)} hastane, {len(hs)} yatış | değerlendirme {nh} hastane, {len(z) - 1} yatış, {se.sum()} sepsisli | eşit kolda M = {M} yatış | {len(L) * 3} koşu | hazırlık {(time.time() - t0) / 60:.1f} dk", flush=True)
+    L, M = (plan_izgara if a.izgara else plan)(boy); json.dump(dict(M=M, plan=L), open(f"{a.cikti}/plan.json", "w"))
+    print(f"eğitim havuzu {len(boy)} hastane, {len(hs)} yatış | değerlendirme {nh} hastane, {len(z) - 1} yatış, {se.sum()} sepsisli | {"toplam yatış: " + ", ".join(sorted({x[0][4:] for x in L}, key=int)) if a.izgara else f"eşit kolda M = {M} yatış"} | {len(L) * 3} koşu | hazırlık {(time.time() - t0) / 60:.1f} dk", flush=True)
     sut = lambda F, m: (F[m, -3 * NV:-2 * NV], F[m, -2 * NV:-NV]); t1, yap = time.time(), 0
     for no, (tur, n, c, t, kum) in enumerate(L):
         yol = lambda k: f"{a.cikti}/{tur}_n{n}_c{c}_t{t}_{k}.npz"
         if all(os.path.exists(yol(k)) for k in KOL): continue
-        r = np.random.default_rng([20261231, n, c, t]); ys = [np.flatnonzero(hs == x) for x in kum]; al = dagit([len(q) for q in ys], M) if tur == "esit" else [len(q) for q in ys]
+        r = np.random.default_rng([20261231, n, c, t] + ([int(tur[4:])] if a.izgara else [])); ys = [np.flatnonzero(hs == x) for x in kum]; al = dagit([len(q) for q in ys], int(tur[4:] or M)) if tur.startswith("esit") else [len(q) for q in ys]
         sec = np.zeros(len(hs), bool); sec[np.concatenate([r.choice(q, m, replace=False) for q, m in zip(ys, al)])] = True; m = sec[E["pid"]]; mt = m & ge; ye = E["y"][mt]
         if ye.sum() == 0: raise SystemExit(f"sepsisli saat yok: {tur} n={n} c={c}")
         G = OD.genel(*sut(Fe, m), E["saat"][m]); B = OD.hastane(*sut(Fe, m), E["saat"][m], E["hid"][m], G); u = V["uy"]; B.update(OD.hastane(*sut(Fv, u), V["saat"][u], V["hid"][u], G))      # etiketsiz
@@ -111,5 +150,8 @@ if __name__ == "__main__":
             pt = rs[TUR].astype(np.float32); Z = histogram(y, pt, h, nh, b23.pencere_en_cok(y, pid, pt), he, ns); au = float(olcut(Z, np.ones((1, nh)))[0][0]); satir.append(au)
             np.savez_compressed(yol(k) + ".tmp.npz", **{q: x.astype(np.int32) for q, x in Z.items()}, saatli=b23.saatli_auc(y, pt, saat), sepsisli=int(np.maximum.reduceat(E["y"][m], H.sinirlar(E["pid"][m])[:-1]).sum()), **{f"auc{q}": b23.roc_auc_score(y, rs[q]) for q in EK_TUR}); os.replace(yol(k) + ".tmp.npz", yol(k)); del Xe, Xv
         yap += 1; print(f"[{no + 1}/{len(L)}] {tur} n={n} çekim {c} tekrar {t}: {sec.sum()} yatış; AUROC K0 {satir[0]:.3f} K1 {satir[1]:.3f} K2 {satir[2]:.3f} | kalan ~{(time.time() - t1) / yap * (len(L) - no - 1) / 60:.0f} dk", flush=True)
+    if a.izgara:
+        md = ["# Hasta sayısı mı, hastane sayısı mı?", "", f"Ek 9 sonucu görüldükten sonra planlandı (Ek 10). Değerlendirme: eğitime girmeyen {nh} hastane, {len(z) - 1} yatış, {se.sum()} sepsisli; {len(L)} eğitim kümesi. %95 GA: değerlendirme hastaneleri ve eğitim çekimleri birlikte yeniden örneklendi (B = {B_SAY})."] + ozet_izgara(L, a.cikti, nh, boy)
+        open(f"{a.cikti}/ozet.md", "w", encoding="utf-8").write("\n".join(md) + "\n"); print("\n".join(md)); print(f"toplam {(time.time() - t0) / 60:.0f} dk"); raise SystemExit
     md = ["# Eğitim hastanesi sayısı ve ölçüm sütunları", "", f"Kilitli test açıldıktan sonra planlandı (Ek 9). Değerlendirme: eğitime girmeyen {nh} hastane, {len(z) - 1} yatış, {se.sum()} sepsisli. Eşit kolda her model {M} yatışla eğitildi. %95 GA: hem değerlendirme hastaneleri hem eğitim çekimleri yeniden örneklendi (B = {B_SAY})."] + ozet(L, a.cikti, nh)
     open(f"{a.cikti}/ozet.md", "w", encoding="utf-8").write("\n".join(md) + "\n"); print("\n".join(md)); print(f"toplam {(time.time() - t0) / 60:.0f} dk")
