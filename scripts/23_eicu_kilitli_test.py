@@ -1,4 +1,4 @@
-"""Kilitli test (docs/protokol_eicu.md ve Ek 1–6): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
+"""Kilitli test (docs/protokol_eicu.md ve Ek 1–7): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
 
 --prova          : aynı kod 8 doğrulama hastanesinde çalışır; eICU modellerinin AUROC'u eğitimde kaydedilenle aynı değilse durur. Test okunmaz.
 --kilidi-ac      : 15 test hastanesini okur, KILIT.json'a tarih ve commit yazar. Skorlar kaydedildikten sonra ikinci kez çalışmaz.
@@ -97,6 +97,17 @@ def pencere_en_cok(y, pid, p):
     return np.array(o)
 
 
+def yakalama_ozyukleme(en, he, ref, hr, oran, W):
+    """Ek 7: her yeniden örneklemede eşik, o örneklemin referans skorlarında (ref) aşım oranı `oran` olacak biçimde yeniden bulunur;
+    dönen: gözlenen yakalama, B yakalama. en/he: sepsisli hastaların pencere skoru ve hastanesi; ref/hr: sepsissiz saatler ya da hasta en yüksekleri"""
+    nh = W.shape[1]; e0 = float(np.quantile(ref, 1 - oran)); kes = np.unique(np.quantile(ref, np.linspace(max(0, 1 - 6 * oran), 1, 4001))); n = len(kes) + 1
+    k = lambda x, h: np.bincount(h * n + np.searchsorted(kes, x, side="left"), minlength=nh * n).reshape(nh, n)[:, ::-1].cumsum(1).astype(float)                # skor > kesim olanların sayısı
+    R_, E_ = k(ref, hr), k(en, he); o = np.empty(len(W))
+    for i, w in enumerate(W):
+        r = w @ R_; j = int(np.searchsorted(r, oran * r[-1], side="right")) - 1; o[i] = (w @ E_)[j] / max((w @ E_)[-1], 1) if j >= 0 else 0.0
+    return float((en > e0).mean()), o
+
+
 def saatli_auc(y, p, saat):
     """yalnızca aynı yatış saatindeki sepsisli-sepsissiz çiftleri (yatış süresinin verdiği ipucu olmadan)"""
     o = np.lexsort((p, saat)); y, p, h = y[o], p[o], saat[o]; s = np.r_[np.flatnonzero(np.r_[True, h[1:] != h[:-1]]), len(h)]; a = w = 0.0
@@ -110,7 +121,7 @@ def degerlendir(S, T, R, hs_ad):
     """bütün metrikler; yalnızca değerlendirme hastaları (uyarlama hastaları eşik dışında kullanılmaz)"""
     uy = R["uy"]; d = ~uy & b20.gecerli(R); y, pid, hid, saat = R["y"][d].astype(int), R["pid"][d], R["hid"][d], R["saat"][d]                    # Ek 4: başlangıç + 3 saat
     hu, hi = np.unique(hid, return_inverse=True); nh = len(hu)
-    s = H.sinirlar(pid); hsep = np.maximum.reduceat(y, s[:-1]) > 0; hh = hi[s[:-1]]; ns = ~np.repeat(hsep, np.diff(s)); ns_h = np.bincount(hh[hsep], minlength=nh).astype(float)
+    s = H.sinirlar(pid); hsep = np.maximum.reduceat(y, s[:-1]) > 0; hh = hi[s[:-1]]; ns = ~np.repeat(hsep, np.diff(s))
     r = np.random.default_rng(0); W = np.stack([np.bincount(r.integers(0, nh, nh), minlength=nh) for _ in range(B_SAY)]).astype(float); M, BT, HA = {}, {}, {}
     for kol, P5 in S.items():
         sat, bt, ha = [], [], []
@@ -121,23 +132,25 @@ def degerlendir(S, T, R, hs_ad):
             for w in np.array_split(W, 20):
                 A, Q = w @ Pz, w @ N; tp, fp = np.cumsum(A[:, ::-1], 1), np.cumsum(Q[:, ::-1], 1); np_ = np.maximum(A.sum(1), 1)
                 ba.append((A * (np.cumsum(Q, 1) - Q / 2)).sum(1) / (np_ * Q.sum(1))); bp.append((A[:, ::-1] * tp / np.maximum(tp + fp, 1)).sum(1) / np_)
-            en = pencere_en_cok(y, pid, p); e1 = float(np.quantile(p[ns], 1 - 1 / 24)); yk = np.bincount(hh[hsep], weights=(en > e1).astype(float), minlength=nh); m["yakalama_1YA"] = float(yk.sum() / ns_h.sum())
-            bt.append(np.stack([np.concatenate(ba), np.concatenate(bp), (W @ yk) / np.maximum(W @ ns_h, 1)]))
+            en = pencere_en_cok(y, pid, p); m["yakalama_1YA"], y1 = yakalama_ozyukleme(en, hh[hsep], p[ns], hi[ns], 1 / 24, W); hm = np.maximum.reduceat(p, s[:-1])[~hsep]; m["yakalama_OZ70"], y2 = yakalama_ozyukleme(en, hh[hsep], hm, hh[~hsep], .30, W)
+            bt.append(np.stack([np.concatenate(ba), np.concatenate(bp), y1, y2]))
             for ad, t in (("etiketsiz", float(np.quantile(p0[uy], .95))), ("dogrulama", T[kol][k])):
                 al = p >= t; q = H.hasta_metrikleri(H.hasta_ozeti(y, al, pid, pencere=12.0)); o, b, z = H.hasta_faydalari(y, al, pid)
                 m.update({f"{ad}_alarm": float(al.mean()), f"{ad}_yakalama": q["hasta_duyarlilik"], f"{ad}_ozgulluk": q["hasta_ozgulluk"], f"{ad}_YA24": q["yanlis_alarm_24s"], f"{ad}_fayda": H.normalize_fayda(o, b, z)})
             ha.append([roc_auc_score(y[hi == j], p[hi == j]) if 0 < y[hi == j].sum() < (hi == j).sum() else np.nan for j in range(nh)]); sat.append(m)
         M[kol] = pd.DataFrame(sat); BT[kol] = np.mean(bt, 0); HA[kol] = np.mean(ha, 0); print("  metrik:", kol, flush=True)
     ga = lambda x: [float(v) for v in np.percentile(x, [2.5, 97.5])]; js = {"kollar": {}, "karsilastirma": []}
-    for k in M: js["kollar"][k] = {**{c: [float(M[k][c].mean()), float(M[k][c].std(ddof=0))] for c in M[k]}, "GA": {a: ga(BT[k][i]) for i, a in enumerate(("AUROC", "AUPRC", "yakalama_1YA"))}}
+    for k in M: js["kollar"][k] = {**{c: [float(M[k][c].mean()), float(M[k][c].std(ddof=0))] for c in M[k]}, "GA": {a: ga(BT[k][i]) for i, a in enumerate(("AUROC", "AUPRC", "yakalama_1YA", "yakalama_OZ70"))}}
     for tur, L in (("birincil", BIRINCIL), ("ikincil", IKINCIL)):
         for et, x, z in L:
             c = dict(tur=tur, ad=et, a=x, b=z)
-            for i, me in enumerate(("AUROC", "AUPRC", "yakalama_1YA")):
+            for i, me in enumerate(("AUROC", "AUPRC", "yakalama_1YA", "yakalama_OZ70")):
                 f = BT[x][i] - BT[z][i]; c[me] = dict(fark=float(M[x][me].mean() - M[z][me].mean()), GA=ga(f), p=float(max(min(1.0, 2 * min((f <= 0).mean(), (f >= 0).mean())), 1 / B_SAY)))
             f = HA[x] - HA[z]; f = f[np.isfinite(f)]; c["hastane_onde"] = f"{int((f > 0).sum())}/{len(f)}"; c["wilcoxon_p"] = float(wilcoxon(f).pvalue) if np.any(f) else 1.0; js["karsilastirma"].append(c)
     pr = [c for c in js["karsilastirma"] if c["tur"] == "birincil"]; onceki = 0.0
     for i, c in enumerate(sorted(pr, key=lambda c: c["AUROC"]["p"])): onceki = max(onceki, min(1.0, (len(pr) - i) * c["AUROC"]["p"])); c["holm_p"] = onceki
+    onceki = 0.0                                                                                                             # P4 (Ek 7): aynı iki karşılaştırma, yakalama
+    for i, c in enumerate(sorted(pr, key=lambda c: c["yakalama_1YA"]["p"])): onceki = max(onceki, min(1.0, (len(pr) - i) * c["yakalama_1YA"]["p"])); c["P4_holm_p"] = onceki
     js["veri"] = dict(hastane=nh, yatis=len(s) - 1, sepsisli=int(hsep.sum()), saat=len(y), sepsisli_saat=float(y.mean()))
     pd.DataFrame(HA, index=pd.Index(hu, name="hospitalid")).to_csv(hs_ad)                                                    # yalnızca Drive'da kalır
     return js
@@ -151,6 +164,10 @@ def yaz(js, baslik):
     for c in js["karsilastirma"]:
         md.append(f"| {c['ad'] or 'ek'} | {c['a']} − {c['b']} | {c['AUROC']['fark']:+.4f} {g(c['AUROC']['GA'])} | {c['AUROC']['p']:.4f} | {format(c['holm_p'], '.4f') if 'holm_p' in c else '–'} | {c['AUPRC']['fark']:+.4f} {g(c['AUPRC']['GA'])} | "
                   f"{c['yakalama_1YA']['fark']:+.3f} {g(c['yakalama_1YA']['GA'])} | {c['hastane_onde']} | {c['wilcoxon_p']:.4f} |")
+    md += ["", "## P4: hasta yakalama (Ek 7)", "", "| Karşılaştırma | 24 saatte 1 yanlış alarmda fark | p | Holm p | Hasta özgüllüğü %70 iken fark | p |", "|---|---|---|---|---|---|"]
+    for c in js["karsilastirma"]:
+        u, z = c["yakalama_1YA"], c["yakalama_OZ70"]; md.append(f"| {c['a']} − {c['b']} | {u['fark']:+.3f} {g(u['GA'])} | {u['p']:.4f} | {format(c['P4_holm_p'], '.4f') if 'P4_holm_p' in c else '–'} | {z['fark']:+.3f} {g(z['GA'])} | {z['p']:.4f} |")
+    md += ["", "| Yöntem | Yakalama, hasta özgüllüğü %70 |", "|---|---|"] + [f"| {ADLAR[k]} | {n(k, 'yakalama_OZ70')} |" for k in js["kollar"]]
     for ad, b in (("etiketsiz", "Birincil eşik: etiketsiz uyarlama skorlarının %95 yüzdeliği"), ("dogrulama", "Doğrulama eşiği")):
         md += ["", f"## {b}", "", "| Yöntem | Alarm oranı | Zamanında yakalama | Hasta özgüllüğü | Yanlış alarm / 24 sa | Fayda |", "|---|---|---|---|---|---|"]
         for k, x in js["kollar"].items(): md.append(f"| {ADLAR[k]} | %{100 * x[ad + '_alarm'][0]:.1f} | {x[ad + '_yakalama'][0]:.3f} | {x[ad + '_ozgulluk'][0]:.3f} | {x[ad + '_YA24'][0]:.2f} | {x[ad + '_fayda'][0]:.3f} |")
