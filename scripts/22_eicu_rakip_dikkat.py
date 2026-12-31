@@ -60,10 +60,9 @@ class Yatislar:
         return x.to(dev, non_blocking=True), y.to(dev), m.to(dev), torch.as_tensor(self.uz[ids]).to(dev)
 
     def yiginlar(self, n, rng=None):
-        """benzer uzunluktakiler bir arada; eğitimde sıra karıştırılır"""
-        s = np.argsort(self.uz + (rng.uniform(0, 12, len(self.uz)) if rng is not None else 0), kind="stable"); p = [s[i:i + n] for i in range(0, len(s), n)]
-        if rng is not None: rng.shuffle(p)
-        return p
+        """eğitimde rastgele (Ek 6; Moor vd. kodunda da shuffle=True); tahminde benzer uzunluktakiler bir arada (yalnızca hız)"""
+        s = rng.permutation(len(self.uz)) if rng is not None else np.argsort(self.uz, kind="stable")
+        return [s[i:i + n] for i in range(0, len(s), n)]
 
 
 @torch.no_grad()
@@ -114,10 +113,10 @@ if __name__ == "__main__":
         if os.path.exists(f"{o}/meta.json"): return json.load(open(f"{o}/meta.json", encoding="utf-8"))
         t1 = time.time(); m, ep, eg = egit(VE, VD, yd, d, dr, s, dev, **ek); os.makedirs(o, exist_ok=True); pe, pv = tahmin(m, VE, dev), tahmin(m, VD, dev)
         r = dict(kol=f"dikkat_{a.girdi}", d=d, dropout=dr, tohum=s, donem=ep, egitim_auroc=roc_auc_score(ye, pe), dog_auroc=roc_auc_score(yd, pv), egitim_auprc=average_precision_score(ye, pe),
-                 dog_auprc=average_precision_score(yd, pv), esik_dogrulama=float(np.quantile(pv, .95)), n_in=int(Xe.shape[1]), alfa=[round(float(q.detach()), 3) for k in m.katmanlar for q in (k.a1, k.a2)], dakika=(time.time() - t1) / 60)
+                 dog_auprc=average_precision_score(yd, pv), esik_dogrulama=float(np.quantile(pv, .95)), n_in=int(Xe.shape[1]), kayip_ilk=eg[0]["kayip"], kayip_son=eg[-1]["kayip"], alfa=[round(float(q.detach()), 3) for k in m.katmanlar for q in (k.a1, k.a2)], dakika=(time.time() - t1) / 60)
         torch.save(m.state_dict(), f"{o}/model.pt"); np.savez_compressed(f"{o}/skor_dogrulama.npz", y=yd, p=pv, pid=pd_, hid=hd); json.dump(eg, open(f"{o}/egri.json", "w"))
         json.dump(r, open(f"{o}/meta.json", "w", encoding="utf-8"), indent=1)
-        print(f"d={d} dropout={dr:g} s{s}: dönem {ep}, AUROC {r['egitim_auroc']:.3f}/{r['dog_auroc']:.3f}, AUPRC {r['egitim_auprc']:.3f}/{r['dog_auprc']:.3f} alfa {r['alfa']} ({r['dakika']:.1f} dk)", flush=True)
+        print(f"d={d} dropout={dr:g} s{s}: dönem {ep}, AUROC {r['egitim_auroc']:.3f}/{r['dog_auroc']:.3f}, AUPRC {r['egitim_auprc']:.3f}/{r['dog_auprc']:.3f} kayıp {r['kayip_ilk']:.2f}->{r['kayip_son']:.2f}{" KAYIP YÜKSELDİ" if r['kayip_son'] > r['kayip_ilk'] else ""} ({r['dakika']:.1f} dk)", flush=True)
         return r
 
     if a.girdi != "K0": q = json.load(open(a.secim)); SEC = (q["d"], q["dropout"])                    # K0 girdisinde seçilen ayar

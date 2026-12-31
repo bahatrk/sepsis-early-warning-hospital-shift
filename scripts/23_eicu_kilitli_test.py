@@ -1,4 +1,4 @@
-"""Kilitli test (docs/protokol_eicu.md ve Ek 1–5): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
+"""Kilitli test (docs/protokol_eicu.md ve Ek 1–6): 15 hastane, bütün kollar aynı anda, BİR KEZ. Hiçbir model eğitilmez, hiçbir ayar seçilmez.
 
 --prova          : aynı kod 8 doğrulama hastanesinde çalışır; eICU modellerinin AUROC'u eğitimde kaydedilenle aynı değilse durur. Test okunmaz.
 --kilidi-ac      : 15 test hastanesini okur, KILIT.json'a tarih ve commit yazar. Skorlar kaydedildikten sonra ikinci kez çalışmaz.
@@ -161,7 +161,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); g = ap.add_mutually_exclusive_group(required=True)
     for f in ("--prova", "--kilidi-ac", "--yalniz-metrik"): g.add_argument(f, action="store_true")
     ap.add_argument("--moor-psv", default="/content/eicu_moor_psv"); ap.add_argument("--haric", required=True); ap.add_argument("--kok", default="/content/drive/MyDrive/sepsis"); ap.add_argument("--bolme", default=str(KOK / "splits/eicu_hastane_bolme.csv"))
-    for ad, v in (("uc-kol", "eicu_ek4/uc_kol"), ("anchor", "eicu_ek4/anchor"), ("dikkat", "eicu_ek4/dikkat_K0"), ("dikkat-K1", "eicu_ek4/dikkat_K1"), ("dikkat-K2", "eicu_ek4/dikkat_K2")): ap.add_argument(f"--{ad}", default=v)
+    for ad, v in (("uc-kol", "eicu_ek4/uc_kol"), ("anchor", "eicu_ek4/anchor"), ("dikkat", "eicu_ek4/dikkat6_K0"), ("dikkat-K1", "eicu_ek4/dikkat6_K1"), ("dikkat-K2", "eicu_ek4/dikkat6_K2")): ap.add_argument(f"--{ad}", default=v)
     ap.add_argument("--aralik", required=True); ap.add_argument("--web", default=str(KOK / "artifacts_web")); ap.add_argument("--fiz-sonuc"); ap.add_argument("--fiz-model"); ap.add_argument("--tohumlar", type=int, nargs="+", default=list(TOHUM))
     a = ap.parse_args(); a.fiz_sonuc = a.fiz_sonuc or f"{a.kok}/results_uyum"; a.fiz_model = a.fiz_model or f"{a.kok}/artifacts_uyum"; t0 = time.time()
     c = f"{a.kok}/{'eicu_prova_ek4' if a.prova else 'eicu_kilitli_test'}"; sk = f"{c}/skorlar.npz"; prova_ok = f"{a.kok}/eicu_prova_ek4/TAMAM.json"
