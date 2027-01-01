@@ -14,3 +14,23 @@ Kendi cümlelerimizle yazıldı; makaleye alınmadan önce sayılar kaynaktan ye
 | "When Missingness Identifies the Hospital", 2026, ön baskı 202610.1449 | Yalnızca özet | PhysioNet A/B, ölçüm göstergeleri | Göstergeler hastaneyi neredeyse kusursuz ele veriyor, çıkarmak dış AUROC'u az değiştiriyor | Hakem denetiminden geçmedi; tam metin okunacak |
 | JMIR 2026, e72083 (değerlendirme stratejisi) | Yalnızca özet | BerlinICU, MIMIC-IV; değerlendirme biçiminin etkisi | Değerlendirme biçimi aynı modelin sonucunu değiştiriyor | Etiket bitişi ve yatış saati; tam metin okunacak |
 | Compton vd., 2023, MLHC (When More is Less) | Yalnızca özet | Göğüs grafisi; dış veri eklemek görevlerin %43'ünde en kötü grup başarımını düşürüyor | "Daha çok hastane her zaman iyi değil" | Tam metin okunacak |
+
+## Hedefli tarama: "hasta sayısı mı, merkez sayısı mı?" (1 Ocak 2027)
+
+PubMed (4 sorgu, 50'den fazla kaydın başlık ve özeti), web ve arXiv/medRxiv (8 sorgu). Sistematik derleme değildir.
+
+**Sonuç: soru yeni değil.** Toplam veri miktarı sabitken kaynak çeşitliliğini sınayan çalışmalar var ve çoğu çeşitliliğin yararlı olduğunu buluyor:
+
+| Çalışma | Alan | Okunma | Bulgu | Bizden farkı |
+|---|---|---|---|---|
+| Burger vd., ICareFM, medRxiv 2025.07.25.25331635 (yeni sürüm) | Yoğun bakım | Anahtar bölümler; ek okunmadı | 250.000 yatışta boyutu eşitlenmiş karşılaştırma: çok kurumlu model, yalnızca Charité ile eğitilenden daha iyi taşınıyor (%39 kazanma, %22 kaybetme; yerel uyarlamayla %57, %20) | Tek boyut, tek merkez; farklı ülke ve veri tabanları; kaç hastane olduğu ve sepsis sonucu verilmiyor. Hakem denetiminden geçmedi |
+| Tayebi Arasteh vd., 2023, PMC10730705 | Göğüs grafisi | Anahtar bölümler | 60.000 görüntü eşit: dış başarım çeşitliliğe bağlı; en iyi tek merkezle fark bazı testlerde anlamsız | Görüntü; beş kurum |
+| Vali-Betts vd. (digitalcommons uthmed_docs/1938) | Patoloji görüntüsü | Yalnızca özet | Üç kaynaktan 684 görüntü, tek kaynaktan 760 görüntüden iyi | Görüntü; küçük veri |
+| Prostat PET, 2024, 10.1186/s13014-024-02491-w | Görüntü | Yalnızca özet | Eşit veri miktarında çok merkezli eğitim daha iyi | Görüntü |
+| Savalli vd., 2024, 10.1371/journal.pdig.0000699 | COVID-19, tablo verisi, 14 hastane | Yalnızca özet | Hastanelerin çoğunda yerel eğitim, birleştirmekten iyi; küçük hastanelerde birleştirmek iyi | Boyut sabitlenmiyor |
+
+**Bizde farklı olan:** hastane sayısını 1–30 arasında kademeli değiştirmek, beş toplam boyutta, aynı veri tabanının içinde, ağaç modeliyle ve sepsiste. Sonuç ters yönde: aynı veri tabanındaki hastane çeşitliliğinin katkısı yaklaşık sıfır.
+
+**Olası uzlaşma (hipotez, sınanmadı):** literatürdeki yarar, hastaneler arası değil veri tabanları/ülkeler arası çeşitlilikten geliyor olabilir. Destekleyen gözlem: eICU'dan tek hastane ve 564 yatışla eğitilen K0 23 hastanede 0,654; PhysioNet'in yaklaşık 14.000 hastasıyla eğitilen modeller 15 kilitli eICU hastanesinde 0,53–0,61. Değerlendirme kümeleri, etiket tanımı ve yatış saati etkisi farklı olduğundan doğrudan karşılaştırma değildir.
+
+Ayrıca: 10.1016/j.jbi.2025.104887 (yalnızca özet) eICU'da yalnızca klinisyen davranışına dayanan bir kötüleşme modelinin test hastanelerinin %94'üne taşındığını bildiriyor; "ölçüm sütunları eICU içinde taşınıyor" bulgumuzla uyumlu.
