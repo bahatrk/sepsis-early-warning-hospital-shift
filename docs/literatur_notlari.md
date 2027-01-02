@@ -34,3 +34,16 @@ PubMed (4 sorgu, 50'den fazla kaydın başlık ve özeti), web ve arXiv/medRxiv 
 **Olası uzlaşma (hipotez, sınanmadı):** literatürdeki yarar, hastaneler arası değil veri tabanları/ülkeler arası çeşitlilikten geliyor olabilir. Destekleyen gözlem: eICU'dan tek hastane ve 564 yatışla eğitilen K0 23 hastanede 0,654; PhysioNet'in yaklaşık 14.000 hastasıyla eğitilen modeller 15 kilitli eICU hastanesinde 0,53–0,61. Değerlendirme kümeleri, etiket tanımı ve yatış saati etkisi farklı olduğundan doğrudan karşılaştırma değildir.
 
 Ayrıca: 10.1016/j.jbi.2025.104887 (yalnızca özet) eICU'da yalnızca klinisyen davranışına dayanan bir kötüleşme modelinin test hastanelerinin %94'üne taşındığını bildiriyor; "ölçüm sütunları eICU içinde taşınıyor" bulgumuzla uyumlu.
+
+## Hedefli tarama: yatış saati (2 Ocak 2027)
+
+Ek 15 sonucu görüldükten sonra yapıldı; 3 web ve 3 PubMed sorgusu. Sistematik değildir.
+
+**Bilinen:** Yatış saatinin sepsis modellerinde kestirme yol olabildiği yeni bir bulgu değildir; makalede öyle sunulmaz.
+
+- **Do vd., 2026, J Med Internet Res, 10.2196/72083 (PMC13058531; ilgili bölümler okundu). En yakın çalışma.** MIMIC-IV'te eğitilen model BerlinICU'da sınanıyor (0,84 → 0,67). Kontrol hastalarının süresini sepsis başlangıcına eşlemek iç testte AUROC'u 0,06 düşürüyor, BerlinICU'da neredeyse değiştirmiyor; eşlemeyle aradaki fark 0,11. Bizden farkı: tek eğitim kaynağı; eğitim boyutu ve kaynak çeşitliliği değişmiyor; aktarım kaybının ne kadarının yatış saatiyle ilişkili olduğu sorulmuyor. Yazarlar klinik kullanımı eşlemesiz değerlendirmenin daha iyi yansıttığını savunuyor: tartışmada yanıtlanmalı (biz iki ölçütü de veriyoruz; aynı saat ölçütü tanı için, genel ölçüt kullanım için).
+- **SepsisFlow, arXiv 2611.13661 (özetleyici araçla; doğrudan okunmadı, makaleye girmeden okunmalı).** Yalnızca yaş, cinsiyet, birim ve yatış saati kullanan bir referans model ekliyor; dış testteki düşüşü yatış saatine ayırmıyor.
+- **Front Med 2026, 10.3389/fmed.2026.2004920 (yalnızca arama özeti).** PhysioNet'te geçen süreyi eklemenin AUROC'u yükselttiğini ve bunun kayıt uzunluğundan doğduğunu bildiriyor.
+- **medRxiv 2025.06.26.25330281 (yalnızca arama özeti).** Vaka–kontrol eşlemesi ve sepsis; okunmalı.
+
+**Rastlanmayan (bu sorgularda):** hasta sayısı eşitken yabancı kaynağın dezavantajını yatış saatiyle ilişkili ve ilişkisiz olarak ayıran bir deney. "İlk" denmez.
